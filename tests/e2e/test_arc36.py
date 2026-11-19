@@ -73,16 +73,63 @@ def test_a_run_refuses_an_output_directory_that_is_in_use(run, example):
     assert "is not empty" in done.stderr
 
 
+def test_a_setting_the_engine_does_not_have_is_refused_before_the_run(example, tmp_path):
+    from conftest import atgraph
+
+    overlay = tmp_path / "overlay"
+    overlay.mkdir()
+    (overlay / "auto_ownership.yaml").write_text("inherit_settings: True\npreprocessor:\n  SPEC: something\n")
+    arguments = ["-c", overlay, "-c", example / "overlay", "-c", example / "configs", "-d", example / "data"]
+    done = atgraph("run", *arguments, "-o", tmp_path / "out", "--expect", "off")
+    assert done.returncode == 1
+    assert "auto_ownership_simulate" in done.stderr and "preprocessor" in done.stderr
+    assert not (tmp_path / "out" / "atgraph" / "shards").exists()  # nothing was run
+    report = atgraph("doctor", *arguments, "--no-clock-check")
+    assert "auto_ownership_simulate" in report.stdout and "preprocessor" in report.stdout
+
+
+def test_another_plan_makes_the_same_choices(run):
+    """The households in three shards instead of the default four: every table, the data dictionary, the skim usage
+    and every matrix equal; at most the last bits of reported logsums may differ."""
+    from atgraph.verification import compare
+
+    result = compare.outputs(run("off"), run("off", shards=3), control=True)
+    assert result["verdict"] == "PASS" and result["choices_equal"]
+    assert result["control"]["caught"]
+    assert manifest_of(run("off", shards=3))["command"]["shards"] == 3
+
+
+def test_the_python_interface_reads_a_run(run):
+    import numpy as np
+    import pandas as pd
+
+    import atgraph
+
+    output = run("stage3")
+    finished = atgraph.open_run(output)
+    assert finished.level == "stage3"
+    assert finished.table("trips").equals(pd.read_csv(output / "final_trips.csv"))
+    zones = finished.zones("trips_am.omx")
+    assert list(zones) == list(finished.table("land_use")["zone_id"])
+    total = 0.0
+    for file in (name for name in finished.files if name.endswith(".omx")):
+        matrices = finished.matrices(file)
+        assert len(matrices) == 14 and all(m.shape == (len(zones), len(zones)) for m in matrices.values())
+        total += float(sum(np.asarray(m).sum() for m in matrices.values()))
+    expected = finished.manifest["expectation"]["expected_total"]  # the example runs every household: rate 1
+    assert abs(total - expected) <= 1e-9 * expected
+
+
 @pytest.mark.parametrize("level", ["off", "stage3"])
 def test_a_household_explained(run, level):
     import pandas as pd
 
-    from atgraph.explanation import household
+    import atgraph
 
     output = run(level)
     trips = pd.read_csv(output / "final_trips.csv", usecols=["household_id", "trip_count"])
     busy = int(trips[trips["trip_count"] >= 2]["household_id"].iloc[0])
-    record = household.explain(output, busy)
+    record = atgraph.explain(output, busy)
     assert record["level"] == level
     assert record["choices"]
     assert {v["verdict"] for v in record["replay_equals_run"].values()} == {"IDENTICAL"}

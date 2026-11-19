@@ -30,13 +30,15 @@ def example(tmp_path_factory):
 @pytest.fixture(scope="session")
 def run(example, tmp_path_factory):
     """``run(level)``: the output directory of the example's run at a level, made once per session (with its
-    working files kept, for the tests that read them)."""
+    working files kept, for the tests that read them).  ``run(level, shards=N)``: the same with another plan."""
     root = tmp_path_factory.mktemp("runs")
     made = {}
 
-    def make(level):
-        if level not in made:
-            output = root / level
+    def make(level, shards=None):
+        key = (level, shards)
+        if key not in made:
+            output = root / (level if shards is None else f"{level}_{shards}_shards")
+            more = [] if shards is None else ["--shards", shards]
             done = atgraph(
                 "run",
                 "-c",
@@ -54,10 +56,11 @@ def run(example, tmp_path_factory):
                 "--cache-dir",
                 root / "skims",
                 "--keep-states",
+                *more,
             )
             assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-4000:]
-            made[level] = output
-        return made[level]
+            made[key] = output
+        return made[key]
 
     return make
 
