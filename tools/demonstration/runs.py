@@ -73,6 +73,13 @@ def command(args, scheme, level, seed, output):
 
 def one(args, work, scheme, level, seed):
     """Make one combination's run and keep its flows; the reason as text when it failed, else None."""
+    try:
+        return made(args, work, scheme, level, seed)
+    except OSError as error:  # a full disk, a file that went away: the other combinations still get their turn
+        return f"{scheme}_{level}_seed{seed}: {error}"
+
+
+def made(args, work, scheme, level, seed):
     tag = f"{scheme}_{level}_seed{seed}"
     flows = work / "flows" / f"{tag}.npz"
     if flows.is_file():

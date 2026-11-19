@@ -120,6 +120,7 @@ def test_the_effect_seed_by_seed_and_what_a_level_leaves_of_its_scatter(tmp_path
     # the noise has mean zero: the level's mean is the simulations' mean
     agree = report["means_agree"]["stage3"]
     assert agree["sum_of_squared_mean_gaps"] == 0.0 and agree["totals"]["walk"]["t"] == 0.0
+    assert agree["totals"]["TNC"] == {"mean_gap": 0.0, "standard_error": 0.0, "t": 0.0}  # a mode without trips
     assert agree["totals"]["walk"]["standard_error"] == pytest.approx(np.std(list(noise.values()), ddof=1) / 2)
     first = report["examples"][0]
     assert (first["origin"], first["destination"]) == ("A", "A") and first["mode"] in ("walk", "drive alone")

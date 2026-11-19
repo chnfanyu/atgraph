@@ -46,6 +46,9 @@ MODE_GROUPS = (
 )
 
 
+NEGLIGIBLE = 1e-9  # trips
+
+
 def mode_of(matrix_name):
     return matrix_name.rsplit("_", 1)[0]
 
@@ -170,7 +173,8 @@ def main(argv=None):
             totals[mode] = {
                 "mean_gap": float(by_seed.mean()),
                 "standard_error": error,
-                "t": float(by_seed.mean() / error) if error else 0.0,
+                # a mode nobody uses has gaps of rounding size only: no statistic is made of them
+                "t": float(by_seed.mean() / error) if error > NEGLIGIBLE else 0.0,
             }
         report["means_agree"][level] = {
             "sum_of_squared_mean_gaps": float((mean_gap[touched] ** 2).sum()),

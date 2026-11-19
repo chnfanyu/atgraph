@@ -22,17 +22,19 @@ The full region: {{ full_households }} households, {{ full_zones }} zones, {{ fu
 Fulton County, every eighth household: {{ fulton_subset_households }} households, {{ fulton_zones }} zones,
 8 shards, 8 worker processes, shadow pricing on.
 
-| `--expect` | Wall time |
-|---|---|
-| `off` | {{ fulton_simulation_time }} |
-| `stage1` | {{ fulton_stage1_time }} |
-| `stage2` | {{ fulton_stage2_time }} |
-| `stage3` | {{ fulton_stage3_time }} |
-| `stage4` | {{ fulton_stage4_time }} |
+| `--expect` | Wall time | Memory in use at its peak |
+|---|---|---|
+| `off` | {{ fulton_simulation_time }} | {{ fulton_simulation_memory }} |
+| `stage1` | {{ fulton_stage1_time }} | {{ fulton_stage1_memory }} |
+| `stage2` | {{ fulton_stage2_time }} | {{ fulton_stage2_memory }} |
+| `stage3` | {{ fulton_stage3_time }} | {{ fulton_stage3_memory }} |
+| `stage4` | {{ fulton_stage4_time }} | {{ fulton_stage4_memory }} |
 
 A run with a level does not run the steps behind the boundary as simulation, so `stage1` costs about what the
 simulation costs. The deeper levels add the work of integrating: every stop a level integrates over multiplies
-the trips whose probabilities have to be computed.
+the trips whose probabilities have to be computed, in time and in memory. The memory is the system's own count of
+what is in use, sampled every ten seconds; [Workers, shards and memory](#workers-shards-and-memory) has the full
+region's.
 
 The first run with a set of skim files also builds the skim store, once.
 

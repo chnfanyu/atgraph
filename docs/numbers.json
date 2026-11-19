@@ -151,59 +151,59 @@
    "example": "arc-fulton"
   },
   "fulton_simulation_time": {
-   "text": "1 min 21 s",
-   "seconds": 81,
-   "what": "atgraph run --expect off, wall time",
+   "text": "45 s",
+   "seconds": 45,
+   "what": "atgraph run --expect off, shadow pricing on: the command from its start to its end",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-18",
-   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "fulton_stage1_time": {
-   "text": "0 min 56 s",
-   "seconds": 56,
-   "what": "atgraph run --expect stage1",
+   "text": "48 s",
+   "seconds": 48,
+   "what": "atgraph run --expect stage1, shadow pricing on: the command from its start to its end",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-18",
-   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "fulton_stage2_time": {
-   "text": "1 min 15 s",
-   "seconds": 75,
-   "what": "atgraph run --expect stage2",
+   "text": "1 min 5 s",
+   "seconds": 65,
+   "what": "atgraph run --expect stage2, shadow pricing on: the command from its start to its end",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-18",
-   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "fulton_stage3_time": {
-   "text": "1 min 40 s",
-   "seconds": 100,
-   "what": "atgraph run --expect stage3",
+   "text": "1 min 39 s",
+   "seconds": 99,
+   "what": "atgraph run --expect stage3, shadow pricing on: the command from its start to its end",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-18",
-   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "fulton_stage4_time": {
-   "text": "4 min 20 s",
-   "seconds": 260,
-   "what": "atgraph run --expect stage4",
+   "text": "3 min 44 s",
+   "seconds": 224,
+   "what": "atgraph run --expect stage4, shadow pricing on: the command from its start to its end",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-18",
-   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "full_simulation_time": {
    "text": "26 min 1 s",
@@ -428,6 +428,51 @@
    "pending": true,
    "what": "the same for --expect stage4 with the workers of that run, while the phases run",
    "example": "arc-full"
+  },
+  "fulton_simulation_memory": {
+   "text": "5 GiB",
+   "kilobytes": 5525964,
+   "what": "memory in use at the peak of that run (--expect off, 8 workers): the system's available memory when the run started minus its lowest value during the run, sampled every 10 s",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "fulton_stage1_memory": {
+   "text": "6 GiB",
+   "kilobytes": 5868404,
+   "what": "memory in use at the peak of that run (--expect stage1, 8 workers): the system's available memory when the run started minus its lowest value during the run, sampled every 10 s",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "fulton_stage2_memory": {
+   "text": "7 GiB",
+   "kilobytes": 7744352,
+   "what": "memory in use at the peak of that run (--expect stage2, 8 workers): the system's available memory when the run started minus its lowest value during the run, sampled every 10 s",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "fulton_stage3_memory": {
+   "text": "14 GiB",
+   "kilobytes": 14860588,
+   "what": "memory in use at the peak of that run (--expect stage3, 8 workers): the system's available memory when the run started minus its lowest value during the run, sampled every 10 s",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "fulton_stage4_memory": {
+   "text": "57 GiB",
+   "kilobytes": 60277864,
+   "what": "memory in use at the peak of that run (--expect stage4, 8 workers): the system's available memory when the run started minus its lowest value during the run, sampled every 10 s",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   }
  }
 }
