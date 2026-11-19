@@ -79,3 +79,5 @@ src = ["src", "tests", "tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]
+# E731: the numerical code names small local functions with lambda assignments
+ignore = ["E731"]
