@@ -69,6 +69,8 @@ def main(argv=None):
     except execution.RunError as error:
         progress.close()
         print(f"region_reference: {error}", file=sys.stderr)
+        if error.kept:
+            print("The phases that were completed are kept: the same command with --resume continues.", file=sys.stderr)
         return 2
     progress.close()
     print(f"simulation done in {manifest['wall_clock_seconds']:.0f} s; comparing with {args.reference}")

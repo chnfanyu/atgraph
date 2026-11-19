@@ -6,8 +6,16 @@ still complete and be consistent, and the fingerprint tests are skipped.
 """
 
 import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
 
 import pytest
+
+from conftest import WORKERS
 
 pytestmark = pytest.mark.e2e
 
@@ -84,6 +92,48 @@ def test_a_setting_the_engine_does_not_have_is_refused_before_the_run(example, t
     assert not (tmp_path / "out" / "atgraph" / "shards").exists()  # nothing was run
     report = atgraph("doctor", *arguments, "--no-clock-check")
     assert "auto_ownership_simulate" in report.stdout and "preprocessor" in report.stdout
+
+
+def _children(pid):
+    found = []
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            try:
+                fields = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+            except OSError:
+                continue
+            if int(fields[1]) == pid:
+                found.append(int(entry.name))
+    return found
+
+
+def test_a_run_that_loses_a_worker_says_so_and_can_be_continued(run, example, tmp_path):
+    """A worker process ended from outside, as the system does when memory runs out: the run ends with the reason,
+    and continued with fewer workers, it gives the outputs of an undisturbed run."""
+    output = tmp_path / "out"
+
+    def command(*more):
+        model = ["-c", example / "overlay", "-c", example / "configs", "-d", example / "data"]
+        options = ["-o", output, "--expect", "off", "--cache-dir", run("off").parent / "skims"]
+        return [str(part) for part in (sys.executable, "-m", "atgraph", "run", *model, *options, *more)]
+
+    process = subprocess.Popen(command("--workers", WORKERS), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    shards = output / "atgraph" / "shards"
+    deadline = time.time() + 600
+    while time.time() < deadline and process.poll() is None and not list(shards.glob("*/a0/state.json")):
+        time.sleep(0.02)
+    workers = _children(process.pid)
+    assert process.poll() is None and workers, "the run ended before a worker could be ended"
+    os.kill(workers[0], signal.SIGKILL)
+    _, errors = process.communicate(timeout=600)
+    assert process.returncode == 1
+    assert "a worker process was ended by signal 9 (SIGKILL)" in errors
+    assert "use fewer workers (--workers)" in errors and "--resume continues" in errors
+    assert not [pid for pid in workers if Path(f"/proc/{pid}").exists()], "a worker outlived the run"
+    assert not (output / "run_manifest.json").exists()
+    again = subprocess.run(command("--workers", "1", "--resume"), capture_output=True, text=True)
+    assert again.returncode == 0, again.stderr[-3000:]
+    assert manifest_of(output)["outputs"] == manifest_of(run("off"))["outputs"]
 
 
 def test_another_plan_makes_the_same_choices(run):

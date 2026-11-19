@@ -46,6 +46,9 @@ NAME = "verify_report.json"
 LEVELS = execution.LEVELS[1:]
 
 
+KEPT = "\nWhat was completed is kept: the same command continues the verification."
+
+
 class VerifyError(Exception):
     """A verification that cannot start or continue; the message is for the user."""
 
@@ -95,7 +98,7 @@ def _run(configs, data, directory, expect, options, reporter):
             configs, data, directory, expect=expect, keep_states=True, resume=resume, log=reporter.detail, **options
         )
     except execution.RunError as error:
-        raise VerifyError(str(error)) from None
+        raise VerifyError(f"{error}{KEPT if error.kept else ''}") from None
 
 
 def _same_inputs(work, simulation):
@@ -129,6 +132,7 @@ def verify(
 ):
     """Verify the model of ``configs`` and ``data`` in the working directory ``work``; returns the report, which is
     also written to ``work/verify_report.json``."""
+    from ..engine.run import workers as _workers
     from ..expect import replay as _replay
     from . import boundary as _boundary
     from . import compare as _compare
@@ -174,7 +178,10 @@ def verify(
         record = _saved(work / "replay" / "RUN.json")
         if record and record.get("verdict") and set(levels) <= set(record.get("levels", [])):
             return record
-        return _replay.run(sim_work, work / "replay", levels=levels, workers=worker_count, log=reporter.detail)
+        try:
+            return _replay.run(sim_work, work / "replay", levels=levels, workers=worker_count, log=reporter.detail)
+        except _workers.WorkerLost as error:
+            raise VerifyError(f"{execution.lost_worker(error, 'The verification')}{KEPT}") from None
 
     replay = timed("second computation, on the simulation's states", "replay", second)
     runs, level_reports = {}, {}

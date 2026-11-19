@@ -107,7 +107,8 @@ The last two are why a run can be split into shards at all: a household's choice
 ### The runner
 
 `engine.run.plan` turns a model's inputs into a plan: the households in the order ActivitySim reads them, cut into
-shards, and the seed. `engine.run.region.Run` runs the plan with a pool of worker processes.
+shards, and the seed. `engine.run.region.Run` runs the plan in worker processes (`engine.run.workers`): each has
+a pipe of its own to the parent, so a worker that the system ends is seen at once and ends the run with its reason.
 
 A shard goes through **phases**; a phase is a run of consecutive steps:
 

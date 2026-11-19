@@ -169,6 +169,8 @@ def run(args):
     except execution.RunError as error:
         progress.close()
         print(f"atgraph run: {error}", file=sys.stderr)
+        if error.kept:
+            print("The phases that were completed are kept: the same command with --resume continues.", file=sys.stderr)
         return 1
     progress.close()
     out = args.output.rstrip("/")

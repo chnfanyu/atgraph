@@ -34,7 +34,6 @@ Output directory:
 from __future__ import annotations
 
 import json
-import multiprocessing as mp
 import os
 import time
 import traceback
@@ -47,6 +46,7 @@ from . import cells as C
 from . import dp as DP
 from . import laststop as L
 from . import twostop as TS
+from ..engine.run.workers import Workers
 
 LEVELS = ("stage1", "stage2", "stage3", "stage4")
 ONE_HOT = "drawn"  # the run's own draw as point masses: the tables the simulation's matrices must equal
@@ -283,8 +283,8 @@ def run(engine_run, out, levels=LEVELS, workers=1, shards=(), degenerate_every=2
     )
     wall0 = time.time()
     done = 0
-    with mp.get_context("fork").Pool(workers, maxtasksperchild=1) as pool:
-        for R in pool.imap_unordered(shard_task, tasks):
+    with Workers(workers, fresh=True) as pool:  # a process for every shard: its memory is given back at its end
+        for R in pool.each(shard_task, tasks):
             done += 1
             record["results"][R["shard"]] = dict(
                 ok=R.get("ok"),

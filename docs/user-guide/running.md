@@ -25,8 +25,8 @@ worker process. A household's choices do not depend on the shard it is in. The d
 only on the number of households, so the default plan of a model is the same on every machine; a logsum can
 differ in its last bits between two plans, a choice cannot.
 
-Memory is used per worker: one shard's tables and the skims it reads. Fewer workers need less memory and more
-time.
+Memory is used per worker: one shard's tables and, with a level, the probabilities of the steps behind its
+boundary for that shard. Fewer workers need less memory and more time; [](performance.md) has what was measured.
 
 ## The skim store
 
@@ -38,6 +38,22 @@ bit, as the 32-bit floats ActivitySim reads, in files that the workers map into 
 
 Every shard's tables are saved after every phase of the run. `--resume` with the same arguments finds them and
 continues from the first phase that is not complete.
+
+### When memory runs out
+
+When a machine runs out of memory, the operating system ends the process that holds the most, which is usually
+one of the workers. ATGraph notices at once that a worker is gone and stops:
+
+```text
+atgraph run: a worker process was ended by signal 9 (SIGKILL), which is what the system does to the process
+that holds the most memory when memory runs out, before its task was finished.
+The run stopped. If memory ran out, use fewer workers (--workers): every worker holds a shard of the households
+in memory, and the higher expectation levels hold the most.
+The phases that were completed are kept: the same command with --resume continues.
+```
+
+Nothing is wrong with what was saved. Run the same command again with `--resume` and a smaller `--workers`; the
+number of workers can change between the two, because it is not part of the plan.
 
 ## What ATGraph does not read
 

@@ -30,6 +30,7 @@ import os
 import shutil
 import textwrap
 import time
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 from . import manifest as _manifest
@@ -87,8 +88,22 @@ def stages(expect):
     return front + middle + [(("outputs",), "tables and matrices")]
 
 
+def lost_worker(error, stopped="The run"):
+    """What to tell the user when a worker process ended without its result."""
+    return (
+        f"{str(error).rstrip('.')}.\n{stopped} stopped. If memory ran out, use fewer workers (--workers): every "
+        f"worker holds a shard of the households in memory, and the higher expectation levels hold the most."
+    )
+
+
 class RunError(Exception):
-    """A run that cannot start or did not complete; the message is for the user."""
+    """A run that cannot start or did not complete; the message is for the user.
+
+    ``kept``: the run stopped on the way, and the phases it completed are kept: the same run can be continued."""
+
+    def __init__(self, message, kept=False):
+        super().__init__(message)
+        self.kept = kept
 
 
 def default_shards(households):
@@ -156,6 +171,7 @@ def execute(
     from .engine.run import plan as _plan
     from .engine.run import region as _region
     from .engine.run import steps as _steps
+    from .engine.run import workers as _workers
     from .expect import level as _level
     from .expect import support as _support
 
@@ -278,11 +294,14 @@ def execute(
         return result
     except RunError:
         raise
+    except (_workers.WorkerLost, BrokenProcessPool) as error:
+        record_line.exception("the run lost a worker process")
+        raise RunError(lost_worker(error), kept=True) from error
     except Exception as error:  # a step that failed: the traceback goes to the run's log, the reason to the user
         record_line.exception("the run failed")
         raise RunError(
-            f"{type(error).__name__}: {error}\nThe run stopped. The full record is in {work / 'log' / 'run.log'}; "
-            f"the phases that were completed are kept, so the run can be continued with --resume."
+            f"{type(error).__name__}: {error}\nThe run stopped. The full record is in {work / 'log' / 'run.log'}.",
+            kept=True,
         ) from error
     finally:
         logging.captureWarnings(False)

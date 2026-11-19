@@ -45,9 +45,7 @@ its states go to ``c_to_<step>``, so a state that ends early is never taken for 
 from __future__ import annotations
 
 import json
-import multiprocessing as mp
 from concurrent.futures import ThreadPoolExecutor
-import os
 import shutil
 import time
 from pathlib import Path
@@ -63,6 +61,7 @@ from . import state as S
 from . import steps as T
 from . import sync as Y
 from . import tail as TL
+from .workers import Workers
 
 FORMAT = "atgraph-engine-run-v1"
 
@@ -89,10 +88,7 @@ def _number(value):
 _W = {}
 
 
-def _init_worker(plan, cpus, precomputed, use_shadow_pricing, hooks=None):
-    ident = mp.current_process()._identity
-    if cpus:
-        os.sched_setaffinity(0, {cpus[(ident[0] - 1) % len(cpus)] if ident else cpus[0]})
+def _init_worker(plan, precomputed, use_shadow_pricing, hooks=None):
     _W["plan"] = plan
     _W["hooks"] = hooks or {}
     _W["ctx"] = T.Context(
@@ -259,7 +255,7 @@ class Run:
         done = 0
         self.mark(f"{phase} start")
         self.log(f"{phase}: 0/{len(tasks)}")
-        for r in pool.imap_unordered(_task, tasks):
+        for r in pool.each(_task, tasks):
             results[r["shard"]] = r
             done += 1
             self.log(f"{phase}: {done}/{len(tasks)}")
@@ -311,8 +307,8 @@ class Run:
             )
             phases["c"] = phases["c"][: phases["c"].index(self.last_step) + 1]
             self.record["last_step"] = self.last_step
-        ctx_args = (self.plan, self.cpus, precomputed, self.use_shadow_pricing, self.hooks)
-        with mp.get_context("fork").Pool(self.workers, initializer=_init_worker, initargs=ctx_args) as pool:
+        ctx_args = (self.plan, precomputed, self.use_shadow_pricing, self.hooks)
+        with Workers(self.workers, _init_worker, ctx_args, cpus=self.cpus) as pool:
             self.mark("pool")
             res = self.run_phase(pool, "a0", phases["a0"], None, lambda s: dict(household_ids=self.households(s)))
             fps = {k: {r["result"][k] for r in res} for k in res[0]["result"]}
