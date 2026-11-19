@@ -81,6 +81,9 @@ wall time by the system clock:
 | `stage2` | <!--n:full_stage2_time-->35 min 21 s<!--/n--> |
 | `stage3` | <!--n:full_stage3_time-->53 min 14 s<!--/n--> |
 
+At its peak the simulation had <!--n:full_simulation_memory-->41 GiB<!--/n--> of memory in use and the `stage3` run <!--n:full_stage3_phases_memory-->48 GiB<!--/n-->.
+[Performance and hardware](docs/user-guide/performance.md) has the rest: memory by phase, disk, `stage4`.
+
 ## How it works
 
 Every step of the model is a module that returns what it computed: for each chooser the utilities and
