@@ -24,13 +24,10 @@ and writes the tables and trip matrices that ActivitySim writes, under the same 
 simulated once; the steps behind it are computed as probabilities instead of drawn, and the trip
 matrices hold expected trips: the mean of what simulating those steps would give, without their noise.
 
-| `--expect` | Simulated | Computed as probabilities |
-|---|---|---|
-| `off` | every step | nothing |
-| `stage1` | through trip departure | trip mode choice, parking location |
-| `stage2` | through trip destination | and trip scheduling, trip departure |
-| `stage3` (default) | through trip destination | and the last stop of each tour leg |
-| `stage4` | through trip destination | and the first stop of each leg with two stops |
+![The model's steps at every expectation level, simulated or computed as probabilities: the long-term and day-pattern steps are simulated at every level; stage1 computes trip mode and parking, stage2 adds trip scheduling and departure, stage3 (the default) the last stop of each tour leg, stage4 the first stop of each leg with two stops; the right column shows how much of the noise in a policy's effect each level leaves](docs/_static/front-levels.svg)
+
+Half of a run's choices are made in the steps of stops and trips (<!--n:arc36_trip_level_share-->49%<!--/n--> on the 36-zone example);
+`stage3` computes <!--n:arc36_stage3_computed_share-->33%<!--/n--> of all of them as probabilities instead of drawing them.
 
 What that buys shows when a policy is compared with the base model, both run with the same seed. Simulated,
 the comparison is a count of the trips that happened to change; at a level it is a difference of probabilities,

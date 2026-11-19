@@ -12,7 +12,7 @@ README is read as it is on a repository's front page, so it carries the text its
 
 Checked: every name used exists in the file; every marked text in the README is the file's text for its name; an
 entry marked ``pending`` (not measured yet) is reported, and fails the check with ``--release``.  Entries that
-nothing uses are listed.
+nothing uses are listed; an entry a figure's tool reads by its name (``FIGURE_TOOLS``) counts as used.
 """
 
 from __future__ import annotations
@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 NUMBERS = ROOT / "docs" / "numbers.json"
 SUBSTITUTION = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z_0-9]*)\s*\}\}")
 MARKED = re.compile(r"<!--n:([A-Za-z_][A-Za-z_0-9]*)-->(.*?)<!--/n-->", re.S)
+QUOTED = re.compile(r"\"([a-z][a-z_0-9]*)\"")
+FIGURE_TOOLS = ("make_front_page.py",)
 
 
 def main(argv):
@@ -52,6 +54,12 @@ def main(argv):
         return f"<!--n:{name}-->{numbers[name]['text']}<!--/n-->"
 
     filled = MARKED.sub(fill, text)
+    # the figures' tools read some entries themselves: a name they quote counts as used, and must exist
+    for tool in FIGURE_TOOLS:
+        source = (ROOT / "tools" / tool).read_text()
+        for name in QUOTED.findall(source):
+            if name in numbers:
+                used.add(name)
     if "--write" in argv[1:] and filled != text:
         readme.write_text(filled)
         print("check_numbers: README.md updated")

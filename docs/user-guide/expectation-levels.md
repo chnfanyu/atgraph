@@ -45,3 +45,13 @@ table has two more columns:
 The levels are computed for the structure of the prototype_arc model, and a model that departs from it in a way
 the computation cannot represent exactly is refused before the run starts, with the reason. `atgraph doctor -c
 CONFIGS` says for every level whether a model can run at it.
+
+## What comes next
+
+The front page draws two levels this version does not have; no option selects them.
+
+- `stage5`, planned: the number of stops of every tour leg, their purposes and the locations of all of them,
+  computed as probabilities. A run would simulate everything up to the tours and compute everything after them.
+- `stage6`, a research question: the destinations, times and modes of the tours themselves. A tour's destination
+  multiplies everything behind it by the number of zones, so this needs a new way of computing it, not only more
+  of the same.

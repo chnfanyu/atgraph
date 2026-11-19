@@ -1090,6 +1090,112 @@
    "bytes": 443547648,
    "what": "size of the working directory of that verification (du: 423 MiB)",
    "example": "arc-36"
+  },
+  "policy36_stage1_left": {
+   "text": "47%",
+   "what": "variance between seeds of the policy's effect at stage1, as a share of the simulation's: flows between zones, by mode group",
+   "example": "arc-36",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-19"
+  },
+  "policy36_stage2_left": {
+   "text": "47%",
+   "what": "variance between seeds of the policy's effect at stage2, as a share of the simulation's: flows between zones, by mode group",
+   "example": "arc-36",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-19"
+  },
+  "policy36_stage3_left": {
+   "text": "13%",
+   "what": "variance between seeds of the policy's effect at stage3, as a share of the simulation's: flows between zones, by mode group",
+   "example": "arc-36",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-19"
+  },
+  "policy36_stage4_left": {
+   "text": "7.8%",
+   "what": "variance between seeds of the policy's effect at stage4, as a share of the simulation's: flows between zones, by mode group",
+   "example": "arc-36",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-19"
+  },
+  "arc36_choices": {
+   "text": "932,278",
+   "what": "choices one simulated run makes, all steps",
+   "example": "arc-36",
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-19",
+   "counted": "the choosers of every step of one simulated run (seed 0), every shard replayed"
+  },
+  "arc36_trip_destination_choices": {
+   "text": "60,671",
+   "what": "stops whose location the trip destination step chooses",
+   "example": "arc-36",
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-19",
+   "counted": "the choosers of every step of one simulated run (seed 0), every shard replayed"
+  },
+  "arc36_trip_level_share": {
+   "text": "49%",
+   "value": 0.49148966295461227,
+   "what": "share of those choices made in the steps of stops and trips (458,205)",
+   "example": "arc-36",
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-19",
+   "counted": "the choosers of every step of one simulated run (seed 0), every shard replayed"
+  },
+  "arc36_stage3_computed_share": {
+   "text": "33%",
+   "value": 0.327142762137474,
+   "what": "share of those choices that stage3 computes as probabilities instead of drawing (304,988: trip scheduling, trip departure, trip mode and parking, and the stops it integrates)",
+   "example": "arc-36",
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-19",
+   "counted": "the choosers of every step of one simulated run (seed 0), every shard replayed"
   }
  }
 }

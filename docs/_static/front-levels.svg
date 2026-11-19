@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 352" width="780" height="352" role="img" aria-label="The model's steps at every expectation level: simulated, or computed as probabilities, and how much of the noise in a policy's effect each level leaves" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<defs><pattern id="plan" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#a9c9ef"/><rect width="4" height="8" fill="#2a78d6"/></pattern></defs>
+<rect width="780" height="352" fill="#ffffff"/>
+<text x="145.0" y="18" font-size="11.5" fill="#57606a" text-anchor="start">long term</text>
+<text x="145.0" y="32" font-size="11.5" fill="#57606a" text-anchor="start">4 steps</text>
+<text x="200.0" y="18" font-size="11.5" fill="#57606a" text-anchor="start">day pattern and tours</text>
+<text x="200.0" y="32" font-size="11.5" fill="#57606a" text-anchor="start">16 steps</text>
+<text x="331.7" y="32" font-size="11.5" fill="#57606a" text-anchor="middle">stop frequency</text>
+<text x="376.1" y="18" font-size="11.5" fill="#57606a" text-anchor="middle">purpose</text>
+<text x="420.6" y="32" font-size="11.5" fill="#57606a" text-anchor="middle">destination</text>
+<text x="465.0" y="18" font-size="11.5" fill="#57606a" text-anchor="middle">scheduling</text>
+<text x="509.4" y="32" font-size="11.5" fill="#57606a" text-anchor="middle">departure</text>
+<text x="553.9" y="18" font-size="11.5" fill="#57606a" text-anchor="middle">mode</text>
+<text x="598.3" y="32" font-size="11.5" fill="#57606a" text-anchor="middle">parking</text>
+<text x="656.0" y="18" font-size="11.5" fill="#57606a" text-anchor="start">noise left in a</text>
+<text x="656.0" y="32" font-size="11.5" fill="#57606a" text-anchor="start">policy's effect</text>
+<text x="20.0" y="59" font-size="13" fill="#1b1f24" text-anchor="start" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">off</text>
+<rect x="128.5" y="44.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="143.0" y="44" width="52.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="198.0" y="44" width="104.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="311.0" y="44" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="355.4" y="44" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="399.9" y="44" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="444.3" y="44" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="488.7" y="44" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="533.1" y="44" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="577.6" y="44" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="628.5" y="44.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="656" y="50" width="56" height="8" rx="4" fill="#eaeef2"/>
+<rect x="656" y="50" width="56.0" height="8" rx="4" fill="#1b1f24"/>
+<text x="720.0" y="59" font-size="12.5" fill="#1b1f24" text-anchor="start">100%</text>
+<text x="20.0" y="89" font-size="13" fill="#1b1f24" text-anchor="start" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">stage1</text>
+<rect x="128.5" y="74.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="143.0" y="74" width="52.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="198.0" y="74" width="104.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="311.0" y="74" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="355.4" y="74" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="399.9" y="74" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="444.3" y="74" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="488.7" y="74" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="533.1" y="74" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="577.6" y="74" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="628.5" y="74.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="656" y="80" width="56" height="8" rx="4" fill="#eaeef2"/>
+<rect x="656" y="80" width="26.3" height="8" rx="4" fill="#1b1f24"/>
+<text x="720.0" y="89" font-size="12.5" fill="#1b1f24" text-anchor="start">47%</text>
+<text x="20.0" y="119" font-size="13" fill="#1b1f24" text-anchor="start" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">stage2</text>
+<rect x="128.5" y="104.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="143.0" y="104" width="52.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="198.0" y="104" width="104.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="311.0" y="104" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="355.4" y="104" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="399.9" y="104" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="444.3" y="104" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="488.7" y="104" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="533.1" y="104" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="577.6" y="104" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="628.5" y="104.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="656" y="110" width="56" height="8" rx="4" fill="#eaeef2"/>
+<rect x="656" y="110" width="26.3" height="8" rx="4" fill="#1b1f24"/>
+<text x="720.0" y="119" font-size="12.5" fill="#1b1f24" text-anchor="start">47%</text>
+<text x="20.0" y="149" font-size="13" fill="#1b1f24" text-anchor="start" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">stage3</text>
+<text x="72.0" y="149" font-size="11" fill="#57606a" text-anchor="start">default</text>
+<rect x="128.5" y="134.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="143.0" y="134" width="52.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="198.0" y="134" width="104.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="311.0" y="134" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="355.4" y="134" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="399.9" y="134" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<path d="M402.9 134h8.3v20h-8.3a3 3 0 0 1 -3 -3v-14a3 3 0 0 1 3 -3z" fill="#8c959f"/>
+<rect x="444.3" y="134" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="488.7" y="134" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="533.1" y="134" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="577.6" y="134" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="628.5" y="134.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="656" y="140" width="56" height="8" rx="4" fill="#eaeef2"/>
+<rect x="656" y="140" width="8.0" height="8" rx="4" fill="#1b1f24"/>
+<text x="720.0" y="149" font-size="12.5" fill="#1b1f24" text-anchor="start">13%</text>
+<text x="20.0" y="179" font-size="13" fill="#1b1f24" text-anchor="start" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">stage4</text>
+<rect x="128.5" y="164.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="143.0" y="164" width="52.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="198.0" y="164" width="104.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="311.0" y="164" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="355.4" y="164" width="41.4" height="20" rx="3" fill="#8c959f"/>
+<rect x="399.9" y="164" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<path d="M402.9 164h3.1v20h-3.1a3 3 0 0 1 -3 -3v-14a3 3 0 0 1 3 -3z" fill="#8c959f"/>
+<rect x="444.3" y="164" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="488.7" y="164" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="533.1" y="164" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="577.6" y="164" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="628.5" y="164.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="656" y="170" width="56" height="8" rx="4" fill="#eaeef2"/>
+<rect x="656" y="170" width="8.0" height="8" rx="4" fill="#1b1f24"/>
+<text x="720.0" y="179" font-size="12.5" fill="#1b1f24" text-anchor="start">7.8%</text>
+<line x1="20" x2="760" y1="196" y2="196" stroke="#d0d7de" stroke-dasharray="3 3"/>
+<text x="128.0" y="215" font-size="11.5" fill="#57606a" text-anchor="start">What comes next (not in this version)</text>
+<text x="20.0" y="239" font-size="13" fill="#1b1f24" text-anchor="start" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">stage5</text>
+<text x="72.0" y="239" font-size="11" fill="#57606a" text-anchor="start">planned</text>
+<rect x="128.5" y="224.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="143.0" y="224" width="52.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="198.0" y="224" width="104.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="311.0" y="224" width="41.4" height="20" rx="3" fill="url(#plan)"/>
+<rect x="355.4" y="224" width="41.4" height="20" rx="3" fill="url(#plan)"/>
+<rect x="399.9" y="224" width="41.4" height="20" rx="3" fill="url(#plan)"/>
+<rect x="444.3" y="224" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="488.7" y="224" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="533.1" y="224" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="577.6" y="224" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="628.5" y="224.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<text x="656.0" y="239" font-size="11.5" fill="#57606a" text-anchor="start">every stop of a leg</text>
+<text x="20.0" y="269" font-size="13" fill="#1b1f24" text-anchor="start" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">stage6</text>
+<text x="72.0" y="269" font-size="11" fill="#57606a" text-anchor="start">research</text>
+<rect x="128.5" y="254.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="143.0" y="254" width="52.0" height="20" rx="3" fill="#8c959f"/>
+<rect x="198.0" y="254" width="104.0" height="20" rx="3" fill="url(#plan)"/>
+<path d="M201.0 254h42.5v20h-42.5a3 3 0 0 1 -3 -3v-14a3 3 0 0 1 3 -3z" fill="#8c959f"/>
+<rect x="311.0" y="254" width="41.4" height="20" rx="3" fill="url(#plan)"/>
+<rect x="355.4" y="254" width="41.4" height="20" rx="3" fill="url(#plan)"/>
+<rect x="399.9" y="254" width="41.4" height="20" rx="3" fill="url(#plan)"/>
+<rect x="444.3" y="254" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="488.7" y="254" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="533.1" y="254" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="577.6" y="254" width="41.4" height="20" rx="3" fill="#2a78d6"/>
+<rect x="628.5" y="254.5" width="11.0" height="19" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<text x="656.0" y="263" font-size="11.5" fill="#57606a" text-anchor="start">the tour: destination,</text>
+<text x="656.0" y="276" font-size="11.5" fill="#57606a" text-anchor="start">timing, mode</text>
+<rect x="20.5" y="294.5" width="11" height="11" rx="3" fill="#8c959f"/>
+<text x="38.0" y="304.5" font-size="12" fill="#57606a" text-anchor="start">simulated</text>
+<rect x="109.4" y="294.5" width="11" height="11" rx="3" fill="#2a78d6"/>
+<text x="126.9" y="304.5" font-size="12" fill="#57606a" text-anchor="start">computed as probabilities</text>
+<rect x="295.9" y="294.5" width="11" height="11" rx="3" fill="url(#plan)"/>
+<text x="313.4" y="304.5" font-size="12" fill="#57606a" text-anchor="start">planned or in research</text>
+<rect x="464.09999999999997" y="294.5" width="11" height="11" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+<text x="481.6" y="304.5" font-size="12" fill="#57606a" text-anchor="start">no choice: tables and outputs</text>
+<text x="20.0" y="326" font-size="11" fill="#57606a" text-anchor="start">Noise left: the variance between seeds of a policy's effect on the flows between zones, as a share of the</text>
+<text x="20.0" y="341" font-size="11" fill="#57606a" text-anchor="start">simulation's (36-zone example, 8 seeds).</text>
+</svg>

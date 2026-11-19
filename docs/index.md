@@ -31,7 +31,11 @@ trips: the mean of what simulating those steps would give, without their noise.
 ```{include} _front-levels.md
 ```
 
-Each small square is one of the model's {{ model_steps }} steps, in order; point at one for its name.
+The two blocks hold the steps in front of the stops; each square after them is one step of the stops and trips,
+where half of a run's choices are made ({{ arc36_trip_level_share }} of the {{ arc36_choices }} choices of a run of the
+36-zone example). `stage3` computes {{ arc36_stage3_computed_share }} of all of them as probabilities instead of drawing
+them. The right column is how much of the variance between seeds a policy's effect on the flows between zones keeps
+at each level ({{ policy_seeds }} seeds, the same example). Point at a block for its steps.
 [More about the levels](user-guide/expectation-levels.md).
 
 What that buys shows when a policy is compared with the base model. Simulated, the comparison is a count of the
