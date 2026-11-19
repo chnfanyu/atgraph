@@ -10,18 +10,55 @@ def add_parser(commands):
         "doctor",
         help="the environment, and whether it is a verified one",
         description="Report the Python and library versions, the processor, the numerical settings and the "
-        "machine's clocks, and say whether this is an environment the results were verified in. "
+        "machine's clocks, and say whether this is an environment the results were verified in. With -c, also "
+        "report what of a model ATGraph runs: its steps, the expectation levels and its settings. "
         "Exit status 0: a verified environment.",
     )
+    parser.add_argument(
+        "-c",
+        "--config",
+        action="append",
+        default=None,
+        metavar="DIR",
+        help="also report what of this model ATGraph runs: a configuration directory (repeat to layer several)",
+    )
+    parser.add_argument("-d", "--data", default=None, metavar="DIR", help="with -c: the model's data directory")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     parser.add_argument("--no-clock-check", action="store_true", help="skip the two-second clock check")
     return parser
+
+
+def model_lines(model):
+    """The model's part of the report, for a reader."""
+    lines = ["model"]
+    steps = model["steps"]
+    lines.append(f"  steps        {model['steps_supported']} of {len(steps)} supported")
+    for step in steps:
+        if not step["supported"]:
+            lines.append(f"    {step['name']}: {step['problem']}")
+    if model["order"]:
+        lines.append(f"  order        {model['order']}")
+    lines.append(f"  simulation   {'runs' if model['runs'] else 'does not run yet'}")
+    for level, problems in model["levels"].items():
+        lines.append(f"  {level:<13}{'runs' if not problems else 'does not run:'}")
+        lines += [f"    {problem}" for problem in problems]
+    settings = model["settings"]
+    lines.append(f"  settings.yaml  {len(settings['used'])} keys used, {len(settings['ignored'])} ignored")
+    for key, why in settings["ignored"].items():
+        lines.append(f"    ignored: {key} ({why})")
+    for key in settings["not_examined"]:
+        lines.append(f"    not examined: {key}")
+    return lines
 
 
 def run(args):
     from .. import doctor
 
     report = doctor.report(check_clocks=not args.no_clock_check)
+    if args.config:
+        from .. import model_report
+
+        report["model"] = model_report.report(args.config, args.data)
     if args.json:
         print(json.dumps(report, indent=1))
         return 0 if report["verified_environment"] else 1
@@ -57,6 +94,10 @@ def run(args):
             print(f"  monotonic clock against real time over {clocks['system_seconds']:.1f} s: {ratio}")
             print("  Timers on this machine that read the monotonic clock do not show real time.")
             print("  ATGraph times its runs with the system clock; quote those times, not other timers'.")
+    if "model" in report:
+        print()
+        for line in model_lines(report["model"]):
+            print(line)
     print()
     if report["verified_environment"]:
         print("result: a verified environment")
