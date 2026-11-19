@@ -53,8 +53,9 @@ the inputs by SHA-256, the environment and the times. `WORK/reports/` holds the 
 
 The verification makes one simulation, the second computation, and one run per level. On the 36-zone example
 that is {{ arc36_verify_time }} with {{ arc36_verify_workers }} worker processes, and
-{{ arc36_verify_disk }} of working files, most of them the simulation's states. Delete `WORK` when you are done,
-or `WORK/simulation/atgraph/shards` to keep the reports and outputs.
+{{ arc36_verify_disk }} of working files: the outputs of the five runs and the simulation's states. On a large
+model the states are the bulk. Delete `WORK` when you are done, or `WORK/simulation/atgraph/shards` to keep the
+reports and outputs.
 
 ActivitySim's own run comes on top with `--activitysim`. ActivitySim runs here as a single process that holds the
 whole model, so it takes its own time and far more memory than an ATGraph worker: on the 36-zone example

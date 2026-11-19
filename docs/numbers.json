@@ -113,19 +113,22 @@
    "example": "arc-full"
   },
   "arc36_stage2_diff": {
-   "text": "6.9e-15",
+   "text": "9.3e-15",
    "what": "largest relative difference of an expected table cell, stage2",
-   "example": "arc-36"
+   "example": "arc-36",
+   "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards"
   },
   "arc36_stage3_diff": {
-   "text": "2.3e-15",
+   "text": "1.8e-15",
    "what": "the same, stage3",
-   "example": "arc-36"
+   "example": "arc-36",
+   "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards"
   },
   "arc36_stage4_diff": {
    "text": "2.2e-15",
    "what": "the same, stage4",
-   "example": "arc-36"
+   "example": "arc-36",
+   "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards"
   },
   "arc36_stage3_stops": {
    "text": "44,170",
@@ -280,9 +283,9 @@
    "example": "arc-36"
   },
   "arc36_verify_disk": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "size of the working directory of that verification",
+   "text": "0.4 GB",
+   "bytes": 443547648,
+   "what": "size of the working directory of atgraph verify on arc-36, all four levels, without ActivitySim's run",
    "example": "arc-36"
   },
   "arc36_activitysim_time": {

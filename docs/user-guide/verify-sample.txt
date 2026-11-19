@@ -1,0 +1,17 @@
+$ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
+...
+  check                                                                result
+  second computation: every probability = the step that drew from it   every shard        PASS
+  stage1   before the boundary = simulation                            identical          PASS
+           expected matrices = second computation                      max diff 0         PASS
+  stage2   before the boundary = simulation                            identical          PASS
+           expected matrices = second computation                      max diff 9.3e-15   PASS
+  stage3   before the boundary = simulation                            identical          PASS
+           expected matrices = second computation                      max diff 1.8e-15   PASS
+  stage4   before the boundary = simulation                            identical          PASS
+           expected matrices = second computation                      max diff 2.2e-15   PASS
+  drawn choices through the expectation code = simulation              max diff 5.9e-12   PASS
+  nothing behind a boundary is read (placeholders changed)             identical          PASS
+  controls: 6 planted differences                                      every one caught   PASS
+
+RESULT: PASS      report: work/verify_report.json
