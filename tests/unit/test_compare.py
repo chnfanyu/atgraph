@@ -58,6 +58,16 @@ def test_outputs_and_the_planted_difference(tmp_path):
     assert report["control"]["caught"] is True
 
 
+def test_a_difference_that_is_already_there_cannot_cancel_the_planted_one(tmp_path):
+    # the reference differs from the other side in the very cell the control plants into, by the amount it adds
+    trips = frame(trip_id=[1, 2, 3, 4], destination=[7, 8, 9, 7], logsum=[0.1, 0.2, 0.3, 0.4])
+    write(tmp_path / "a", trips.assign(destination=[7, 8, 10, 7]))
+    write(tmp_path / "b", trips)
+    report = compare.outputs(tmp_path / "a", tmp_path / "b", control=True)
+    assert report["verdict"] == "FAIL" and not report["choices_equal"]
+    assert report["control"]["caught"] is True
+
+
 def test_outputs_tell_choices_from_last_bits(tmp_path):
     trips = frame(trip_id=[1, 2, 3, 4], destination=[7, 8, 9, 7], logsum=[0.1, 0.2, 0.3, 0.4])
     write(tmp_path / "a", trips)

@@ -8,8 +8,8 @@
 
 ``outputs`` gives the report.  Its verdict is PASS when every table, file and matrix file is IDENTICAL or WITHIN_1e-9;
 ``choices_equal`` says that no difference is in anything but a float column, so every choice the two runs made is the
-same.  With ``control`` it also plants a difference (one cell of the other side's trips, changed in memory) and
-requires the comparison to report it: a comparison that cannot fail proves nothing.
+same.  With ``control`` it also plants a difference (one cell of the other side's trips, set in memory to the
+reference's value plus one) and requires the comparison to report it: a comparison that cannot fail proves nothing.
 """
 
 from __future__ import annotations
@@ -82,6 +82,20 @@ def compare_frames(a, b):
     return rep
 
 
+def _plant(a, b):
+    """One cell of ``b`` set to a value the reference ``a`` does not have there: the reference's value plus one, so
+    the planted cell differs whatever the two sides held before (a difference that was already there cannot cancel
+    it)."""
+    column = "destination" if "destination" in b.columns else b.columns[-1]
+    row = len(b) // 2
+    there = a.loc[row, column] if column in a.columns and row < len(a) else b.loc[row, column]
+    if isinstance(there, (int, float, np.integer, np.floating)) and not isinstance(there, bool):
+        b.loc[row, column] = there + 1
+    else:
+        b[column] = b[column].astype(object)
+        b.loc[row, column] = f"{there} (planted)"
+
+
 def compare_tables(A, B, plant=None):
     """Every ``final_*.csv`` of the two directories.  ``plant``: a table of B in which one cell is changed first."""
     A, B = Path(A), Path(B)
@@ -98,9 +112,8 @@ def compare_tables(A, B, plant=None):
             continue
         a, b = pd.read_csv(A / n, low_memory=False), pd.read_csv(B / n, low_memory=False)
         a, b = a.drop(columns=skipped, errors="ignore"), b.drop(columns=skipped, errors="ignore")
-        if plant == n:
-            col = "destination" if "destination" in b.columns else b.columns[-1]
-            b.loc[len(b) // 2, col] = b.loc[len(b) // 2, col] + 1
+        if plant == n and len(b):
+            _plant(a, b)
         out[n] = dict(compare_frames(a, b), bytes_identical=False, columns_not_compared=skipped)
     return out
 
@@ -200,7 +213,7 @@ def outputs(reference, other, control=False):
             planted.get("verdict") == "ROWS_DIFFER" or planted.get("rows_beyond_tolerance", 0) >= 1
         )
         rep["control"] = dict(
-            planted="one cell of the other side's final_trips.csv, plus 1",
+            planted="one cell of the other side's final_trips.csv, set to the reference's value plus 1",
             verdict=planted.get("verdict"),
             caught=bool(caught),
         )
