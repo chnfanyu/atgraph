@@ -87,8 +87,8 @@ wall time by the system clock:
 | `--expect` | Wall time |
 |---|---|
 | `off` | <!--n:full_simulation_time-->26 min 1 s<!--/n--> |
-| `stage1` | <!--n:full_stage1_time-->27 min 11 s<!--/n--> |
-| `stage2` | <!--n:full_stage2_time-->35 min 21 s<!--/n--> |
+| `stage1` | <!--n:full_stage1_time-->26 min 27 s<!--/n--> |
+| `stage2` | <!--n:full_stage2_time-->34 min 33 s<!--/n--> |
 | `stage3` | <!--n:full_stage3_time-->53 min 14 s<!--/n--> |
 
 At its peak the simulation had <!--n:full_simulation_memory-->41 GiB<!--/n--> of memory in use and the `stage3` run <!--n:full_stage3_phases_memory-->48 GiB<!--/n-->.

@@ -25,3 +25,6 @@ The first version.
 - The Python interface: `atgraph.run`, `atgraph.open_run`, `atgraph.verify`, `atgraph.explain`.
 - The run manifest (`atgraph-run-manifest-v1`) and the verification report
   (`atgraph-verify-report-v1`).
+- A policy compared with the base model: `examples/walk_time_policy.py` prepares one, the scripts in
+  `tools/demonstration` make the runs at several seeds and measure the policy's effect and its scatter
+  between seeds, simulated and at each level.

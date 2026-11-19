@@ -56,6 +56,8 @@ Measured on the full region, as the memory in use by the system's own count (GiB
 | `--expect` | Workers | While the phases run | While the outputs are written |
 |---|---|---|---|
 | `off` | {{ full_workers }} | {{ full_simulation_phases_memory }} | {{ full_simulation_memory }} |
+| `stage1` | {{ full_workers }} | {{ full_stage1_phases_memory }} | {{ full_stage1_memory }} |
+| `stage2` | {{ full_workers }} | {{ full_stage2_phases_memory }} | {{ full_stage2_memory }} |
 | `stage3` | {{ full_workers }} | {{ full_stage3_phases_memory }} | {{ full_stage3_memory }} |
 | `stage4` | {{ full_stage4_workers }} | {{ full_stage4_phases_memory }} | |
 

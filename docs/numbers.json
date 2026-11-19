@@ -217,15 +217,15 @@
    "measured_with": "this package, 0.1.0.dev0"
   },
   "full_stage1_time": {
-   "text": "27 min 11 s",
-   "seconds": 1631,
-   "what": "atgraph run --expect stage1, shadow pricing on",
+   "text": "26 min 27 s",
+   "seconds": 1587,
+   "what": "atgraph run --expect stage1, shadow pricing on: the command from its start to its end",
    "example": "arc-full",
    "workers": 16,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-19",
-   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "full_stage3_time": {
    "text": "53 min 14 s",
@@ -243,15 +243,15 @@
    "what": "the machine the run times were measured on"
   },
   "full_stage2_time": {
-   "text": "35 min 21 s",
-   "seconds": 2121,
-   "what": "atgraph run --expect stage2, shadow pricing on",
+   "text": "34 min 33 s",
+   "seconds": 2073,
+   "what": "atgraph run --expect stage2, shadow pricing on: the command from its start to its end",
    "example": "arc-full",
    "workers": 16,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-19",
-   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "full_stage4_time": {
    "text": "(to be measured)",
@@ -1037,6 +1037,42 @@
    ],
    "measured_with": "this package, 0.1.0.dev0",
    "date": "2026-11-19"
+  },
+  "full_stage1_phases_memory": {
+   "text": "28 GiB",
+   "kilobytes": 29178320,
+   "what": "memory in use while the phases of the stage1 run were under way (16 workers): the system's available memory when idle (109,467,432 kB) minus its lowest value, sampled every 10 s",
+   "example": "arc-full",
+   "workers": 16,
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "full_stage1_memory": {
+   "text": "13 GiB",
+   "kilobytes": 13140012,
+   "what": "memory in use while the stage1 run wrote its outputs (the parent process alone): the system's available memory when idle (109,467,432 kB) minus its lowest value, sampled every 10 s",
+   "example": "arc-full",
+   "workers": 16,
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "full_stage2_phases_memory": {
+   "text": "35 GiB",
+   "kilobytes": 36536580,
+   "what": "memory in use while the phases of the stage2 run were under way (16 workers): the system's available memory when idle (109,467,432 kB) minus its lowest value, sampled every 10 s",
+   "example": "arc-full",
+   "workers": 16,
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "full_stage2_memory": {
+   "text": "9 GiB",
+   "kilobytes": 9248856,
+   "what": "memory in use while the stage2 run wrote its outputs (the parent process alone): the system's available memory when idle (109,467,432 kB) minus its lowest value, sampled every 10 s",
+   "example": "arc-full",
+   "workers": 16,
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   }
  }
 }
