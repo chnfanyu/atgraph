@@ -135,8 +135,8 @@ table and every matrix file is the same.
 
 Between the two Python versions one output differs. `skim_usage.txt` lists the skims in the order of a Python
 set, as ActivitySim writes it, and that order follows the Python version: the lines are the same, their order is
-not. Under each version the file is ActivitySim's of that version. Every other output of arc-36 is the same file
-under both versions, at every level.
+not. Under each version the file is ActivitySim's of that version. Every other output of arc-36 and of the
+Fulton subset is the same file under both versions, at every level.
 
 ATGraph sets the numerical environment itself before the numerical libraries are loaded: one thread per process,
 the AVX-512 code paths of the libraries off, a fixed hash seed. The settings in force are recorded in every run

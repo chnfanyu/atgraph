@@ -46,4 +46,6 @@ $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
 ```
 
 runs the model at every level, computes the levels a second way, compares, and prints PASS or FAIL. It makes
-several runs and takes correspondingly longer; [](../user-guide/verifying.md) says what it does and what it costs.
+several runs and takes correspondingly longer: {{ arc36_verify_plain_time }} with {{ arc36_verify_workers }} worker
+processes on the workstation of [](../user-guide/performance.md). [](../user-guide/verifying.md) says what it does
+and what it costs.

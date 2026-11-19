@@ -52,13 +52,14 @@ the inputs by SHA-256, the environment and the times. `WORK/reports/` holds the 
 ## What it costs
 
 The verification makes one simulation, the second computation, one run per level, and the comparisons. On the
-36-zone example with `--activitysim` and {{ arc36_verify_workers }} worker processes, the whole command took
-{{ arc36_verify_time }} and left {{ arc36_verify_disk }} of working files: the outputs of the runs and the
-simulation's states. On a large model the states are the bulk. Delete `WORK` when you are done, or
-`WORK/simulation/atgraph/shards` to keep the reports and outputs.
+36-zone example with {{ arc36_verify_workers }} worker processes the whole command took
+{{ arc36_verify_plain_time }} and left {{ arc36_verify_plain_disk }} of working files: the outputs of the runs and
+the simulation's states. With `--activitysim` it took {{ arc36_verify_time }} and left {{ arc36_verify_disk }}. On
+a large model the states are the bulk. Delete `WORK` when you are done, or `WORK/simulation/atgraph/shards` to
+keep the reports and outputs.
 
-ActivitySim's run is part of that time. It is a single process that holds the whole model: on the 36-zone example
-it took {{ arc36_activitysim_time }} and {{ arc36_activitysim_memory }} of memory at its peak, on the Fulton
+ActivitySim's run is part of the second time. It is a single process that holds the whole model: on the 36-zone
+example it took {{ arc36_activitysim_time }} and {{ arc36_activitysim_memory }} of memory at its peak, on the Fulton
 example with every eighth household ({{ fulton_subset_households }} households) {{ fulton_activitysim_time }} and
 {{ fulton_activitysim_memory }}. If the machine cannot give that, the verification says so and keeps everything
 else; run it again without `--activitysim` for the other comparisons.

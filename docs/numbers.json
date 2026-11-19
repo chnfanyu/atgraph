@@ -1073,6 +1073,23 @@
    "workers": 16,
    "date": "2026-11-19",
    "measured_with": "this package, 0.1.0.dev0"
+  },
+  "arc36_verify_plain_time": {
+   "text": "13 min 49 s",
+   "seconds": 829,
+   "what": "atgraph verify on arc-36 without ActivitySim, all four levels: the command from its start to its end",
+   "example": "arc-36",
+   "workers": 4,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "arc36_verify_plain_disk": {
+   "text": "0.4 GB",
+   "bytes": 443547648,
+   "what": "size of the working directory of that verification (du: 423 MiB)",
+   "example": "arc-36"
   }
  }
 }
