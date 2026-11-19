@@ -39,6 +39,9 @@ refused unless the source has exactly that one call.
 
 The examples are the prototype_arc model at three sizes, with the model's own configuration files and three small
 settings files layered over them (`atgraph example fetch` puts them in `overlay/` and says what each line is for).
+The Fulton County example was run with every eighth household of its input table, named with ActivitySim's
+`hh_ids` setting so that both programs run the same households; `examples/fulton_every_eighth.py` prepares that
+run.
 ATGraph runs trip scheduling as one chunk, so its results are those of ActivitySim with chunking disabled, which
 is the setting of the examples.
 
