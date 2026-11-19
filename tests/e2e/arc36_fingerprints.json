@@ -100,6 +100,14 @@
     "bytes": 62665,
     "content_sha256": "c4067b42eb65d362db5d2fdaaad8929e8ad2d921118c3ef1451574508d1a39ec"
    }
+  },
+  "by_python": {
+   "py311": {
+    "skim_usage.txt": {
+     "bytes": 4641,
+     "sha256": "7fabcfd9f5e5322290ef3714e45aea1cb3954dfeecb3a06e10fdc9b4db3e6d82"
+    }
+   }
   }
  },
  "made_with": {
@@ -124,6 +132,42 @@
   "stage3": {
    "atgraph": "0.1.0.dev0",
    "python": "3.10.20",
+   "packages": {
+    "h5py": "3.16.0",
+    "llvmlite": "0.49.0",
+    "numba": "0.67.0",
+    "numexpr": "2.14.1",
+    "numpy": "1.25.2",
+    "openmatrix": "0.3.5.0",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.3",
+    "tables": "3.10.1"
+   },
+   "shards": 4,
+   "seed": 0
+  },
+  "off, py311": {
+   "atgraph": "0.1.0.dev0",
+   "python": "3.11.18",
+   "packages": {
+    "h5py": "3.16.0",
+    "llvmlite": "0.49.0",
+    "numba": "0.67.0",
+    "numexpr": "2.14.1",
+    "numpy": "1.25.2",
+    "openmatrix": "0.3.5.0",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.3",
+    "tables": "3.10.1"
+   },
+   "shards": 4,
+   "seed": 0
+  },
+  "stage3, py311": {
+   "atgraph": "0.1.0.dev0",
+   "python": "3.11.18",
    "packages": {
     "h5py": "3.16.0",
     "llvmlite": "0.49.0",
@@ -221,6 +265,14 @@
    "tables": 48,
    "cells": 25904,
    "expected_total": 296483.9126900406
+  },
+  "by_python": {
+   "py311": {
+    "skim_usage.txt": {
+     "bytes": 4641,
+     "sha256": "7fabcfd9f5e5322290ef3714e45aea1cb3954dfeecb3a06e10fdc9b4db3e6d82"
+    }
+   }
   }
  }
 }

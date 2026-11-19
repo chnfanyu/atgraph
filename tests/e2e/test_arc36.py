@@ -46,11 +46,23 @@ def test_a_run_writes_what_activitysim_writes(run, level):
     assert set(manifest["outputs"]) == names - {"run_manifest.json"}
 
 
+def _content(records):
+    """What of the output files' records is compared: of a matrix file its content, not the bytes of its
+    container."""
+    return {
+        name: {"content_sha256": record["content_sha256"]} if "content_sha256" in record else record
+        for name, record in records.items()
+    }
+
+
 @pytest.mark.parametrize("level", ["off", "stage3"])
 def test_the_outputs_have_their_fingerprints(run, level, fingerprints, verified_environment):
     manifest = manifest_of(run(level))
     assert manifest["inputs"] == fingerprints["inputs"]
-    assert manifest["outputs"] == fingerprints[level]["outputs"]
+    expected = dict(fingerprints[level]["outputs"])
+    this_python = f"py{sys.version_info[0]}{sys.version_info[1]}"
+    expected.update(fingerprints[level].get("by_python", {}).get(this_python, {}))  # files that follow the Python
+    assert _content(manifest["outputs"]) == _content(expected)
     if level != "off":
         assert manifest["expectation"] == fingerprints[level]["expectation"]
 
