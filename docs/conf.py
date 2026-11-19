@@ -20,7 +20,7 @@ copyright = "2026, the ATGraph authors"
 extensions = ["myst_parser"]
 source_suffix = {".md": "markdown"}
 root_doc = "index"
-exclude_patterns = ["_build", "**/_*.md"]  # a page fragment that another page includes starts with "_"
+exclude_patterns = ["_build", "_*.md", "**/_*.md"]  # a page fragment that another page includes starts with "_"
 nitpicky = True
 
 numbers = json.loads((HERE / "numbers.json").read_text())["numbers"]
