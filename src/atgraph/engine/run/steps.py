@@ -57,7 +57,9 @@ class Context:
     precomputed: dict = field(default_factory=dict)  # step -> writes computed once for the run (#3; see run.region)
     cache: dict = field(default_factory=dict)  # models and the skim dictionary, built once per process
     workers: int = 1  # processes a step may fork for itself (#3 in the run's parent)
-    results: dict = None  # step -> its result object, kept for #24-#31 when a dict (the expectation layer)
+    results: dict = None  # step -> its result object, kept when a dict (the expectation levels, ``explain``)
+    models: dict = field(default_factory=dict)  # step -> its model, kept with the result
+    step: str = None  # the step that is running
     use_shadow_pricing: bool = True  # the run's switch: #4 and #5 register their SHADOW_PRICE_TABLE only when on
 
     def model(self, key, factory):
@@ -75,11 +77,15 @@ class Context:
         return self.model(("skim_dict", self.skims), lambda: SkimDict(CompactSkimStore(self.skims)))
 
 
-def _keep(ctx, name, result):
+def _keep(ctx, name, result, model=None):
     """The step's whole result (its batches, probabilities and uniforms) for a caller that asks for it: the expectation
-    layer reads the probability surfaces of #24-#31 off the steps' own results (``atgraph.expect.base``)."""
+    levels read the probability surfaces of #24-#31 off the steps' own results (``atgraph.expect.base``), and
+    ``atgraph.explain`` shows a household's part of every step's.  ``name`` None: the step that is running."""
     if ctx.results is not None:
+        name = ctx.step if name is None else name
         ctx.results[name] = result
+        if model is not None:
+            ctx.models[name] = model
 
 
 def model_names(configs):
@@ -167,6 +173,7 @@ def _location(ordinal):
             round_.iteration,
             base_seed=state.base_seed,
         )
+        _keep(ctx, None, r, model)
         writes = {"persons": r.persons, "households": r.households}
         settings = ctx.configs_obj().settings(m45.STEPS[ordinal][1])
         prices = settings.get("SHADOW_PRICE_TABLE")
@@ -193,6 +200,7 @@ def _plain(m, tables=None, outputs=()):
     def adapter(ctx, state):
         model = ctx.model((name,), lambda: m.Model(ctx.configs_obj()))
         r = m.run(model, _tables(state, tables if tables is not None else m.TABLES), base_seed=state.base_seed)
+        _keep(ctx, None, r, model)
         return {field_name: getattr(r, field_name) for field_name in outputs}, dict(r.timing)
 
     adapter.__name__ = f"_{name}"
@@ -204,6 +212,7 @@ def _joint_tour_participation(ctx, state):
 
     model = ctx.model(("joint_tour_participation",), lambda: m13.Model(ctx.configs_obj()))
     r = m13.run(model, _tables(state, m13.TABLES), base_seed=state.base_seed)
+    _keep(ctx, None, r, model)
     info = dict(candidates=len(r.candidates), iterations=len(r.draws), participants=len(r.participants))
     return (
         {"tours": r.tours, "joint_tour_participants": r.participants, "persons": r.persons},
@@ -216,6 +225,7 @@ def _cdap(ctx, state):
 
     model = ctx.model(("cdap",), lambda: m8.Model(ctx.configs_obj()))
     r = m8.run(model, _tables(state, m8.TABLES), base_seed=state.base_seed)
+    _keep(ctx, None, r, model)
     info = dict(sizes={str(g.hhsize): len(g.households) for g in r.groups}, extra=len(r.extra["ids"]))
     return {"persons": r.persons, "households": r.households}, dict(r.timing, info=info)
 
@@ -226,6 +236,7 @@ def _tour_destination(ordinal):
 
         model = ctx.model(("tour_destination", ordinal), lambda: m17.Model(ctx.configs_obj(), ordinal))
         r = m17.run(model, _tables(state, m17.TABLES), ctx.skim_dict(), base_seed=state.base_seed)
+        _keep(ctx, None, r, model)
         return {"tours": r.tours}, dict(r.timing)
 
     adapter.__name__ = f"_tour_destination_{ordinal}"
@@ -238,6 +249,7 @@ def _tour_scheduling(ordinal):
 
         model = ctx.model(("tour_scheduling", ordinal), lambda: ms.Model(ctx.configs_obj(), ordinal))
         r = ms.run(model, _tables(state, model.tables), ctx.skim_dict(), base_seed=state.base_seed)
+        _keep(ctx, None, r, model)
         writes = {"tours": r.tours}
         if r.person_windows is not None:  # #22 leaves the persons' windows alone
             writes["person_windows"] = r.person_windows
@@ -256,6 +268,7 @@ def _tour_mode_choice(ordinal):
         model = ctx.model(("tour_mode_choice",), lambda: m19.Model(ctx.configs_obj()))
         tables = _tables(state, ("tours", "persons", "households", "land_use", "accessibility"))
         r = m19.run(model, tables, ctx.skim_dict(), ordinal, base_seed=state.base_seed)
+        _keep(ctx, None, r, model)
         return {"tours": r.tours}, dict(r.evaluation.timing)
 
     adapter.__name__ = f"_tour_mode_choice_{ordinal}"
@@ -276,7 +289,7 @@ def _stop_frequency(ctx, state):
         base_seed=state.base_seed,
         population_counts=ctx.population_counts,
     )
-    _keep(ctx, "stop_frequency", r)
+    _keep(ctx, "stop_frequency", r, model)
     return {"tours": r.tours, "trips": r.trips}, dict(r.timing)
 
 
@@ -285,7 +298,7 @@ def _trip_purpose(ctx, state):
 
     model = ctx.model(("trip_purpose",), lambda: m25.Model(ctx.configs_obj()))
     r = m25.run(model, _tables(state, model.tables), ctx.skim_dict(), base_seed=state.base_seed)
-    _keep(ctx, "trip_purpose", r)
+    _keep(ctx, "trip_purpose", r, model)
     info = dict(anchors=len(r.anchors), drawn=0 if r.draws is None else len(r.draws.trips))
     return {"trips": r.trips}, dict(r.timing, info=info)
 
@@ -296,7 +309,7 @@ def _trip_destination(ctx, state):
     model = ctx.model(("trip_destination",), lambda: m26.Model(ctx.configs_obj()))
     tables = _tables(state, m26.TABLES, copy=True)  # the step works on its trips in place
     r = m26.run(model, tables, ctx.skim_dict(), base_seed=state.base_seed)
-    _keep(ctx, "trip_destination", r)
+    _keep(ctx, "trip_destination", r, model)
     return {"trips": r.trips}, dict(r.timing)
 
 
@@ -305,7 +318,7 @@ def _trip_purpose_and_destination(ctx, state):
 
     model = ctx.model(("trip_purpose_and_destination",), lambda: m27.Model(ctx.configs_obj()))
     r = m27.run(model, _tables(state, model.tables), ctx.skim_dict(), base_seed=state.base_seed)
-    _keep(ctx, "trip_purpose_and_destination", r)
+    _keep(ctx, "trip_purpose_and_destination", r, model)
     info = dict(
         case=r.case,
         failed=[int(x) for x in r.initial.get("failed", ())],
@@ -326,7 +339,7 @@ def _trip_scheduling_choice(ctx, state):
         raise ValueError("trip_scheduling_choice needs the run's pattern order for the shard")
     model = ctx.model(("trip_scheduling_choice",), lambda: m28.Model(ctx.configs_obj()))
     r = m28.run(model, _tables(state, model.tables), ctx.skim_dict(), order=ctx.order, base_seed=state.base_seed)
-    _keep(ctx, "trip_scheduling_choice", r)
+    _keep(ctx, "trip_scheduling_choice", r, model)
     return {"tours": r.tours}, dict(r.timing)
 
 
@@ -335,7 +348,7 @@ def _trip_departure_choice(ctx, state):
 
     model = ctx.model(("trip_departure_choice",), lambda: m29.Model(ctx.configs_obj()))
     r = m29.run(model, _tables(state, ("trips", "tours")), ctx.skim_dict(), base_seed=state.base_seed)
-    _keep(ctx, "trip_departure_choice", r)
+    _keep(ctx, "trip_departure_choice", r, model)
     return {"trips": r.trips}, dict(r.timing)
 
 
@@ -345,7 +358,7 @@ def _trip_mode_choice(ctx, state):
     model = ctx.model(("trip_mode_choice",), lambda: m30.Model(ctx.configs_obj()))
     tables = _tables(state, ("trips", "tours", "persons", "households", "land_use", "accessibility"))
     r = m30.run(model, tables, ctx.skim_dict(), base_seed=state.base_seed)
-    _keep(ctx, "trip_mode_choice", r)
+    _keep(ctx, "trip_mode_choice", r, model)
     return {"trips": r.trips}, dict(r.evaluation.timing)
 
 
@@ -354,7 +367,7 @@ def _parking_location(ctx, state):
 
     model = ctx.model(("parking_location",), lambda: m31.Model(ctx.configs_obj()))
     r = m31.run(model, _tables(state, m31.TABLES), ctx.skim_dict(), base_seed=state.base_seed)
-    _keep(ctx, "parking_location", r)
+    _keep(ctx, "parking_location", r, model)
     return {"trips": r.trips}, dict(r.timing)
 
 
@@ -438,6 +451,7 @@ def phases(models, iterations):
 def run_step(ctx, state, name):
     """One step on ``state``: the child state and the step's info (``seconds``, the adapter's timing and counts)."""
     t0 = time.perf_counter()
+    ctx.step = name
     writes, timing = ADAPTERS[name](ctx, state)
     t1 = time.perf_counter()
     child = state.after(name, writes)

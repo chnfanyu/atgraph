@@ -256,7 +256,15 @@ def simulate_grid(
     choices = pd.Series(alternatives[choice_column].to_numpy()[chosen], index=choosers.index)
     if allow_zero_probs and zero.any() and zero_prob_choice_val is not None:
         choices.loc[zero] = zero_prob_choice_val
-    details = dict(utilities=padded, probabilities=probs, rands=rands, positions=positions, counts=counts, zero=zero)
+    details = dict(
+        utilities=padded,
+        probabilities=probs,
+        rands=rands,
+        positions=positions,
+        counts=counts,
+        zero=zero,
+        available=available,
+    )
     return choices, (pd.Series(logsums, index=choosers.index) if want_logsums else None), details
 
 

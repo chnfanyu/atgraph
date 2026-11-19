@@ -540,6 +540,68 @@ class Run:
         self.save_record()
 
 
+def replay_shard(out, shard, on_step=None, stop_after=None, last_step=None, prepare=None):
+    """One shard of the run in ``out`` again, in this process, with the run's own syncs (its shadow prices, #24's
+    counts, #28's order) and #3's table: the shard's states are the run's, bit for bit, whether or not the run kept
+    them.  Every step's result is kept until ``on_step(name, parent, state, result, model)`` has seen it (``parent``:
+    the state the step started from).  ``stop_after``: the phase to end after (default: c); ``last_step``: a step of
+    phase c to end after.  ``prepare(ctx)`` is called once before the first step.  Returns the last state and the
+    context (its ``cache`` holds the models and the skim dictionary).
+
+    Only the last shadow-pricing iteration of each location model is run: an iteration starts from the state before
+    the model's first one, whatever its number."""
+    out = Path(out)
+    plan = json.loads((out / "PLAN.json").read_text())
+    record = json.loads((out / "RUN.json").read_text())
+    spec = next((s for s in plan["shards"] if s["name"] == shard), None)
+    need(spec is not None, f"the plan has no shard {shard!r}")
+    meta = json.loads((out / "shared" / "STEP3.json").read_text())
+    precomputed = {
+        "compute_accessibility": dict(
+            accessibility=pd.read_parquet(out / "shared" / "accessibility.parquet"),
+            land_use_fingerprint=meta["land_use_fingerprint"],
+        )
+    }
+    ctx = T.Context(
+        configs=tuple(plan["configs"]),
+        data=plan["data"],
+        skims=plan["skims"],
+        sample_size=int(plan.get("sample_size", 0)),
+        precomputed=precomputed,
+        use_shadow_pricing=bool(record["use_shadow_pricing"]),
+        results={},
+    )
+    ctx.household_ids = list(plan["household_order"][spec["start"] : spec["stop"]])
+    shadow = out / "sync" / "shadow"
+    final = {m: int(json.loads((shadow / f"{m}_FINAL.json").read_text())["iteration"]) for m in ("school", "workplace")}
+    state = S.EngineState({}, None, int(plan["seed"]), [])
+    if prepare is not None:
+        prepare(ctx)
+    for phase, names in T.phases(T.model_names(plan["configs"]), final):
+        if phase[0] in "sw" and phase[1:].isdigit():
+            model, ordinal = ("school", 4) if phase[0] == "s" else ("workplace", 5)
+            if int(phase[1:]) != final[model]:
+                continue
+            prices = pd.read_parquet(shadow / f"{model}_prices_{final[model]}.parquet")
+            ctx.rounds = {ordinal: T.Round(final[model], prices)}
+        elif phase == "b":
+            ctx.population_counts = _m24.load_population_counts(str(out / "sync" / "COUNTS.npz"))
+        elif phase == "c":
+            ctx.order = pd.read_parquet(out / "sync" / "order" / f"{shard}.parquet")
+        for name in names:
+            parent = state
+            state, _ = T.run_step(ctx, state, name)
+            result, model_of = ctx.results.pop(name, None), ctx.models.pop(name, None)
+            if on_step is not None:
+                on_step(name, parent, state, result, model_of)
+            del result, parent
+            if name == last_step:
+                return state, ctx
+        if phase == stop_after:
+            return state, ctx
+    return state, ctx
+
+
 def _skims_merge(records):
     seen, out = set(), []
     for record in records:
