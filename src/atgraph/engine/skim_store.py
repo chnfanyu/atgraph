@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-FORMAT = "m2-compact-skims-v1"
+FORMAT = "atgraph-skim-store-v1"
 
 
 def _sha256_file(path):

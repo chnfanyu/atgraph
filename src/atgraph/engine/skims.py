@@ -34,6 +34,8 @@ import numba
 import numpy as np
 import pandas as pd
 
+from .skim_store import FORMAT as STORE_FORMAT
+
 
 # ActivitySim's one ``skim_dict`` records every key it looks up (``SkimDict.usage``, a set), and ``track_skim_usage``
 # (#33) prints that set.  The engine's steps hold several SkimDict objects; ``usage_record`` is their union over this
@@ -65,8 +67,8 @@ class CompactSkimStore:
     def __init__(self, directory, transposed=None):
         self.directory = Path(directory)
         self.manifest = json.loads((self.directory / "MANIFEST.json").read_text())
-        if self.manifest.get("format") != "m2-compact-skims-v1":
-            raise ValueError(f"{directory}: not a compact skim store")
+        if self.manifest.get("format") != STORE_FORMAT:
+            raise ValueError(f"{directory}: not a skim store of this version (format {self.manifest.get('format')!r})")
         self.Z = int(self.manifest["Z"])
         self.labels = np.asarray(self.manifest["labels"], dtype=np.int64)
         self.kind = {name: row["kind"] for name, row in self.manifest["matrices"].items()}
