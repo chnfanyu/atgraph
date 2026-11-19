@@ -19,3 +19,12 @@ dl.simple dt {
   font-size: 1.1rem;
   margin-top: 1.2rem;
 }
+
+/* A wider text column: the samples of the command line are up to 100 characters wide. */
+.bd-page-width {
+  max-width: 100rem;
+}
+
+.bd-main .bd-content .bd-article-container {
+  max-width: 62rem;
+}

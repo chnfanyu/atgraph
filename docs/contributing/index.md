@@ -1,14 +1,5 @@
 # Contributing
 
-```{toctree}
-:maxdepth: 1
-:hidden:
-
-adding-a-step
-adding-a-level
-releasing
-```
-
 ## The rule that comes first
 
 **A change must not change a result unless that is its stated purpose.**
@@ -70,3 +61,12 @@ merged. The larger examples are for releases.
 
 Start with [](../how-it-works/architecture.md). The two guides in this section walk through the two changes that
 are most likely: [](adding-a-step.md) and [](adding-a-level.md).
+
+```{toctree}
+:maxdepth: 1
+:hidden:
+
+adding-a-step
+adding-a-level
+releasing
+```

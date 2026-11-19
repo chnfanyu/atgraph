@@ -296,6 +296,37 @@
    "pending": true,
    "what": "peak resident memory of that run",
    "example": "arc-36"
+  },
+  "fulton_stage2_diff": {
+   "text": "7.4e-14",
+   "what": "largest relative difference of an expected table cell, stage2",
+   "example": "arc-fulton"
+  },
+  "full_stage2_diff": {
+   "text": "2.4e-13",
+   "what": "largest relative difference of an expected table cell, stage2",
+   "example": "arc-full"
+  },
+  "full_stage3_diff": {
+   "text": "4.8e-15",
+   "what": "the same, stage3",
+   "example": "arc-full"
+  },
+  "full_stage4_diff": {
+   "text": "(to be measured)",
+   "what": "the same, stage4",
+   "example": "arc-full",
+   "pending": true
+  },
+  "full_expected_cells": {
+   "text": "26,189,308",
+   "what": "cells of the expected tables at stage2, each compared with the second computation",
+   "example": "arc-full"
+  },
+  "full_level_states": {
+   "text": "4,160",
+   "what": "shard states in front of the boundary compared with the simulation's (320 shards, 13 phases)",
+   "example": "arc-full"
   }
  }
 }

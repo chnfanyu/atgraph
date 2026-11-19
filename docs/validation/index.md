@@ -93,11 +93,16 @@ one, must give the simulation's matrices (`atgraph.verification.levels.drawn`); 
 units of everything a level writes. And a level's tables must not depend on the placeholder values that stand in
 for what the steps behind the boundary would have drawn (`atgraph.verification.boundary`).
 
-| Example | stage1 | stage2 | stage3 | stage4 |
+| Largest relative difference of a cell | stage1 | stage2 | stage3 | stage4 |
 |---|---|---|---|---|
-| arc-36, largest relative difference of a cell | 0 | {{ arc36_stage2_diff }} | {{ arc36_stage3_diff }} | {{ arc36_stage4_diff }} |
-| arc-36, stops integrated over | | | {{ arc36_stage3_stops }} | {{ arc36_stage4_stops }} |
-| arc-fulton, largest relative difference of a cell | 0 | | {{ fulton_stage3_diff }} | {{ fulton_stage4_diff }} |
+| arc-36 | 0 | {{ arc36_stage2_diff }} | {{ arc36_stage3_diff }} | {{ arc36_stage4_diff }} |
+| arc-fulton, every eighth household | 0 | {{ fulton_stage2_diff }} | {{ fulton_stage3_diff }} | {{ fulton_stage4_diff }} |
+| arc-full | 0 | {{ full_stage2_diff }} | {{ full_stage3_diff }} | {{ full_stage4_diff }} |
+
+In every one of these runs the states in front of the boundary were the simulation's (on the full region
+{{ full_level_states }} states of 320 shards, none differing), every matrix file held its table cell for cell, and
+the planted difference was caught. On arc-36, `stage3` integrates over {{ arc36_stage3_stops }} stops and `stage4`
+over {{ arc36_stage4_stops }}.
 
 The second computation also checks itself on every shard: with every integrated choice replaced by a point mass
 on the value drawn, stage3 must equal stage2 and stage4 must equal stage3, bit for bit.

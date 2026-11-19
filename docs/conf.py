@@ -33,6 +33,7 @@ html_title = "ATGraph"
 html_static_path = ["_static"]
 html_css_files = ["atgraph.css"]
 html_theme_options = {
+    "logo": {"text": "ATGraph"},
     "navigation_depth": 2,
     "show_toc_level": 2,
     "navbar_align": "left",
@@ -40,5 +41,5 @@ html_theme_options = {
     "footer_end": [],
     "secondary_sidebar_items": ["page-toc"],
 }
-html_sidebars = {"index": []}
+html_sidebars = {"index": [], "validation/index": []}  # pages that are a section by themselves: no section menu
 html_show_sourcelink = False
