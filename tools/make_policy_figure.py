@@ -135,7 +135,7 @@ def cells_picture(spec, colour):
         dots = "".join(f"M{across(x, origin):.1f} {up(y):.1f}h0" for x, y in zip(best, values))
         out.append(
             f'<path d="{dots}" fill="none" stroke="{colour[role]}" stroke-width="{cells.get("dot", 4)}" '
-            f'stroke-linecap="round" stroke-opacity="0.6"/>'
+            f'stroke-linecap="round" stroke-opacity="0.7"/>'
         )
         off = root_mean_square([y - x for x, y in zip(best, values)])
         out.append(f'<circle cx="{origin + 6}" cy="{top - 22}" r="4.5" fill="{colour[role]}"/>')
