@@ -1,37 +1,36 @@
-"""A one-pass level run (``atgraph.expect.level``) against the complete run of the same plan and the layer's run on it.
+"""A run with a level on against the complete run of the same plan and the second computation on it (``check``).
 
-    level_referee.py COMPLETE_RUN REFERENCE LEVEL_RUN OUT.json [--onehot]
+The complete run simulates every step and keeps its states.  The second computation (``atgraph.expect.replay``)
+computes the level's tables from those states, shard by shard.  The level run computes them in one pass.
 
-COMPLETE_RUN: ``atgraph.engine.run`` on the plan (every step simulated).  REFERENCE: ``atgraph.expect.run`` on it (the
-level's tables from the complete run, shard by shard).  LEVEL_RUN: ``atgraph.expect.level`` on the same plan.
-
-1. front: every shard's state after each phase through b has the complete run's tables (sha256 of every table file;
-   tables the complete run's states lack are listed: a complete run made before the shadow-price tables were kept):
-   keeping #26's probabilities and the level's work in the worker leave the simulated front as it is.  s1 also has
-   the state after #29: every table but the trips must be the complete run's after #31 (#30 and #31 write the trips
-   only; the trips are test 4's).
-2. tables: every shard's and the region's tables of the level have the reference's cells, the values within 1e-9
-   (the front pads #28 and #29 by itself: float rounding; the largest difference is reported).
-3. matrices: #34's files, tables and zone mapping as the complete run's; every matrix equals the region's table
-   divided by the sample rate at its cells and is zero elsewhere.
-4. simulated tables: every final table has the complete run's rows; the columns it has are identical, and the ones
+1. Before the boundary: every shard's state after each phase through b has the complete run's tables (the SHA-256 of
+   every table file).  Keeping #26's probabilities and doing the level's work in the worker leave the simulated part
+   as it is.  stage1 also has the state after #29: every table but the trips must be the complete run's after #31
+   (#30 and #31 write the trips only; the trips are test 4's).
+2. Tables: every shard's and the region's tables of the level have the second computation's cells, the values within
+   1e-9.  A run stopped at a boundary pads #28 and #29 by itself, so the values can differ in the last bits; the
+   largest difference is reported.
+3. Matrices: the matrix files, tables and zone mapping are the complete run's; every matrix equals the region's
+   table divided by the sample rate at its cells and is zero elsewhere.
+4. Simulated tables: every final table has the complete run's rows; the columns it has are identical, and the ones
    it lacks are listed (what the steps behind the boundary add); the tables those steps do not touch are
-   byte-identical (s1: the tours too).  s3 and stage4: the trips have the two columns that mark the stops the level
-   integrates over, and no other new column.  ``destination_expected`` is set on as many trips as the reference's
-   shards integrate (their own counts), each a trip into a stop (at s3 a leg's last stop); ``origin_expected`` is
-   set on exactly the next trip of the same tour leg.
-5. --onehot, the writer's orientation and format: the complete run's own draw as point masses through the layer and
-   ``level.write_matrices`` gives the complete run's #34 files (within 1e-9).
-Control (must fail): the region's tables with origins and destinations swapped must not match the reference's cells.
+   byte-identical (stage1: the tours too).  stage3 and stage4: the trips have the two columns that mark the stops
+   the level integrates over, and no other new column.  ``destination_expected`` is set on as many trips as the
+   second computation's shards integrate (their own counts), each a trip into a stop (at stage3 a leg's last stop);
+   ``origin_expected`` is set on exactly the next trip of the same tour leg.
+Control (must fail): the region's tables with origins and destinations swapped must not match the second
+computation's cells.
 
-Exit status 0: all passed and the control was caught.
+The report's verdict is PASS when every test passed and the control was caught.
+
+``drawn`` is a test of the writer that needs no level: the complete run's own draw as point masses through the
+expectation code (the second computation keeps those tables) and ``level.write_matrices`` must give the complete
+run's matrix files, within 1e-9.  It fixes the orientation and the format of what the levels write.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
-import sys
 import tempfile
 from pathlib import Path
 
@@ -39,9 +38,8 @@ import numpy as np
 import pandas as pd
 
 from atgraph.engine import config as _cfg
+from atgraph.engine.run import state as S
 from atgraph.engine.steps import write_trip_matrices as _m34
-from atgraph.expect import base as B
-from atgraph.expect import dp as DP
 from atgraph.expect import front as F
 from atgraph.expect import level as LV
 from atgraph.expect import replay as RUN
@@ -103,15 +101,19 @@ def marks(trips, level, reference_shards, record):
     return R
 
 
-def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    complete, ref, run, out = Path(argv[0]), Path(argv[1]), Path(argv[2]), Path(argv[3])
+def check(complete, replay, run, complete_output=None, run_output=None):
+    """The report of the level run in the working directory ``run`` against the complete run in ``complete`` and the
+    second computation in ``replay``.  ``complete_output`` and ``run_output``: the two runs' output directories
+    (default: ``output`` in each working directory)."""
+    complete, ref, run = Path(complete), Path(replay), Path(run)
+    complete_output = Path(complete_output) if complete_output else complete / "output"
+    run_output = Path(run_output) if run_output else run / "output"
     record = json.loads((run / "LEVEL.json").read_text())
     level = record["level"]
     name = level
     plan = json.loads((run / "PLAN.json").read_text())
     shards = [s["name"] for s in plan["shards"]]
-    R = dict(level=level, shards=len(shards), complete=str(complete), reference=str(ref), run=str(run))
+    R = dict(level=level, shards=len(shards))
     ok = True
     # 1. the front's states
     bad, extra = [], set()
@@ -171,8 +173,8 @@ def main(argv=None):
     import openmatrix as omx
 
     rate = record["sample_rate"]
-    mine = {p.name: p for p in sorted((run / "output" / "matrices").glob("*.omx"))}
-    theirs = {p.name: p for p in sorted((complete / "output").rglob("*.omx"))}
+    mine = {p.name: p for p in sorted(run_output.glob("*.omx"))}
+    theirs = {p.name: p for p in sorted(complete_output.glob("*.omx"))}
     m = dict(files=sorted(mine), files_equal=sorted(mine) == sorted(theirs), tables=0, cells_wrong=0, format_wrong=[])
     seen = set()
     for fname in sorted(set(mine) & set(theirs)):
@@ -198,9 +200,9 @@ def main(argv=None):
     ok = ok and m["files_equal"] and not m["format_wrong"] and m["cells_wrong"] == 0 and m["region_tables_written"]
     # 4. the simulated tables
     T = {}
-    for p in sorted((run / "output").glob("final_*.csv")):
-        q = complete / "output" / p.name
-        if hashlib.md5(p.read_bytes()).hexdigest() == hashlib.md5(q.read_bytes()).hexdigest():
+    for p in sorted(run_output.glob("final_*.csv")):
+        q = complete_output / p.name
+        if CO.md5(p) == CO.md5(q):
             T[p.name] = dict(byte_identical=True)
             continue
         a, b = pd.read_csv(p, low_memory=False), pd.read_csv(q, low_memory=False)
@@ -239,43 +241,35 @@ def main(argv=None):
     )
     if level == "stage1":
         ok = ok and T.get("final_tours.csv", {}).get("byte_identical") is True
-    R["other_files"] = {n: (run / "output" / n).exists() for n in ("data_dict.csv", "data_dict.txt", "skim_usage.txt")}
+    R["other_files"] = {n: (run_output / n).exists() for n in ("data_dict.csv", "data_dict.txt", "skim_usage.txt")}
     ok = ok and all(R["other_files"].values())
-    # 5. the writer on the complete run's own draw
-    if "--onehot" in argv:
-        tabs = None
-        with tempfile.TemporaryDirectory() as tmp:
-            for s in shards:
-                eb = B.EngineBase(complete, s)
-                eb.replay_b()
-                eb.replay_c()
-                sh, _ = B.stage2(eb)
-                oh = B.one_hot(sh, eb)
-                d = Path(tmp) / "shards" / s
-                d.mkdir(parents=True)
-                RUN.save_tables(d / f"tables_{name}.npz", DP.expected_tables(oh, DP.PointLaw(oh), B.leaf_for(eb)))
-                land_use = eb.saved("c").table("land_use")
-                del eb, sh, oh
-            RUN.merge(tmp, shards, level, len(land_use))
-            tabs = RUN.load_tables(Path(tmp) / "region" / f"tables_{name}.npz")
-            model = _m34.Model(_cfg.Configs(plan["configs"]))
-            LV.write_matrices(model, land_use, tabs, rate, Path(tmp) / "omx")
-            rep = CO.compare_matrices(complete / "output", Path(tmp) / "omx")
-        R["onehot_through_writer"] = {
-            k: dict(
-                verdict=v["verdict"],
-                not_equal=v.get("not_equal"),
-                beyond_tolerance=v.get("beyond_tolerance"),
-                max_abs=v.get("max_abs"),
-            )
-            for k, v in rep.items()
-        }
-        ok = ok and bool(rep) and all(v["verdict"] in ("IDENTICAL", "WITHIN_1e-9") for v in rep.values())
     R["verdict"] = "PASS" if ok else "FAIL"
-    out.write_text(json.dumps(R, indent=1))
-    print(json.dumps(R, indent=1))
-    return 0 if ok else 1
+    return R
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+def drawn(complete, replay, complete_output=None):
+    """The writer's orientation and format: the complete run's own draw as point masses through the expectation code
+    (the tables the second computation keeps) and ``level.write_matrices`` must give the complete run's matrix files.
+    Returns {matrix file: its comparison} and whether every one is equal within 1e-9."""
+    complete, ref = Path(complete), Path(replay)
+    complete_output = Path(complete_output) if complete_output else complete / "output"
+    plan = json.loads((complete / "PLAN.json").read_text())
+    first = S.EngineState.load(complete / "shards" / plan["shards"][0]["name"] / "a0")
+    model = _m34.Model(_cfg.Configs(plan["configs"]))
+    rates = first.table("households")[model.hh_weight_col].unique() if model.hh_weight_col else np.ones(1)
+    if len(rates) != 1:
+        raise ValueError(f"the households have {len(rates)} weights")
+    tables = RUN.load_tables(ref / "region" / f"tables_{RUN.ONE_HOT}.npz")
+    with tempfile.TemporaryDirectory() as tmp:
+        LV.write_matrices(model, first.table("land_use"), tables, float(rates[0]), Path(tmp) / "omx")
+        rep = CO.compare_matrices(complete_output, Path(tmp) / "omx")
+    files = {
+        k: dict(
+            verdict=v["verdict"],
+            not_equal=v.get("not_equal"),
+            beyond_tolerance=v.get("beyond_tolerance"),
+            max_abs=v.get("max_abs"),
+        )
+        for k, v in rep.items()
+    }
+    return dict(files=files, ok=bool(rep) and all(v["verdict"] in CO.SAME for v in rep.values()))

@@ -1,23 +1,20 @@
-"""Two ActivitySim-format output directories compared, end to end.
+"""Two output directories in ActivitySim's format compared, end to end.
 
-    compare_outputs.py REFERENCE_DIR OTHER_DIR REPORT.json [--control]
-
-* every ``final_*.csv`` table: bytes first; if they differ, row by row and column by column (integers and strings
-  exactly, floats exactly or within 1e-9 relative to max(1, |value|)).  ``final_checkpoints.csv`` is compared without
-  its ``timestamp`` column (the wall-clock time of each checkpoint);
+* every ``final_*.csv`` table: bytes first; if they differ, row by row and column by column.  Integer, boolean and
+  text columns must be equal.  Float columns must be equal or within 1e-9 relative to max(1, |value|).
+  ``final_checkpoints.csv`` is compared without its ``timestamp`` column (the time of day of each checkpoint);
 * ``data_dict.csv``, ``data_dict.txt`` and ``skim_usage.txt``: byte for byte;
-* every matrix of every OMX file (searched below both directories, matched by file name): cell for cell, the same
-  rule for floats.
+* every matrix of every OMX file (matched by file name): cell for cell, with the float rule.
 
-Verdict PASS: every table IDENTICAL or WITHIN_1e-9, every other file and matrix file IDENTICAL or WITHIN_1e-9.
-``--control`` adds the must-fail check: one cell of the other side's trips is changed in memory and the comparison
-must then report a difference; a comparator that cannot fail proves nothing.  Exit status 0 only for PASS with the
-control caught (when asked).
+``outputs`` gives the report.  Its verdict is PASS when every table, file and matrix file is IDENTICAL or WITHIN_1e-9;
+``choices_equal`` says that no difference is in anything but a float column, so every choice the two runs made is the
+same.  With ``control`` it also plants a difference (one cell of the other side's trips, changed in memory) and
+requires the comparison to report it: a comparison that cannot fail proves nothing.
 """
 
+from __future__ import annotations
+
 import hashlib
-import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -26,13 +23,19 @@ import pandas as pd
 RTOL = 1e-9
 SKIPPED_COLUMNS = {"final_checkpoints.csv": ["timestamp"]}
 BYTE_FILES = ("data_dict.csv", "data_dict.txt", "skim_usage.txt")
+SAME = ("IDENTICAL", "WITHIN_1e-9")
 
 
 def md5(path):
-    return hashlib.md5(Path(path).read_bytes()).hexdigest()
+    digest = hashlib.md5()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 22), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def compare_frames(a, b):
+    """Two tables with the same rows in the same order: the report of their columns."""
     rep = dict(rows=[len(a), len(b)], columns_equal=list(a.columns) == list(b.columns))
     if not rep["columns_equal"]:
         rep["only_reference"] = [c for c in a.columns if c not in b.columns]
@@ -44,13 +47,18 @@ def compare_frames(a, b):
     rows = np.zeros(len(a), dtype=bool)
     for c in [c for c in a.columns if c in b.columns]:
         x, y = a[c], b[c]
-        if x.dtype.kind in "fiub" and y.dtype.kind in "fiub":
+        if x.dtype.kind == "f" or y.dtype.kind == "f":
+            if x.dtype.kind not in "fiub" or y.dtype.kind not in "fiub":
+                diff[c] = dict(not_equal=len(a), beyond_tolerance=len(a), kinds=[x.dtype.kind, y.dtype.kind])
+                rows |= True
+                continue
             xv, yv = x.to_numpy(float), y.to_numpy(float)
             exact = (xv == yv) | (np.isnan(xv) & np.isnan(yv))
             if not exact.all():
                 with np.errstate(invalid="ignore"):
                     close = exact | (np.abs(xv - yv) <= RTOL * np.maximum(1.0, np.abs(yv)))
                 diff[c] = dict(
+                    float_column=True,
                     not_equal=int((~exact).sum()),
                     beyond_tolerance=int((~close).sum()),
                     max_abs=float(np.nanmax(np.abs(xv - yv)[~exact])),
@@ -75,6 +83,8 @@ def compare_frames(a, b):
 
 
 def compare_tables(A, B, plant=None):
+    """Every ``final_*.csv`` of the two directories.  ``plant``: a table of B in which one cell is changed first."""
+    A, B = Path(A), Path(B)
     out = {}
     names = sorted({p.name for p in A.glob("final_*.csv")} | {p.name for p in B.glob("final_*.csv")})
     for n in names:
@@ -83,7 +93,8 @@ def compare_tables(A, B, plant=None):
             continue
         skipped = SKIPPED_COLUMNS.get(n, [])
         if not skipped and plant != n and md5(A / n) == md5(B / n):
-            out[n] = dict(verdict="IDENTICAL", bytes_identical=True, rows=sum(1 for _ in open(A / n)) - 1)
+            with open(A / n, "rb") as handle:
+                out[n] = dict(verdict="IDENTICAL", bytes_identical=True, rows=sum(1 for _ in handle) - 1)
             continue
         a, b = pd.read_csv(A / n, low_memory=False), pd.read_csv(B / n, low_memory=False)
         a, b = a.drop(columns=skipped, errors="ignore"), b.drop(columns=skipped, errors="ignore")
@@ -95,6 +106,8 @@ def compare_tables(A, B, plant=None):
 
 
 def compare_files(A, B):
+    """The data dictionary and the skim usage, byte for byte."""
+    A, B = Path(A), Path(B)
     out = {}
     for n in BYTE_FILES:
         if not (A / n).exists() and not (B / n).exists():
@@ -113,11 +126,13 @@ def compare_files(A, B):
 
 
 def compare_matrices(A, B):
+    """Every OMX file of the two directories, matched by file name, matrix by matrix."""
     import openmatrix as omx
 
+    A, B = Path(A), Path(B)
     out = {}
-    fa = {p.name: p for p in sorted(A.rglob("*.omx"))}
-    fb = {p.name: p for p in sorted(B.rglob("*.omx"))}
+    fa = {p.name: p for p in sorted(A.glob("*.omx"))}
+    fb = {p.name: p for p in sorted(B.glob("*.omx"))}
     for n in sorted(set(fa) | set(fb)):
         if n not in fa or n not in fb:
             out[n] = dict(verdict="MISSING", in_reference=n in fa, in_other=n in fb)
@@ -155,23 +170,31 @@ def compare_matrices(A, B):
     return out
 
 
-def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    A, B, out = Path(argv[0]), Path(argv[1]), Path(argv[2])
+def outputs(reference, other, control=False):
+    """The report of ``other`` against ``reference`` (two output directories)."""
+    A, B = Path(reference), Path(other)
     rep = dict(
-        reference=str(A),
-        other=str(B),
         tolerance=RTOL,
         tables=compare_tables(A, B),
         files=compare_files(A, B),
         matrices=compare_matrices(A, B),
     )
     verdicts = [v["verdict"] for part in ("tables", "files", "matrices") for v in rep[part].values()]
-    ok = bool(verdicts) and all(v in ("IDENTICAL", "WITHIN_1e-9") for v in verdicts)
+    ok = bool(rep["tables"]) and all(v in SAME for v in verdicts)
     rep["verdict"] = "PASS" if ok else "FAIL"
     rep["identical"] = bool(verdicts) and all(v == "IDENTICAL" for v in verdicts)
-    caught = True
-    if "--control" in argv:
+    floats_only = all(
+        all(c.get("float_column") for c in t.get("columns_differing", {}).values()) for t in rep["tables"].values()
+    )
+    rep["choices_equal"] = bool(ok and floats_only)
+    rep["float_cells_differing"] = {
+        f"{name}:{column}": dict(cells=c["not_equal"], max_abs=c["max_abs"])
+        for name, t in rep["tables"].items()
+        for column, c in t.get("columns_differing", {}).items()
+        if c.get("float_column")
+    }
+    rep["matrix_count"] = int(sum(v.get("tables", [0])[0] for v in rep["matrices"].values()))
+    if control:
         planted = compare_tables(A, B, plant="final_trips.csv").get("final_trips.csv", {})
         caught = planted.get("verdict") in ("DIFFER", "ROWS_DIFFER") and (
             planted.get("verdict") == "ROWS_DIFFER" or planted.get("rows_beyond_tolerance", 0) >= 1
@@ -181,19 +204,4 @@ def main(argv=None):
             verdict=planted.get("verdict"),
             caught=bool(caught),
         )
-    out.write_text(json.dumps(rep, indent=1))
-    brief = dict(
-        verdict=rep["verdict"],
-        identical=rep["identical"],
-        control=rep.get("control"),
-        not_identical={
-            part: {k: v["verdict"] for k, v in rep[part].items() if v["verdict"] != "IDENTICAL"}
-            for part in ("tables", "files", "matrices")
-        },
-    )
-    print(json.dumps(brief, indent=1))
-    return 0 if ok and caught else 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    return rep

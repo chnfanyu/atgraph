@@ -2,7 +2,6 @@
 
     atgraph run       run a model: simulation, or an expectation level
     atgraph verify    rerun the checks: PASS or FAIL
-    atgraph explain   one household, step by step
     atgraph example   fetch a public example
     atgraph doctor    the environment, and what of a model is supported
 
@@ -18,7 +17,7 @@ import sys
 from .. import _env
 from .._version import __version__
 
-COMMANDS = ("run", "example", "doctor")
+COMMANDS = ("run", "verify", "example", "doctor")
 
 
 def build_parser():

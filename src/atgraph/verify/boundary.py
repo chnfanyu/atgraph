@@ -1,39 +1,38 @@
-"""The front's tables (a run that stops at a level's boundary, ``atgraph.expect.front``) against a complete run's.
+"""The tables computed at a boundary against a complete run's, on one shard (``check``).
 
-    front_referee.py ENGINE_RUN SHARD REFERENCE OUT.json [--levels s1,s2,s3,stage4] [--skip product,invariance]
+A run with a level on stops at the level's boundary and evaluates the steps behind it on the state there
+(``atgraph.expect.front``).  This module shows that such tables are the ones a complete run gives, and that they read
+nothing a step behind the boundary would have drawn.  The complete run's saved states serve both sides; the second
+computation (``atgraph.expect.replay``) on it supplies the complete run's tables.
 
-ENGINE_RUN: a complete engine run (its saved states serve both sides).  REFERENCE: the expectation layer's run on it
-(``atgraph.expect.run``), whose shard tables are the complete run's tables.
+1. complete: the expectation code as it runs on a complete run (the replays, stage 2 and the levels asked for): its
+   tables must be the second computation's bit for bit (the code under test is the same code).
+2. same arithmetic: the state after #27 with nothing behind the boundary, given the region's #28 order and the
+   complete run's #29 widths: every table bit for bit the complete run's.  So the tables read no value drawn behind
+   the boundary.
+3. product: the same without the complete run's order and widths (the shard's own #28 order and width, each #29 leg
+   padded to its own count), as a run with a level on computes: the same cells, values within 1e-9 of the complete
+   run's (float rounding of the paddings; the largest is reported).
+4. invariance: the product with other placeholders (leg durations 3, every departure 20): its tables bit for bit
+   the product's.
+Control (must fail): the #30 probabilities of one trip that cannot move, doubled in the shard: the comparison with
+the complete run's stage-2 tables must differ beyond 1e-9.
 
-1. complete: the layer as it runs on a complete run (the replays, stage 2 and the levels asked for): its tables must
-   be the reference's bit for bit (the code under test is the reference's code).
-2. same arithmetic: the front on the run's state after #27, with nothing behind the boundary, given the region's #28
-   order and the complete run's #29 widths: every table bit for bit the complete run's.  So the tables read no value
-   drawn behind the boundary.
-3. product: the front alone (the shard's own #28 order and width, each #29 leg padded to its own count): the same
-   cells, values within 1e-9 of the complete run's (float rounding of the paddings; the largest is reported).
-4. invariance: the product front with other placeholders (leg durations 3, every departure 20): its tables bit for
-   bit the product front's.
-Control (must fail): the #30 probabilities of one trip that cannot move doubled in the front's shard: the comparison
-with the complete run's stage-2 tables must differ beyond 1e-9.
-
-s1 (the leaf, whose boundary is after #29; default levels: the other three) has its own tests, on the state after
-#29 that the replay of phase c passes through:
-L1. the leaf's tables from the complete run (its drawn timing as a point mass, ``dp.PointLaw``) against the
-    reference's, bit for bit, when the reference has them;
-L2. the front on the state after #29 (``front.LeafBase``, ``front.stage1``): its #30 rows equal the step's own
-    evaluation and its parking options the complete run's, and its tables the complete run's, all bit for bit;
-L3. the same front with another placeholder for the mode-choice logsum (7.5): its tables bit for bit;
+stage1, whose boundary is after #29, has its own tests on the state after #29 that the replay of phase c passes
+through:
+L1. the tables from the complete run (its drawn timing as a point mass, ``dp.PointLaw``) against the second
+    computation's, bit for bit, when it has them;
+L2. the state after #29 (``front.LeafBase``, ``front.stage1``): its #30 rows equal the step's own evaluation and its
+    parking options the complete run's, and its tables the complete run's, all bit for bit;
+L3. the same with another placeholder for the mode-choice logsum (7.5): its tables bit for bit;
 and a control: the #30 probabilities of one trip doubled must be caught.
 
-Exit status 0: every test asked for passed and every control was caught.
+The report's verdict is PASS when every test asked for passed and every control was caught.
 """
 
 from __future__ import annotations
 
 import dataclasses
-import json
-import sys
 import time
 from pathlib import Path
 
@@ -50,7 +49,7 @@ from atgraph.expect import twostop as TS
 
 
 def levels_tables(b, sh, law, leaf, levels):
-    """{level: tables} of a base (complete or front) from its stage-2 shard: the layer's own sequence."""
+    """{level: tables} of a base (of a complete run, or at a boundary) from its stage-2 shard."""
     out = {}
     if "stage2" in levels:
         out["stage2"] = DP.expected_tables(sh, DP.law_for(sh, law, "stage2"), leaf)
@@ -151,17 +150,18 @@ def leaf_tests(eb, sh2, law2, leaf, ref, shard):
     return T, ok
 
 
-def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    run, shard, ref, out = Path(argv[0]), argv[1], Path(argv[2]), Path(argv[3])
-    levels = argv[argv.index("--levels") + 1].split(",") if "--levels" in argv else ["stage2", "stage3", "stage4"]
-    skip = argv[argv.index("--skip") + 1].split(",") if "--skip" in argv else []
-    R = dict(run=str(run), shard=shard, reference=str(ref), levels=levels, seconds={}, tests={})
+def check(complete, shard, replay, levels=("stage2", "stage3", "stage4"), skip=(), progress=None):
+    """The report of one shard of the complete run in ``complete``: the tables computed at a boundary against the
+    tables of the complete run and of the second computation in ``replay``.  ``skip``: "product", "invariance"."""
+    run, ref = Path(complete), Path(replay)
+    levels = list(levels)
+    R = dict(shard=shard, levels=list(levels), seconds={}, tests={})
     ok = True
 
     def lap(name, t):
         R["seconds"][name] = round(time.time() - t, 1)
-        out.write_text(json.dumps(R, indent=1))
+        if progress is not None:
+            progress(name)
 
     # 1. the complete run
     t = time.time()
@@ -179,9 +179,7 @@ def main(argv=None):
         levels = [lv for lv in levels if lv != "stage1"]
         if not levels:
             R["verdict"] = "PASS" if ok else "FAIL"
-            out.write_text(json.dumps(R, indent=1))
-            print(json.dumps({k: R[k] for k in ("verdict", "tests", "seconds")}, indent=1))
-            return 0 if ok else 1
+            return R
         t = time.time()
     complete = levels_tables(eb, sh2, law2, leaf, levels)
     R["tests"]["complete_vs_reference"] = {}
@@ -258,10 +256,4 @@ def main(argv=None):
         lap("invariance", t)
 
     R["verdict"] = "PASS" if ok else "FAIL"
-    out.write_text(json.dumps(R, indent=1))
-    print(json.dumps({k: R[k] for k in ("verdict", "tests", "control_planted_p30", "seconds")}, indent=1))
-    return 0 if ok else 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    return R
