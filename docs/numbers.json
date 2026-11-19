@@ -228,15 +228,15 @@
    "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
   },
   "full_stage3_time": {
-   "text": "56 min 36 s",
-   "seconds": 3396,
-   "what": "atgraph run --expect stage3, shadow pricing on",
+   "text": "53 min 14 s",
+   "seconds": 3194,
+   "what": "atgraph run --expect stage3, shadow pricing on: the command from its start to its end",
    "example": "arc-full",
    "workers": 16,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-19",
-   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "hardware": {
    "text": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
@@ -366,15 +366,15 @@
    "example": "arc-full"
   },
   "full_stage3_memory": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "the same for --expect stage3, while the outputs are written",
+   "text": "10 GiB",
+   "kilobytes": 10501996,
+   "what": "the same run while the outputs are written: memory in use by the system's own count (what it reports as available when idle, less the least it reported in that part of the run), sampled every 10 s",
    "example": "arc-full"
   },
   "full_stage3_disk": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "the output directory with its working files at its largest during the stage3 run",
+   "text": "30 GB",
+   "mebibytes": 28527,
+   "what": "the output directory of that run with its working files at its largest (sampled once a minute)",
    "example": "arc-full"
   },
   "full_output_size": {
@@ -418,9 +418,9 @@
    "example": "arc-full"
   },
   "full_stage3_phases_memory": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "the same for --expect stage3, while the phases run",
+   "text": "48 GiB",
+   "kilobytes": 49803932,
+   "what": "atgraph run --expect stage3 on the full region, 16 workers, while the phases run: memory in use by the system's own count (what it reports as available when idle, less the least it reported in that part of the run), sampled every 10 s",
    "example": "arc-full"
   },
   "full_stage4_phases_memory": {

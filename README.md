@@ -79,7 +79,7 @@ wall time by the system clock:
 | `off` | <!--n:full_simulation_time-->26 min 1 s<!--/n--> |
 | `stage1` | <!--n:full_stage1_time-->27 min 11 s<!--/n--> |
 | `stage2` | <!--n:full_stage2_time-->35 min 21 s<!--/n--> |
-| `stage3` | <!--n:full_stage3_time-->56 min 36 s<!--/n--> |
+| `stage3` | <!--n:full_stage3_time-->53 min 14 s<!--/n--> |
 
 ## How it works
 
