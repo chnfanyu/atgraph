@@ -32,6 +32,25 @@ table has two more columns:
   probabilities.
 - `origin_expected`: the trip starts at such a stop.
 
+## What a level buys and costs
+
+Measured on the Fulton subset ({{ fulton_subset_households }} households, 8 worker processes), with the policy of
+[Comparing a policy with the base model](comparing-a-policy.md) run against the base model at
+{{ fulton_policy_seeds }} seeds:
+
+| `--expect` | Wall time | Memory in use at its peak | Noise left in the policy's effect |
+|---|---|---|---|
+| `off` | {{ fulton_simulation_time }} | {{ fulton_simulation_memory }} | 100% |
+| `stage1` | {{ fulton_stage1_time }} | {{ fulton_stage1_memory }} | {{ fulton_policy_stage1_left }} |
+| `stage2` | {{ fulton_stage2_time }} | {{ fulton_stage2_memory }} | {{ fulton_policy_stage2_left }} |
+| `stage3` | {{ fulton_stage3_time }} | {{ fulton_stage3_memory }} | {{ fulton_policy_stage3_left }} |
+| `stage4` | {{ fulton_stage4_time }} | {{ fulton_stage4_memory }} | {{ fulton_policy_stage4_left }} |
+
+The noise left is the variance between seeds of the policy's effect on the trips that start and that end in each
+zone, by group of modes ({{ fulton_policy_cells }} such counts that the policy changes), as a share of the
+simulation's. `stage2` leaves as much as `stage1` here because the counts are of the whole day: trip timing moves
+trips between the periods of the day, and its noise shows in matrices of one period.
+
 ## Which level
 
 - `off` when you need the model's own tables complete, with a mode for every trip.

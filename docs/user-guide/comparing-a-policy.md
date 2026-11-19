@@ -77,6 +77,14 @@ within its own scatter. It is: summed over the flows, the squared gaps between t
 {{ policy36_means_ratio }} times what equal means give with that scatter, and no mode's total differs by more than
 {{ policy36_means_t }} of its standard errors.
 
+On the Fulton subset, at {{ fulton_policy_seeds }} seeds and every level, the squared gaps over the trip ends by
+zone are {{ fulton_policy_means_ratio_low }} to {{ fulton_policy_means_ratio_high }} times what equal means give
+([every level, with its cost](expectation-levels.md#what-a-level-buys-and-costs)). One mode total stands out
+there: drive alone, by {{ fulton_policy_drive_t }} standard errors. Those eight simulated pairs happened to lie
+close together, so their spread understates the error of their mean. At {{ fulton_policy_more_seeds }} seeds the
+gap is {{ fulton_policy_more_drive_gap }} trips with a standard error of {{ fulton_policy_more_drive_se }}. With a
+few seeds, check a gap that looks large on more seeds before reading it as a difference.
+
 ## A larger change
 
 With the same coefficients multiplied by 1.5 instead ({{ policy36_strong_seeds }} seeds), the effect on the walk
