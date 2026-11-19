@@ -2,8 +2,9 @@
 
 * Every import in ``atgraph/engine`` is relative, or names the standard library or one of the engine's
   numerical libraries.  The engine never imports the rest of ATGraph.
-* Nothing in the package imports ActivitySim.  (``atgraph.verify.reference`` starts ActivitySim as the
-  reference of a comparison; it finds the package without importing it at module level.)
+* Nothing in the package imports ActivitySim, except ``atgraph.verify.reference``, which runs ActivitySim as
+  the reference of a comparison in a process of its own and imports it only inside the functions that run
+  there.
 * No dynamic import from a file path anywhere in the package.
 * Importing every module of the package in a clean process loads nothing from outside the standard
   library, the installed packages and the package itself.
@@ -69,14 +70,26 @@ def test_nothing_imports_activitysim_and_nothing_is_imported_from_a_path():
     bad = []
     for path in _files(PACKAGE):
         found, dynamic = _imports(path)
-        if path != REFERENCE_LAUNCHER:
-            bad += [f"{path.relative_to(PACKAGE)}:{line}: dynamic import" for line in dynamic]
+        bad += [f"{path.relative_to(PACKAGE)}:{line}: dynamic import" for line in dynamic]
+        if path == REFERENCE_LAUNCHER:
+            continue
         bad += [
             f"{path.relative_to(PACKAGE)}:{line}: imports {name}"
             for line, name, _ in found
             if name.split(".", 1)[0] == "activitysim"
         ]
     assert not bad, "\n".join(bad)
+
+
+def test_the_reference_launcher_imports_activitysim_only_when_it_runs():
+    tree = ast.parse(REFERENCE_LAUNCHER.read_text())
+    at_module_level = [
+        alias.name if isinstance(node, ast.Import) else node.module
+        for node in tree.body
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    ]
+    assert not [name for name in at_module_level if (name or "").split(".", 1)[0] == "activitysim"]
 
 
 def test_a_clean_process_loads_nothing_foreign(tmp_path):
