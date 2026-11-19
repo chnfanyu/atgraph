@@ -129,10 +129,14 @@ In such an environment the outputs of arc-36 are the same files on different mac
 their SHA-256 values.
 
 The comparisons on this page were made under Python 3.10. Under Python 3.11, `atgraph verify --activitysim` was
-run on arc-36, with ActivitySim itself running under Python 3.11: the same result, line for line. Between the two
-Python versions every output of arc-36 is the same file at every level, with one exception: `skim_usage.txt`
-lists the skims in the order of a Python set, as ActivitySim writes it, and that order follows the Python
-version. Under each version the file is ActivitySim's of that version.
+run on arc-36 and on the Fulton subset, with ActivitySim itself running under Python 3.11: the same result, line
+for line. The full region was simulated under Python 3.11 and compared with the run under Python 3.10: every
+table and every matrix file is the same.
+
+Between the two Python versions one output differs. `skim_usage.txt` lists the skims in the order of a Python
+set, as ActivitySim writes it, and that order follows the Python version: the lines are the same, their order is
+not. Under each version the file is ActivitySim's of that version. Every other output of arc-36 is the same file
+under both versions, at every level.
 
 ATGraph sets the numerical environment itself before the numerical libraries are loaded: one thread per process,
 the AVX-512 code paths of the libraries off, a fixed hash seed. The settings in force are recorded in every run

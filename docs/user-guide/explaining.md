@@ -91,6 +91,44 @@ The rule from the draw to the choice is ActivitySim's: the probabilities are sub
 of the alternatives, and the first alternative that brings it to zero or below is chosen. In the table that is the
 first row whose cumulative probability reaches the draw.
 
+## A stop that was drawn again
+
+When a stop of a tour finds no destination, the `trip_purpose_and_destination` step gives the tour's stops a new
+purpose and a new destination, as ActivitySim does. Those draws are choices like any other, shown under that
+step with their round:
+
+```text
+$ atgraph explain out --household 45487 --step trip_purpose_and_destination
+
+trip_purpose_and_destination   trip 39804429
+  drawn again (round 1) after a stop of the tour found no destination
+  alternative     utility  probability  cumulative
+  work                        0.153900    0.153900
+  univ                        0.059300    0.213200
+  school                      0.000000    0.213200
+  escort                      0.070600    0.283800
+  shopping                    0.204400    0.488200   <- draw 0.379737
+  othmaint                    0.260100    0.748300
+  eatout                      0.114600    0.862900
+  social                      0.059000    0.921900
+  othdiscr                    0.078100    1.000000
+
+trip_purpose_and_destination   trip 39804429
+  drawn again (round 1) after a stop of the tour found no destination
+  alternative     utility  probability  cumulative  times sampled
+  zone 104       -10.9871     0.000000    0.000000              1
+  zone 105         4.5083     0.780970    0.780970              1   <- draw 0.448201
+  zone 106        -6.4979     0.000013    0.780983              4
+  zone 107        -3.2209     0.000343    0.781327              4
+  zone 111        -2.4019     0.000779    0.782106              3
+  zone 112         3.2206     0.215481    0.997586              5
+  zone 113        -1.3221     0.002294    0.999880              6
+  zone 114        -4.2716     0.000120    1.000000              6
+```
+
+A purpose has no utility: its probabilities are shares looked up by the tour's purpose, direction and time. A
+destination is drawn from the zones sampled for the stop; a zone sampled several times is one alternative.
+
 ## What is checked
 
 Every record is checked before it is printed: the draw and the probabilities shown must give the choice shown.

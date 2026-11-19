@@ -206,6 +206,23 @@ def test_a_household_explained(run, level):
             assert abs(sum(trip["modes"].values()) - 1.0) < 1e-9
 
 
+def test_a_stop_that_was_drawn_again_is_shown_as_such(run):
+    """A stop of household 45487 finds no destination at first (seed 0).  The purpose and the destination it is
+    then given are choices of trip_purpose_and_destination, marked with their round: the user guide's example."""
+    import atgraph
+
+    record = atgraph.explain(run("off"), 45487)
+    again = [c for c in record["choices"] if c["step"] == "trip_purpose_and_destination"]
+    assert [c["id"] for c in again] == [39804429, 39804429]
+    assert all(c["note"].startswith("drawn again (round 1)") for c in again)
+    purpose, destination = again
+    assert purpose["alternatives"][purpose["chosen"]] == "shopping"
+    assert destination["alternatives"][destination["chosen"]] == "zone 105"
+    assert purpose["draw"] == pytest.approx(0.379737, abs=1e-6)
+    assert destination["draw"] == pytest.approx(0.448201, abs=1e-6)
+    assert {v["verdict"] for v in record["replay_equals_run"].values()} == {"IDENTICAL"}
+
+
 def test_every_chooser_of_every_step_can_be_explained(run, run_settings):
     """One shard, every household: every step's records are consistent, and as many as the step has choosers."""
     import warnings
