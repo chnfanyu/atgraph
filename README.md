@@ -3,25 +3,128 @@
 ATGraph runs an ActivitySim model with every choice step as an explicit probability model: simulate
 it, or switch on an expectation level and get expected trip tables in one run.
 
-> **Status: pre-release.** The command line and the file formats may still change.
+```text
+$ atgraph example fetch arc-36 arc36
+$ atgraph run -c arc36/overlay -c arc36/configs -d arc36/data -o out
+$ atgraph explain out --household 45921
+$ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
+```
 
-## What it does
+It takes the configuration directories, input tables and skims of an ActivitySim model as they are,
+and writes the tables and trip matrices that ActivitySim writes, under the same names.
 
-- **Runs your configuration as it is.** The same configuration directories, the same input tables and
-  skims, the same output tables and trip matrices, under the same file names.
-- **Expectation levels.** One switch, `--expect`, turns the last steps of the model from draws into
-  probabilities: the steps before the boundary are simulated once, the steps behind it are integrated,
-  and the trip matrices hold expected trips.
-- **Explain a household.** For any household of a run: every choice it made, with the alternatives,
-  their probabilities and the random number that was drawn.
-- **Verify it yourself.** One command reruns the checks and prints PASS or FAIL, each comparison with a
-  control that must fail.
+> **Status: pre-release.** Version 0.1 runs the 35 steps of ActivitySim 1.5.1's prototype_arc model.
+> The command line and the file formats may still change.
+
+## Three things you can see
+
+**Expectation levels.** One switch, `--expect`. The steps in front of the level's boundary are
+simulated once; the steps behind it are computed as probabilities instead of drawn, and the trip
+matrices hold expected trips: the mean of what simulating those steps would give, without their noise.
+
+| `--expect` | Simulated | Computed as probabilities |
+|---|---|---|
+| `off` | every step | nothing |
+| `stage1` | through trip departure | trip mode choice, parking location |
+| `stage2` | through trip destination | and trip scheduling, trip departure |
+| `stage3` (default) | through trip destination | and the last stop of each tour leg |
+| `stage4` | through trip destination | and the first stop of each leg with two stops |
+
+**Explain a household.** For any household of a finished run, every choice it made: the alternatives,
+their probabilities, the random number drawn and the alternative it selects.
+
+```text
+$ atgraph explain out --household 45921 --step tour_mode_choice_simulate --top 4
+
+household 45921   3 persons, home zone 106   seed 0, expectation stage3
+
+tour_mode_choice_simulate   tour 5030485 (school)
+  a nested logit: the probabilities follow the nests, so they are not a plain function of the utilities shown
+  alternative     utility  probability  cumulative
+  SHARED2FREE     -1.0369     0.232451    0.232451
+  SHARED3FREE     -0.7028     0.405681    0.638132   <- draw 0.357789
+  WALK            -4.3037     0.013151    0.651283
+  SCHOOL_BUS      -1.0362     0.348405    1.000000
+  ... 11 more alternatives (use --top 0 for all)
+```
+
+**Verify it yourself.** One command reruns the comparisons on your machine and prints PASS or FAIL.
+Every comparison is also given a planted difference that it must report; a comparison that misses
+its plant counts as no evidence.
+
+## Verified
+
+Against ActivitySim 1.5.1 itself, on its three public prototype_arc examples:
+
+| Example | Households | Result |
+|---|---|---|
+| 36 zones | <!--n:arc36_households-->24,061<!--/n--> | every choice equal; <!--n:arc36_float_cells-->221<!--/n--> reported logsums differ in their last bits (at most <!--n:arc36_float_max-->5.3e-15<!--/n-->); all <!--n:matrices-->70<!--/n--> trip matrices identical |
+| Fulton County, every eighth household | <!--n:fulton_subset_households-->51,919<!--/n--> | every table and all <!--n:matrices-->70<!--/n--> trip matrices identical |
+| The Atlanta region | <!--n:full_households-->2,123,743<!--/n--> | every choice of <!--n:full_tours-->6,592,528<!--/n--> tours and <!--n:full_trips-->18,718,825<!--/n--> trips equal; reported logsums differ in their last bits (at most <!--n:full_float_max-->7.1e-15<!--/n-->); all <!--n:matrices-->70<!--/n--> trip matrices identical |
+
+Each expectation level is verified against a second, independent computation of the same expected
+tables: every cell agrees to about fifteen digits. What was compared, how, and what was not verified is
+in [the validation page](docs/validation/index.md).
+
+## Performance
+
+The Atlanta region (<!--n:full_households-->2,123,743<!--/n--> households, <!--n:full_zones-->5,922<!--/n--> zones) on one workstation
+(<!--n:hardware-->Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)<!--/n-->), <!--n:full_workers-->16<!--/n--> worker processes,
+wall time by the system clock:
+
+| `--expect` | Wall time |
+|---|---|
+| `off` | <!--n:full_simulation_time-->25 min 0 s<!--/n--> |
+| `stage1` | <!--n:full_stage1_time-->27 min 11 s<!--/n--> |
+| `stage2` | <!--n:full_stage2_time-->35 min 21 s<!--/n--> |
+| `stage3` | <!--n:full_stage3_time-->56 min 36 s<!--/n--> |
+
+## How it works
+
+Every step of the model is a module that returns what it computed: for each chooser the utilities and
+probabilities of its alternatives, the random number it drew, and its choice. Simulation draws from
+the probabilities, exactly as ActivitySim does, with ActivitySim's random numbers. An expectation
+level uses the same probabilities without drawing. `explain` prints them. The households are run in
+shards by worker processes; a household's choices do not depend on its shard.
+
+[Architecture](docs/how-it-works/architecture.md) is the page to start with if you want to read the
+code.
+
+## Scope
+
+ATGraph 0.1 has the steps and settings the prototype_arc model uses, for one-zone systems, and gives
+ActivitySim 1.5.1's results. A step, a setting or a model structure it does not have is refused by
+name; nothing is skipped or approximated. `atgraph doctor -c CONFIGS` says what of your model it runs.
+See [Compatibility](docs/user-guide/compatibility.md).
+
+## Install
+
+Linux x86-64 (including WSL2), Python 3.10.
+
+```text
+$ python3.10 -m venv atgraph-env && . atgraph-env/bin/activate
+$ pip install -r requirements/py310.txt
+$ pip install --no-deps .
+$ atgraph doctor
+```
+
+`requirements/py310.txt` pins the library versions the results were verified with; `atgraph doctor`
+tells you whether your environment is one of them.
 
 ## Documentation
 
-The documentation is in `docs/`. Start with `docs/getting-started/quickstart.md`.
+In `docs/`: [getting started](docs/getting-started/quickstart.md), the
+[user guide](docs/user-guide/index.md), [how it works](docs/how-it-works/index.md),
+[validation](docs/validation/index.md), [contributing](docs/contributing/index.md) and the
+[reference](docs/reference/index.md). Build the site with `pip install '.[docs]'` and
+`python -m sphinx docs docs/_build/html`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The first rule: a change must not change a result unless that
+is its stated purpose, and the tests hold fingerprints of the outputs to keep it so.
 
 ## License
 
-BSD 3-Clause; see `LICENSE`. Parts of ATGraph follow ActivitySim's source; see
-`THIRD_PARTY_NOTICES.md`.
+BSD 3-Clause; see `LICENSE`. Parts of ATGraph follow ActivitySim's source, which is distributed under
+the same license; see `THIRD_PARTY_NOTICES.md`.

@@ -1,0 +1,12 @@
+usage: atgraph example [-h] ACTION ...
+
+List the public examples, or assemble one from the published ActivitySim example files. Every file
+is checked against its recorded SHA-256. ATGraph itself contains no model data.
+
+positional arguments:
+  ACTION
+    list      the examples and what they are
+    fetch     assemble an example in a directory
+
+options:
+  -h, --help  show this help message and exit

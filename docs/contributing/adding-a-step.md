@@ -32,7 +32,7 @@ population (as the shadow prices are), it also needs a synchronization in `engin
 in `phases`; most steps do not.
 
 Add the step to `MODELS` in `atgraph/model_report.py`, so `atgraph doctor -c` checks a model's configuration of
-it, and a view to `atgraph/explain/views.py`, so `atgraph explain` can show its choices. A unit test fails until
+it, and a view to `atgraph/explanation/views.py`, so `atgraph explain` can show its choices. A unit test fails until
 every step of the engine has both.
 
 ## 4. Verify it

@@ -39,7 +39,7 @@ in a result.
 The two tables below are written from the code by `tools/make_compatibility.py`: the settings from the lists
 behind `atgraph doctor`, the limits from each step's own documentation.
 
-```{include} compatibility-tables.md
+```{include} _compatibility-tables.md
 ```
 
 ## The expectation levels

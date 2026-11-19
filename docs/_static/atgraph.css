@@ -1,0 +1,21 @@
+/* Small adjustments to the theme: nothing here changes what a page says. */
+
+/* Command-line samples are wide: let them scroll instead of wrapping. */
+div.highlight pre {
+  white-space: pre;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+/* Tables of results: numbers stay on one line. */
+table.table td,
+table.table th {
+  vertical-align: top;
+}
+
+/* The front page's three features. */
+dl.simple dt {
+  font-size: 1.1rem;
+  margin-top: 1.2rem;
+}

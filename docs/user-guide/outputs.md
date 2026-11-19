@@ -12,7 +12,8 @@ A run writes into its output directory what ActivitySim writes there, under the 
 | `atgraph/` | The run's working records: the plan, the runner's record, what was synchronized across shards, the log. |
 
 With `--expect off` the tables, the data dictionary, the skim usage and every matrix are ActivitySim's, value for
-value; see [](../validation/index.md).
+value; see [](../validation/index.md). One column differs by design: the `timestamp` of `final_checkpoints.csv`
+is empty, because a run's steps happen in many processes at once and a checkpoint has no single time.
 
 With a level on, the tables end at the level's boundary; see [](expectation-levels.md).
 

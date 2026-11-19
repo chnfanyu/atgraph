@@ -1,0 +1,15 @@
+usage: atgraph [-h] [--version] COMMAND ...
+
+Run an ActivitySim model with every choice step as an explicit probability model.
+
+positional arguments:
+  COMMAND
+    run       run a model: simulation, or an expectation level
+    verify    rerun the checks: PASS or FAIL
+    explain   one household, step by step
+    example   fetch a public example
+    doctor    the environment, and whether it is a verified one
+
+options:
+  -h, --help  show this help message and exit
+  --version   show program's version number and exit

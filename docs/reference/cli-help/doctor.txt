@@ -1,0 +1,14 @@
+usage: atgraph doctor [-h] [-c DIR] [-d DIR] [--json] [--no-clock-check]
+
+Report the Python and library versions, the processor, the numerical settings and the machine's
+clocks, and say whether this is an environment the results were verified in. With -c, also report
+what of a model ATGraph runs: its steps, the expectation levels and its settings. Exit status 0: a
+verified environment.
+
+options:
+  -h, --help            show this help message and exit
+  -c DIR, --config DIR  also report what of this model ATGraph runs: a configuration directory
+                        (repeat to layer several)
+  -d DIR, --data DIR    with -c: the model's data directory
+  --json                print the report as JSON
+  --no-clock-check      skip the two-second clock check

@@ -1,0 +1,27 @@
+usage: atgraph verify [-h] -c DIR -d DIR -w DIR [--levels LIST] [--activitysim | --reference DIR]
+                      [--skip-boundary] [--workers N] [--shards N] [--seed N] [--cache-dir DIR]
+                      [--cpus LIST]
+
+Verify a model on this machine. The model is run with every step simulated and with each
+expectation level; the levels are computed a second way; everything is compared, and every
+comparison is also given a planted difference that it must report. Exit status: 0 PASS, 1 FAIL, 3
+a planted difference was not caught.
+
+options:
+  -h, --help            show this help message and exit
+  -c DIR, --config DIR  a configuration directory; repeat to layer several, the first has
+                        precedence
+  -d DIR, --data DIR    the data directory: input tables and skims
+  -w DIR, --work DIR    the working directory: the runs, the reports and verify_report.json (an
+                        interrupted verification continues there)
+  --levels LIST         the expectation levels to verify (default: all four)
+  --activitysim         also run ActivitySim 1.5.1 on the model and compare the simulation with it
+                        (needs: pip install 'atgraph[verify]'; takes ActivitySim's run time)
+  --reference DIR       compare the simulation with this ActivitySim output directory instead of
+                        running ActivitySim
+  --skip-boundary       skip the check of the boundary's placeholders on one shard
+  --workers N           worker processes
+  --shards N            shards of the household list
+  --seed N              the base seed
+  --cache-dir DIR       where the skim store is kept
+  --cpus LIST           pin the workers to these CPUs, for example 0-15

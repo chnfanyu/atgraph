@@ -56,7 +56,7 @@ its duration over its stops; the alternatives are all the splits.
 ## What the rest of ATGraph does with a result
 
 - `atgraph explain` picks one household's rows out of every result and shows them
-  (`atgraph.explain.views` has one view per step).
+  (`atgraph.explanation.views` has one view per step).
 - An expectation level takes the probabilities of the steps behind its boundary and combines them into expected
   trips, without the draw ([](boundary-and-levels.md)).
 - Verification compares the probabilities an expectation level computes with the rows of the result of the step

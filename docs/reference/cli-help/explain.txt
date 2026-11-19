@@ -1,0 +1,18 @@
+usage: atgraph explain [-h] --household ID [--step NAME] [--top N] [--json] OUTPUT
+
+Show how one household of a finished run made each of its choices: the alternatives, their
+probabilities, the random number drawn and the alternative it selects. For a run with an
+expectation level, show the probabilities that stand behind the boundary instead of draws. The
+household's shard is run again for this, which takes the time of one shard, and the result is
+checked against the run's output tables.
+
+positional arguments:
+  OUTPUT          the output directory of a finished atgraph run
+
+options:
+  -h, --help      show this help message and exit
+  --household ID  the household's id
+  --step NAME     show every alternative of this step's choices (a model step such as
+                  tour_mode_choice_simulate)
+  --top N         with --step: the alternatives shown (0: all)
+  --json          print the whole record as JSON

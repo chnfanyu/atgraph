@@ -6,7 +6,7 @@ on an expectation level and get expected trip tables in one run.
 ```text
 $ atgraph example fetch arc-36 arc36
 $ atgraph run -c arc36/overlay -c arc36/configs -d arc36/data -o out
-$ atgraph explain out --household 46887
+$ atgraph explain out --household 45921
 $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
 ```
 

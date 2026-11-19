@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The tables of the documentation's compatibility page, written from the source.
 
-    python tools/make_compatibility.py            write docs/user-guide/compatibility-tables.md
+    python tools/make_compatibility.py            write docs/user-guide/_compatibility-tables.md
     python tools/make_compatibility.py --check    exit 1 when the file is not what the source gives
 
 Two tables, each from the place that decides the behaviour:
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "docs" / "user-guide" / "compatibility-tables.md"
+TARGET = ROOT / "docs" / "user-guide" / "_compatibility-tables.md"
 STEPS = ROOT / "src" / "atgraph" / "engine" / "steps"
 OTHER_MODULES = {  # the steps that read no configuration of their own, and their modules
     "write_data_dictionary": "output_tables",

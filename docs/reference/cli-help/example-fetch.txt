@@ -1,0 +1,11 @@
+usage: atgraph example fetch [-h] [--source {auto,installed,download}] name directory
+
+positional arguments:
+  name                  the example, as `atgraph example list` names it
+  directory             where to put it (created)
+
+options:
+  -h, --help            show this help message and exit
+  --source {auto,installed,download}
+                        take files from an installed ActivitySim 1.5.1, from the network, or from
+                        whichever has them (default)

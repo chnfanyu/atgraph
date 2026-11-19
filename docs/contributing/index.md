@@ -62,7 +62,9 @@ merged. The larger examples are for releases.
 - **Refuse, do not guess.** Code that meets a setting or a structure it does not handle raises an error that
   names it. `NotImplementedError` is for "ATGraph does not have this yet"; a configuration error is for a model
   that is inconsistent.
-- **Numbers in the documentation** come from `docs/numbers.json` and are written `{{ name }}` in a page.
+- **Numbers in the documentation** come from `docs/numbers.json`. A page names the entry between double braces
+  and the build fills in its text; the README carries the text between two markers. `tools/check_numbers.py`
+  checks both.
 
 ## Where things are
 

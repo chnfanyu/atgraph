@@ -33,7 +33,7 @@ process on the same configuration and data.
 One keyword argument is added to it in memory. The trip scheduling component of that version looks for its tour
 preprocessor under the setting name `preprocessor`, and its settings file names it `PREPROCESSOR`; the
 specification of the prototype_arc model needs the columns that preprocessor makes. The launcher
-(`atgraph.verify.reference`) reads the component's source, adds `preprocessor_setting_name="PREPROCESSOR"` to the
+(`atgraph.verification.reference`) reads the component's source, adds `preprocessor_setting_name="PREPROCESSOR"` to the
 one call that lacks it, and loads the result in place of the module. Nothing on disk is changed, and the change is
 refused unless the source has exactly that one call.
 
@@ -44,10 +44,12 @@ is the setting of the examples.
 
 ## What "the same" means
 
-The comparison of two output directories (`atgraph.verify.compare`):
+The comparison of two output directories (`atgraph.verification.compare`):
 
 - every `final_*.csv`: the same rows in the same order; every integer, boolean and text column equal; every float
-  column equal, or within 1e-9 relative with the differing cells counted and reported;
+  column equal, or within 1e-9 relative with the differing cells counted and reported. One column is left out:
+  the time of day in `final_checkpoints.csv`, which ATGraph leaves empty (its steps run in many processes at
+  once);
 - the data dictionary and the skim usage file: byte for byte;
 - every matrix of every trip matrix file: cell for cell, with the float rule.
 
@@ -61,7 +63,7 @@ another grouping. The tables below count those cells.
 | Example | Size | Result |
 |---|---|---|
 | arc-36 | {{ arc36_zones }} zones, {{ arc36_households }} households | every choice equal; {{ arc36_float_cells }} logsum cells of the tours differ, by at most {{ arc36_float_max }}; every other table byte-identical; all {{ matrices }} matrices identical |
-| arc-fulton, every eighth household | {{ fulton_zones }} zones, {{ fulton_subset_households }} households | every table byte-identical ({{ fulton_subset_persons }} persons, {{ fulton_subset_tours }} tours, {{ fulton_subset_trips }} trips); all {{ matrices }} matrices identical |
+| arc-fulton, every eighth household | {{ fulton_zones }} zones, {{ fulton_subset_households }} households | every table of households, persons, tours, trips, joint tour participants, land use and accessibility byte-identical ({{ fulton_subset_persons }} persons, {{ fulton_subset_tours }} tours, {{ fulton_subset_trips }} trips); all {{ matrices }} matrices identical |
 | arc-full | {{ full_zones }} zones, {{ full_households }} households | every choice equal; logsum cells differing by at most {{ full_float_max }}: {{ full_tours_float_cells }} of {{ full_tours }} tours, {{ full_trips_destination_cells }} and {{ full_trips_mode_cells }} of {{ full_trips }} trips (destination and mode choice logsum); households, persons, joint tour participants and land use byte-identical; all {{ matrices }} matrices identical |
 
 Shadow pricing of the location models was off and on for arc-36 (two comparisons), on for arc-fulton and off
@@ -75,7 +77,7 @@ chunking, by `atgraph verify --activitysim`'s own launcher.
 
 ## Results: the expectation levels
 
-For a level, three things are compared (`atgraph.verify.levels`):
+For a level, three things are compared (`atgraph.verification.levels`):
 
 - **In front of the boundary.** Every table of every shard after every phase has the SHA-256 it has in the
   simulation, and the output tables have the simulation's rows and values in every column they share.
@@ -87,9 +89,9 @@ For a level, three things are compared (`atgraph.verify.levels`):
   simulation's files, tables and zone order.
 
 Two more tests need no level. The simulation's own draws, put through the expectation code as probabilities of
-one, must give the simulation's matrices (`atgraph.verify.levels.drawn`); this fixes the orientation and the
+one, must give the simulation's matrices (`atgraph.verification.levels.drawn`); this fixes the orientation and the
 units of everything a level writes. And a level's tables must not depend on the placeholder values that stand in
-for what the steps behind the boundary would have drawn (`atgraph.verify.boundary`).
+for what the steps behind the boundary would have drawn (`atgraph.verification.boundary`).
 
 | Example | stage1 | stage2 | stage3 | stage4 |
 |---|---|---|---|---|

@@ -2,11 +2,13 @@
 # What the continuous integration runs.  From any directory:
 #
 #     tools/ci.sh           everything
-#     tools/ci.sh quick     the checks that need no example data: hygiene, lint, format, unit tests
+#     tools/ci.sh quick     the checks that need no example data: hygiene, the files written from the source,
+#                           lint, format, unit tests
 #
 # PYTHON names the interpreter (default: python).  The end-to-end part builds the wheel, installs it into
 # a fresh environment with the pinned requirements of this Python version, and runs the contract and
-# end-to-end tests from another directory, so nothing is imported from the source tree.
+# end-to-end tests from another directory, so nothing is imported from the source tree.  The documentation
+# is built with warnings as errors when Sphinx is installed (pip install '.[docs]').
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PYTHON:-python}
@@ -14,6 +16,11 @@ PY=${PYTHON:-python}
 echo "== hygiene"
 "$PY" tools/check_hygiene.py --self-test
 "$PY" tools/check_hygiene.py
+
+echo "== files written from the source, and the numbers"
+"$PY" tools/make_compatibility.py --check
+"$PY" tools/make_cli_reference.py --check
+"$PY" tools/check_numbers.py
 
 echo "== lint and format"
 "$PY" -m ruff check .
@@ -42,4 +49,10 @@ VERSION=$("$PY" -c 'import sys; print(f"py{sys.version_info[0]}{sys.version_info
 cp -r tests "$WORK/tests"
 cp pyproject.toml "$WORK/pyproject.toml"
 ( cd "$WORK" && venv/bin/python -m pytest tests/contract tests/e2e -q )
+if "$PY" -c 'import sphinx, myst_parser, pydata_sphinx_theme' 2> /dev/null; then
+  echo "== documentation"
+  "$PY" -m sphinx -W --keep-going -q -b html docs "$WORK/docs"
+else
+  echo "== documentation: skipped (Sphinx is not installed)"
+fi
 echo "== all passed"

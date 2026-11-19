@@ -26,7 +26,7 @@ level before (`expect.laststop` does this for the last stop of a leg and is the 
 3. **Add controls.** Deliberately wrong variants (a dependency left out, a term held at its drawn value) that the
    checks must reject. `MUTATIONS` in `expect.laststop` lists the ones of stage3.
 4. **Then the one-pass form.** `expect.front` evaluates the same surfaces on a run that stopped at the boundary,
-   and `verify.boundary` shows that its tables are the reference's and read nothing a later step would have
+   and `verification.boundary` shows that its tables are the reference's and read nothing a later step would have
    drawn.
 5. **State the assumptions and check them.** If the level relies on a model's structure (stage3 relies on the one
    way the trip scheduling specification reads a tour's stops), `expect.support` has to refuse a model that does

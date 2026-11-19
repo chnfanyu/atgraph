@@ -55,20 +55,21 @@ Two interfaces carry everything:
 | Module | What it is |
 |---|---|
 | `atgraph.cli` | The command line. Imports nothing numerical before the numerical settings are in force. |
+| `atgraph.api` | The Python interface: `run`, `open_run`, `verify`, `explain`. Each starts the command line in a process of its own. |
 | `atgraph.execution` | A run as `atgraph run` makes it: plan, run, outputs, manifest. |
 | `atgraph.manifest` | `run_manifest.json`: inputs, level, versions, output hashes, times. |
 | `atgraph.engine` | The steps and what they share (configuration, expressions, logit, random numbers, skims). |
 | `atgraph.engine.steps` | One module per ActivitySim component. |
 | `atgraph.engine.run` | The runner: `plan`, `region`, `steps`, `sync`, `state`, `merge`, `tail`. |
 | `atgraph.expect` | The expectation levels. |
-| `atgraph.explain` | One household of a finished run. |
-| `atgraph.verify` | The comparisons behind `atgraph verify`, and the launcher of the ActivitySim reference. |
+| `atgraph.explanation` | One household of a finished run: what `atgraph explain` shows. |
+| `atgraph.verification` | The comparisons behind `atgraph verify`, and the launcher of the ActivitySim reference. |
 | `atgraph.examples` | The public examples: where their files are, and their checksums. |
 | `atgraph.doctor`, `atgraph.model_report` | The environment report, and what of a model ATGraph runs. |
 
 **The import wall.** `atgraph.engine` imports the standard library, its numerical libraries and itself. It never
 imports the rest of ATGraph, and nothing in ATGraph imports ActivitySim; the one exception is
-`atgraph.verify.reference`, which runs ActivitySim in a process of its own as the reference of a comparison. A
+`atgraph.verification.reference`, which runs ActivitySim in a process of its own as the reference of a comparison. A
 test enforces all of this (`tests/unit/test_import_wall.py`).
 
 ## The engine
@@ -168,12 +169,12 @@ behind the boundary are absent) and the matrices hold expected trips. `run_manif
 ## Explain and verify
 
 `explain` runs the shard of one household again in the calling process with the run's own synchronizations
-(`engine.run.region.replay_shard`), keeps the household's part of every step's `Result` (`explain.views`), and
+(`engine.run.region.replay_shard`), keeps the household's part of every step's `Result` (`explanation.views`), and
 checks that the replay's tables are the run's.
 
 `verify` runs the model with every step simulated and at every level, computes the levels a second way, and
 compares everything; every comparison also has a control, a planted difference that it must report
-(`verify.run`). See [](../validation/index.md).
+(`verification.run`). See [](../validation/index.md).
 
 ## What is public
 

@@ -107,7 +107,7 @@ The one-pass form has to evaluate a step before the steps in front of it, in the
 their columns: trip mode choice before any departure exists. Where a step's code needs such a column to be
 present, the level puts a placeholder there and evaluates the step for every value the column can take.
 Verification changes the placeholders and requires the tables to stay the same, bit for bit
-(`atgraph.verify.boundary`).
+(`atgraph.verification.boundary`).
 
 The two forms give the same cells with the same values up to the last bits (the largest relative difference on
 the 36-zone example is {{ arc36_stage2_diff }}): they evaluate the same sums in batches of different widths; see
