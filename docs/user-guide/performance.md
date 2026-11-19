@@ -43,9 +43,36 @@ The first run with a set of skim files also builds the skim store, once.
   the operating system.
 - **Shards** (`--shards`, default about 6,600 households each) decide how much one worker holds at a time. The
   default plan of a model is the same on every machine.
-- The parent process holds the merged tables while it writes the outputs.
+- The parent process holds the merged tables of all households while it writes the outputs.
 
-Peak memory on the full region with {{ full_workers }} workers: {{ full_memory }}.
+With a level, a worker also holds the probabilities of the steps behind the boundary for its shard, and every
+stop a level integrates over multiplies them: `stage3` needs more memory per worker than `stage2`, and `stage4`
+several times more.
+
+Measured on the full region, as the memory in use by the system's own count (GiB: 2^30 bytes):
+
+| `--expect` | Workers | While the phases run | While the outputs are written |
+|---|---|---|---|
+| `off` | {{ full_workers }} | {{ full_simulation_phases_memory }} | {{ full_simulation_memory }} |
+| `stage3` | {{ full_workers }} | {{ full_stage3_phases_memory }} | {{ full_stage3_memory }} |
+| `stage4` | {{ full_stage4_workers }} | {{ full_stage4_phases_memory }} | |
+
+While the outputs are written the workers are gone, and the parent process alone holds every household's tables.
+
+`stage4` with {{ full_workers }} workers did not fit into this machine's 108 GiB: the system ended a worker, and
+the run stopped and said so (see [When memory runs out](running.md#when-memory-runs-out)). With
+{{ full_stage4_workers }} workers it ran in {{ full_stage4_time }}.
+
+## Disk
+
+Sizes are in GB (10^9 bytes).
+
+- **The skim store.** For the full region: {{ full_store_size }}, read from {{ full_omx_size }} of OMX files in
+  {{ full_store_time }} on the first run. A store holds every matrix uncompressed.
+- **A run's working files.** While a run is under way, its output directory holds every shard's tables after
+  every phase and, with a level, the level's tables per shard: at `stage3` on the full region
+  {{ full_stage3_disk }} at its largest. They are removed when the run completes, unless `--keep-states` is given.
+- **The outputs** of a full-region run are {{ full_output_size }}.
 
 ## Pinning
 

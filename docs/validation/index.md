@@ -57,9 +57,10 @@ The comparison of two output directories (`atgraph.verification.compare`):
 - every matrix of every trip matrix file: cell for cell, with the float rule.
 
 Every choice a model makes is an integer or a text value (a zone, a mode, a time period, a count), so "every
-choice equal" is an exact statement. The float columns are logsums. A logsum can differ in its last bits where
-ATGraph evaluates a batch of choosers of another size than ActivitySim does: a sum of the same terms, taken in
-another grouping. The tables below count those cells.
+choice equal" is an exact statement. The float columns are logsums, and the zones' accessibility measures, which
+are logarithms of sums as well. A logsum can differ in its last bits where ATGraph evaluates a batch of choosers
+of another size than ActivitySim does: a sum of the same terms, taken in another grouping. The tables below count
+those cells.
 
 ## Results: simulation against ActivitySim
 
@@ -67,7 +68,7 @@ another grouping. The tables below count those cells.
 |---|---|---|
 | arc-36 | {{ arc36_zones }} zones, {{ arc36_households }} households | every choice equal; {{ arc36_float_cells }} logsum cells of the tours differ, by at most {{ arc36_float_max }}; every other table byte-identical; all {{ matrices }} matrices identical |
 | arc-fulton, every eighth household | {{ fulton_zones }} zones, {{ fulton_subset_households }} households | every table of households, persons, tours, trips, joint tour participants, land use and accessibility byte-identical ({{ fulton_subset_persons }} persons, {{ fulton_subset_tours }} tours, {{ fulton_subset_trips }} trips); all {{ matrices }} matrices identical |
-| arc-full | {{ full_zones }} zones, {{ full_households }} households | every choice equal; logsum cells differing by at most {{ full_float_max }}: {{ full_tours_float_cells }} of {{ full_tours }} tours, {{ full_trips_destination_cells }} and {{ full_trips_mode_cells }} of {{ full_trips }} trips (destination and mode choice logsum); households, persons, joint tour participants and land use byte-identical; all {{ matrices }} matrices identical |
+| arc-full | {{ full_zones }} zones, {{ full_households }} households | every choice equal; logsum cells differing by at most {{ full_float_max }}: {{ full_tours_float_cells }} of {{ full_tours }} tours, {{ full_trips_destination_cells }} and {{ full_trips_mode_cells }} of {{ full_trips }} trips (destination and mode choice logsum), and one cell of the accessibility table by {{ full_accessibility_float_max }}; households, persons, joint tour participants and land use byte-identical; all {{ matrices }} matrices identical |
 
 Shadow pricing of the location models was off and on for arc-36 (two comparisons), on for arc-fulton and off
 for arc-full.

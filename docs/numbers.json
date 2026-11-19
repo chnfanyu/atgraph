@@ -156,7 +156,7 @@
    "what": "atgraph run --expect off, wall time",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-18",
    "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
@@ -167,7 +167,7 @@
    "what": "atgraph run --expect stage1",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-18",
    "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
@@ -178,7 +178,7 @@
    "what": "atgraph run --expect stage2",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-18",
    "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
@@ -189,7 +189,7 @@
    "what": "atgraph run --expect stage3",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-18",
    "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
@@ -200,21 +200,21 @@
    "what": "atgraph run --expect stage4",
    "example": "arc-fulton (every eighth household)",
    "workers": 8,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-18",
    "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
   },
   "full_simulation_time": {
-   "text": "25 min 0 s",
-   "seconds": 1500,
-   "what": "atgraph run --expect off, shadow pricing on",
+   "text": "26 min 1 s",
+   "seconds": 1561,
+   "what": "atgraph run --expect off, shadow pricing on: the command from its start to its end",
    "example": "arc-full",
    "workers": 16,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-18",
-   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "full_stage1_time": {
    "text": "27 min 11 s",
@@ -222,7 +222,7 @@
    "what": "atgraph run --expect stage1, shadow pricing on",
    "example": "arc-full",
    "workers": 16,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-19",
    "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
@@ -233,13 +233,13 @@
    "what": "atgraph run --expect stage3, shadow pricing on",
    "example": "arc-full",
    "workers": 16,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-19",
    "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
   },
   "hardware": {
-   "text": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "text": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "what": "the machine the run times were measured on"
   },
   "full_stage2_time": {
@@ -248,7 +248,7 @@
    "what": "atgraph run --expect stage2, shadow pricing on",
    "example": "arc-full",
    "workers": 16,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-19",
    "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
@@ -264,19 +264,13 @@
    "what": "worker processes of the full-region timings",
    "example": "arc-full"
   },
-  "full_memory": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "peak memory of a full-region run with 16 workers: the sum over the processes",
-   "example": "arc-full"
-  },
   "arc36_verify_time": {
    "text": "20 min 27 s",
    "seconds": 1227,
    "what": "atgraph verify --activitysim on arc-36, all four levels, the whole command, ActivitySim's run included",
    "example": "arc-36",
    "workers": 4,
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-19",
    "measured_with": "this package, 0.1.0.dev0"
@@ -297,13 +291,13 @@
    "seconds": 376,
    "what": "ActivitySim 1.5.1's run of arc-36 inside that verification (a single process), wall time",
    "example": "arc-36",
-   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
    "date": "2026-11-19",
    "measured_with": "this package, 0.1.0.dev0"
   },
   "arc36_activitysim_memory": {
-   "text": "12.2 GB",
+   "text": "11.4 GiB",
    "bytes": 12202446848,
    "what": "peak resident memory of that ActivitySim run, as the verification records it",
    "example": "arc-36"
@@ -342,6 +336,98 @@
    "text": "35",
    "what": "steps of the prototype_arc model",
    "example": "all three"
+  },
+  "full_omx_size": {
+   "text": "7.3 GB",
+   "bytes": 7274156315,
+   "what": "the four OMX skim files of the full region",
+   "example": "arc-full"
+  },
+  "full_store_size": {
+   "text": "30 GB",
+   "bytes": 29868930319,
+   "what": "the skim store built from them, with the transposed matrices a run adds on first use",
+   "example": "arc-full"
+  },
+  "full_store_time": {
+   "text": "4 min 21 s",
+   "seconds": 261,
+   "what": "reading the four OMX files into the skim store, on the first run",
+   "example": "arc-full",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "full_simulation_memory": {
+   "text": "41 GiB",
+   "kilobytes": 42845180,
+   "what": "the same run while the outputs are written (the parent process alone; its own anonymous memory was 42.4 GiB at the peak): memory in use by the system's own count (what it reports as available when idle, less the least it reported in that part of the run), sampled every 10 s",
+   "example": "arc-full"
+  },
+  "full_stage3_memory": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "the same for --expect stage3, while the outputs are written",
+   "example": "arc-full"
+  },
+  "full_stage3_disk": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "the output directory with its working files at its largest during the stage3 run",
+   "example": "arc-full"
+  },
+  "full_output_size": {
+   "text": "7.3 GB",
+   "bytes": 7290274888,
+   "what": "the output files of atgraph run --expect off on the full region",
+   "example": "arc-full"
+  },
+  "full_stage4_workers": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "worker processes of the stage4 run on the full region",
+   "example": "arc-full"
+  },
+  "full_accessibility_float_max": {
+   "text": "8.9e-16",
+   "value": 8.881784197001252e-16,
+   "what": "the one cell of the accessibility table (nmRetail) that differs from the reference's, absolute difference",
+   "example": "arc-full"
+  },
+  "fulton_activitysim_time": {
+   "text": "23 min 24 s",
+   "seconds": 1404,
+   "what": "ActivitySim 1.5.1's run of the Fulton subset inside atgraph verify --activitysim (a single process), wall time; other jobs ran beside it",
+   "example": "arc-fulton (every eighth household)",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "fulton_activitysim_memory": {
+   "text": "32.3 GiB",
+   "bytes": 34724503552,
+   "what": "peak resident memory of that ActivitySim run, as the verification records it",
+   "example": "arc-fulton (every eighth household)"
+  },
+  "full_simulation_phases_memory": {
+   "text": "26 GiB",
+   "kilobytes": 26974548,
+   "what": "atgraph run --expect off on the full region, 16 workers, while the phases run: memory in use by the system's own count (what it reports as available when idle, less the least it reported in that part of the run), sampled every 10 s",
+   "example": "arc-full"
+  },
+  "full_stage3_phases_memory": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "the same for --expect stage3, while the phases run",
+   "example": "arc-full"
+  },
+  "full_stage4_phases_memory": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "the same for --expect stage4 with the workers of that run, while the phases run",
+   "example": "arc-full"
   }
  }
 }

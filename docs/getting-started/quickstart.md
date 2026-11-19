@@ -1,7 +1,7 @@
 # Quickstart: the 36-zone example
 
 The smallest public example of the prototype_arc model has {{ arc36_zones }} zones and {{ arc36_households }}
-households. Everything on this page takes a few minutes on a laptop.
+households. A run of it takes about a minute on a laptop.
 
 ## Fetch the example
 
@@ -45,5 +45,5 @@ second shows every alternative of one step.
 $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
 ```
 
-runs the model at every level, computes the levels a second way, compares, and prints PASS or FAIL. See
-[](../user-guide/verifying.md).
+runs the model at every level, computes the levels a second way, compares, and prints PASS or FAIL. It makes
+several runs and takes correspondingly longer; [](../user-guide/verifying.md) says what it does and what it costs.

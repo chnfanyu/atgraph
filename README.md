@@ -71,12 +71,12 @@ in [the validation page](docs/validation/index.md).
 ## Performance
 
 The Atlanta region (<!--n:full_households-->2,123,743<!--/n--> households, <!--n:full_zones-->5,922<!--/n--> zones) on one workstation
-(<!--n:hardware-->Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)<!--/n-->), <!--n:full_workers-->16<!--/n--> worker processes,
+(<!--n:hardware-->Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)<!--/n-->), <!--n:full_workers-->16<!--/n--> worker processes,
 wall time by the system clock:
 
 | `--expect` | Wall time |
 |---|---|
-| `off` | <!--n:full_simulation_time-->25 min 0 s<!--/n--> |
+| `off` | <!--n:full_simulation_time-->26 min 1 s<!--/n--> |
 | `stage1` | <!--n:full_stage1_time-->27 min 11 s<!--/n--> |
 | `stage2` | <!--n:full_stage2_time-->35 min 21 s<!--/n--> |
 | `stage3` | <!--n:full_stage3_time-->56 min 36 s<!--/n--> |
