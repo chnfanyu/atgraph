@@ -193,7 +193,7 @@ def execute(
         order = _plan.household_order(configs, data)
         shard_count = int(shards) if shards else default_shards(len(order))
         skim_files = _plan.skim_files(configs, data)
-        store = Path(cache) if cache else default_cache(skim_files)
+        store = Path(cache).resolve() if cache else default_cache(skim_files)
         store.parent.mkdir(parents=True, exist_ok=True)
         if not store.exists():
             count = f"{len(skim_files)} OMX file{'s' if len(skim_files) != 1 else ''}"
@@ -253,7 +253,7 @@ def execute(
         )
         _manifest.write(output, result)
         if not keep_states:
-            _remove_states(work)
+            remove_states(work)
         return result
     finally:
         logging.captureWarnings(False)
@@ -272,7 +272,7 @@ def _timing(record, level_record):
     return out
 
 
-def _remove_states(work):
+def remove_states(work):
     """The large working files of a completed run: every shard's state after every phase, and the level's tables per
     shard and for the region (the matrix files hold the same numbers).  The records stay."""
     shutil.rmtree(work / "shards", ignore_errors=True)

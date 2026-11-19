@@ -1,10 +1,10 @@
 """The run manifest: what a run was, in one file that can be shared.
 
-``run_manifest.json`` is written next to a run's outputs.  It names the inputs by file name, size and
-SHA-256, the model's steps, the seed, the expectation level and what it integrated, the versions of
-ATGraph and of the numerical libraries, the numerical settings in force, every output file with its
-size and SHA-256, and the run's times by the system clock.  It holds no absolute path, user name or
-machine name, so it can be published with the results.
+``run_manifest.json`` is written next to a run's outputs.  It names the inputs by file name, size and SHA-256, the
+model's steps, the seed, the expectation level and what it integrated, the versions of ATGraph and of the numerical
+libraries, the numerical settings in force, every output file with its size and SHA-256 (for a matrix file, the
+SHA-256 of its content), and the run's times by the system clock.  It holds no absolute path, user name or machine
+name, so it can be published with the results.
 
 The format is part of the public interface (``FORMAT``); a change to it is a change of version.
 """
@@ -26,7 +26,11 @@ CHUNK = 1 << 22
 
 
 def file_record(path):
-    """A file's size and SHA-256."""
+    """A file's size and SHA-256.  A matrix file (OMX) gets the SHA-256 of its content instead (``matrix_digest``):
+    its bytes also hold the time it was written, so two runs with equal matrices write different bytes."""
+    path = Path(path)
+    if path.suffix == ".omx":
+        return {"bytes": path.stat().st_size, "content_sha256": matrix_digest(path)}
     digest = hashlib.sha256()
     size = 0
     with open(path, "rb") as handle:
@@ -34,6 +38,24 @@ def file_record(path):
             digest.update(block)
             size += len(block)
     return {"bytes": size, "sha256": digest.hexdigest()}
+
+
+def matrix_digest(path):
+    """The SHA-256 of an OMX file's content: every matrix in name order (its name, shape, type and values, row by
+    row), then every zone mapping in name order (its name and values)."""
+    import h5py
+    import numpy as np
+
+    digest = hashlib.sha256()
+    with h5py.File(path, "r") as store:
+        for group in ("data", "lookup"):
+            if group not in store:
+                continue
+            for name in sorted(store[group]):
+                values = np.ascontiguousarray(store[group][name][()])
+                digest.update(f"{group}/{name}\0{values.shape}\0{values.dtype.str}\0".encode())
+                digest.update(values.tobytes())
+    return digest.hexdigest()
 
 
 def files_record(paths, threads=4):
