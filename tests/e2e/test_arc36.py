@@ -244,3 +244,22 @@ def test_a_shard_is_the_sum_of_its_households(run):
         total = float(np.asarray(values).sum())
         added = sum(float(np.asarray(part[name][2]).sum()) for part in parts if name in part)
         assert abs(added - total) <= 1e-9 * max(1.0, abs(total)), name
+
+
+def test_the_front_page_shows_what_the_software_gives(run):
+    """The one choice on the documentation's front page (docs/front_page.json) is the record `atgraph explain`
+    gives for that trip.  Skipped where the tests run without the repository's docs."""
+    from pathlib import Path
+
+    import atgraph
+
+    source = Path(__file__).resolve().parents[2] / "docs" / "front_page.json"
+    if not source.is_file():
+        pytest.skip("the documentation is not beside the tests here")
+    shown = json.loads(source.read_text())
+    record = atgraph.explain(run("off"), shown["household"])
+    choice = next(c for c in record["choices"] if c["step"] == shown["step"] and c["id"] == shown["trip"])
+    assert choice["alternatives"] == shown["alternatives"]
+    assert choice["alternatives"][choice["chosen"]] == shown["chosen"]
+    assert choice["draw"] == shown["draw"]
+    assert choice["probabilities"] == pytest.approx(shown["probabilities"], rel=1e-12, abs=1e-15)

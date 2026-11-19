@@ -1,24 +1,67 @@
-/* Small adjustments to the theme: nothing here changes what a page says. */
+/* The look of the ATGraph documentation: the typeface, the colours, and the two figures of the front page.
+   Nothing here changes what a page says. */
 
-/* Command-line samples are wide: let them scroll instead of wrapping. */
-div.highlight pre {
-  white-space: pre;
-  overflow-x: auto;
-  font-size: 0.82rem;
-  line-height: 1.45;
+/* ---- typeface: Overpass, drawn after the lettering of road signs (SIL Open Font License; fonts/OFL.txt) */
+@font-face {
+  font-family: "Overpass";
+  src: url("fonts/overpass.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
-/* Tables of results: numbers stay on one line. */
-table.table td,
-table.table th {
-  vertical-align: top;
+@font-face {
+  font-family: "Overpass Mono";
+  src: url("fonts/overpass-mono.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
 }
 
-/* The front page's three features. */
-dl.simple dt {
-  font-size: 1.1rem;
-  margin-top: 1.2rem;
+html {
+  --pst-font-family-base: "Overpass", var(--pst-font-family-base-system);
+  --pst-font-family-heading: "Overpass", var(--pst-font-family-base-system);
+  --pst-font-family-monospace: "Overpass Mono", var(--pst-font-family-monospace-system);
 }
+
+/* ---- colours: one green for the site's own links; the figures have their own palette, below */
+html[data-theme="light"] {
+  --pst-color-primary: #0b6e4f;
+  --pst-color-secondary: #07503a;
+  --pst-color-inline-code: #24292f;
+}
+
+/* The figures' colours hold from the first paint, before the theme has set its attribute. */
+html {
+  --at-s1: #2a78d6;
+  --at-s2: #eb6834;
+  --at-s3: #1baf7a;
+  --at-s4: #eda100;
+  --at-on-s4: #0b0b0b;
+  --at-mute: #dcdcd7;
+  --at-on-mute: #52514e;
+  --at-sim: #8c959f;
+  --at-line: #d0d7de;
+  --at-soft: #57606a;
+}
+
+html[data-theme="dark"] {
+  --pst-color-primary: #5fcf9f;
+  --pst-color-secondary: #8be0bb;
+  --pst-color-inline-code: #e6edf3;
+  --at-s1: #3987e5;
+  --at-s2: #d95926;
+  --at-s3: #199e70;
+  --at-s4: #c98500;
+  --at-on-s4: #ffffff;
+  --at-mute: #383835;
+  --at-on-mute: #c3c2b7;
+  --at-sim: #6e7681;
+  --at-line: #30363d;
+  --at-soft: #9da7b1;
+}
+
+/* ---- every page */
 
 /* A wider text column: the samples of the command line are up to 100 characters wide. */
 .bd-page-width {
@@ -27,4 +70,408 @@ dl.simple dt {
 
 .bd-main .bd-content .bd-article-container {
   max-width: 62rem;
+}
+
+/* Command-line samples scroll instead of wrapping. */
+div.highlight pre {
+  white-space: pre;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* What a terminal prints has no ligatures: "off" and "configs" keep their letters. */
+code,
+kbd,
+pre,
+samp {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+table.table td,
+table.table th {
+  vertical-align: top;
+}
+
+/* ---- the front page */
+.at-lede p {
+  font-size: 1.5rem;
+  line-height: 1.4;
+  font-weight: 500;
+  max-width: 46rem;
+  margin: 1rem 0 2rem;
+}
+
+/* one choice, counted two ways */
+.at-choice {
+  position: relative;
+  margin: 0 0 2.5rem;
+  padding: 1.5rem 1.75rem 1.25rem;
+  border: 1px solid var(--at-line);
+  border-radius: 10px;
+}
+
+.at-choice figcaption {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+  padding: 0;
+  text-align: left;
+}
+
+.at-choice-what {
+  color: var(--at-soft);
+  font-size: 0.95rem;
+  max-width: 44rem;
+  margin: 0 11rem 1.5rem 0;
+}
+
+.at-toggle {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.75rem;
+  display: inline-flex;
+  border: 1px solid var(--at-line);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+@media (max-width: 720px) {
+  .at-choice-what {
+    margin-right: 0;
+  }
+
+  .at-toggle {
+    position: static;
+    margin-bottom: 1.25rem;
+  }
+}
+
+.at-toggle label {
+  margin: 0;
+  padding: 0.3rem 0.9rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.at-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.at-toggle label:has(input:checked) {
+  background: var(--pst-color-text-base);
+  color: var(--pst-color-background);
+}
+
+.at-toggle label:has(input:focus-visible) {
+  outline: 2px solid var(--pst-color-primary);
+  outline-offset: 2px;
+}
+
+.at-plot {
+  position: relative;
+  padding-bottom: 2.6rem;
+}
+
+.at-bar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.at-seg {
+  position: relative;
+  flex-basis: 0;
+  min-width: 3px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  color: #ffffff;
+  font-size: 0.8rem;
+}
+
+/* Motion only answers the reader: nothing moves when the page loads. */
+.at-choice:hover .at-seg,
+.at-choice:focus-within .at-seg {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.at-seg b {
+  font-weight: 600;
+}
+
+.at-seg.at-s1,
+.at-legend i.at-s1 {
+  background: var(--at-s1);
+}
+
+.at-seg.at-s2,
+.at-legend i.at-s2 {
+  background: var(--at-s2);
+}
+
+.at-seg.at-s3,
+.at-legend i.at-s3 {
+  background: var(--at-s3);
+}
+
+.at-seg.at-s4,
+.at-legend i.at-s4 {
+  background: var(--at-s4);
+}
+
+.at-seg.at-s4 {
+  color: var(--at-on-s4);
+}
+
+.at-seg:focus-visible {
+  outline: 2px solid var(--pst-color-text-base);
+  outline-offset: 2px;
+}
+
+.at-seg:hover::after,
+.at-seg:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 2;
+  white-space: nowrap;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background: var(--pst-color-text-base);
+  color: var(--pst-color-background);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.at-draw {
+  position: absolute;
+  top: 34px;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.at-choice:hover .at-draw,
+.at-choice:focus-within .at-draw {
+  transition: opacity 0.25s ease;
+}
+
+.at-draw::before {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 0 auto 3px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 9px solid var(--pst-color-text-base);
+}
+
+.at-choice:has(input[value="simulate"]:checked) .at-seg:not(.at-chosen) {
+  background: var(--at-mute);
+  color: var(--at-on-mute);
+}
+
+.at-choice:has(input[value="expect"]:checked) .at-draw {
+  opacity: 0;
+}
+
+.at-choice:has(input[value="simulate"]:checked) .at-says-expect,
+.at-choice:has(input[value="expect"]:checked) .at-says-simulate {
+  display: none;
+}
+
+.at-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  padding: 0;
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+}
+
+.at-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.at-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.at-legend span {
+  color: var(--at-soft);
+}
+
+.at-says {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.at-says code {
+  display: inline-block;
+  margin-right: 0.35rem;
+  font-weight: 600;
+}
+
+.at-numbers {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.at-numbers summary {
+  cursor: pointer;
+  color: var(--at-soft);
+}
+
+.at-numbers table {
+  margin: 0.6rem 0 0.4rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.at-numbers th,
+.at-numbers td {
+  text-align: left;
+  padding: 0.2rem 1.2rem 0.2rem 0;
+  border-bottom: 1px solid var(--at-line);
+}
+
+.at-numbers p {
+  color: var(--at-soft);
+  margin: 0.4rem 0 0;
+}
+
+/* every step at every level */
+.at-levels {
+  margin: 1.25rem 0 0.5rem;
+}
+
+.at-level {
+  display: grid;
+  grid-template-columns: 4.2rem 3.6rem minmax(0, 1fr);
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.at-level code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-weight: 600;
+  grid-column: 1;
+}
+
+.at-level small {
+  grid-column: 2;
+  color: var(--at-soft);
+}
+
+.at-level .at-steps {
+  grid-column: 3;
+  display: flex;
+  gap: 2px;
+}
+
+.at-steps span {
+  flex: 1 1 0;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.at-steps span.at-first {
+  margin-left: 8px;
+}
+
+.at-groups .at-steps span {
+  height: auto;
+  font-size: 0.75rem;
+  color: var(--at-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.at-groups .at-steps span + span {
+  margin-left: 8px;
+}
+
+@media (max-width: 720px) {
+  .at-groups {
+    display: none;
+  }
+
+  .at-key {
+    margin-left: 0;
+  }
+}
+
+.at-sim {
+  background: var(--at-sim);
+}
+
+.at-exp {
+  background: var(--at-s1);
+}
+
+.at-part {
+  background: linear-gradient(135deg, var(--at-sim) 0 50%, var(--at-s1) 50% 100%);
+}
+
+.at-part.at-more {
+  background: linear-gradient(135deg, var(--at-sim) 0 25%, var(--at-s1) 25% 100%);
+}
+
+.at-out {
+  box-shadow: inset 0 0 0 1px var(--at-line);
+}
+
+.at-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.45rem;
+  margin: 0.6rem 0 0 7.8rem;
+  font-size: 0.8rem;
+  color: var(--at-soft);
+}
+
+.at-key span {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-left: 0.7rem;
+}
+
+.at-key span:first-child {
+  margin-left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-choice .at-seg,
+  .at-choice .at-draw {
+    transition: none !important;
+  }
 }

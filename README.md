@@ -13,6 +13,8 @@ $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
 It takes the configuration directories, input tables and skims of an ActivitySim model as they are,
 and writes the tables and trip matrices that ActivitySim writes, under the same names.
 
+![One trip of the 36-zone example, counted two ways: simulated, the random number falls on one mode; expected, the trip is counted in every mode by its probability](docs/_static/front-choice.svg)
+
 > **Status: pre-release.** Version 0.1 runs the 35 steps of ActivitySim 1.5.1's prototype_arc model.
 > The command line and the file formats may still change.
 

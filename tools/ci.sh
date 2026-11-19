@@ -20,6 +20,7 @@ echo "== hygiene"
 echo "== files written from the source, and the numbers"
 "$PY" tools/make_compatibility.py --check
 "$PY" tools/make_cli_reference.py --check
+"$PY" tools/make_front_page.py --check
 "$PY" tools/check_numbers.py
 
 echo "== lint and format"

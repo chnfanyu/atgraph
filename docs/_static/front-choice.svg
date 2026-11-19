@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-label="Trip 40243377: simulated, the draw 0.774 falls on SHARED3FREE; expected, the trip is counted in every mode by its probability" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<rect width="760" height="236" fill="#ffffff"/>
+<text x="20" y="24" font-size="14" font-weight="600" fill="#1b1f24">Simulate</text>
+<text x="92" y="24" font-size="13" fill="#57606a">--expect off: the random number falls on one mode; the trip is counted there</text>
+<rect x="21.00" y="36" width="139.98" height="28" rx="4" fill="#c8ccd1"/>
+<text x="29.00" y="55" font-size="13" font-weight="600" fill="#1b1f24">19.7%</text>
+<rect x="162.98" y="36" width="144.59" height="28" rx="4" fill="#c8ccd1"/>
+<text x="170.98" y="55" font-size="13" font-weight="600" fill="#1b1f24">20.4%</text>
+<rect x="309.57" y="36" width="414.62" height="28" rx="4" fill="#1baf7a"/>
+<text x="317.57" y="55" font-size="13" font-weight="600" fill="#ffffff">57.9%</text>
+<rect x="726.19" y="36" width="12.81" height="28" rx="4" fill="#c8ccd1"/>
+<path d="M577.43 68 l-6 9 h12 z" fill="#1b1f24"/>
+<text x="577.43" y="92" font-size="12" text-anchor="middle" fill="#1b1f24">draw 0.774</text>
+<text x="20" y="130" font-size="14" font-weight="600" fill="#1b1f24">Expect</text>
+<text x="80" y="130" font-size="13" fill="#57606a">--expect stage1: nothing is drawn; the trip is counted in every mode, by its probability</text>
+<rect x="21.00" y="142" width="139.98" height="28" rx="4" fill="#2a78d6"/>
+<text x="29.00" y="161" font-size="13" font-weight="600" fill="#ffffff">19.7%</text>
+<rect x="162.98" y="142" width="144.59" height="28" rx="4" fill="#eb6834"/>
+<text x="170.98" y="161" font-size="13" font-weight="600" fill="#ffffff">20.4%</text>
+<rect x="309.57" y="142" width="414.62" height="28" rx="4" fill="#1baf7a"/>
+<text x="317.57" y="161" font-size="13" font-weight="600" fill="#ffffff">57.9%</text>
+<rect x="726.19" y="142" width="12.81" height="28" rx="4" fill="#eda100"/>
+<rect x="20" y="196" width="12" height="12" rx="3" fill="#2a78d6"/>
+<text x="38" y="207" font-size="12" fill="#1b1f24">DRIVEALONEFREE</text>
+<rect x="163.60000000000002" y="196" width="12" height="12" rx="3" fill="#eb6834"/>
+<text x="181.60000000000002" y="207" font-size="12" fill="#1b1f24">SHARED2FREE</text>
+<rect x="285.0" y="196" width="12" height="12" rx="3" fill="#1baf7a"/>
+<text x="303.0" y="207" font-size="12" fill="#1b1f24">SHARED3FREE</text>
+<rect x="406.4" y="196" width="12" height="12" rx="3" fill="#eda100"/>
+<text x="424.4" y="207" font-size="12" fill="#1b1f24">WALK 2.1%</text>
+<text x="20" y="228" font-size="11" fill="#57606a">Trip 40243377 of household 45921, 36-zone example: the probabilities of its trip mode choice.</text>
+</svg>

@@ -19,7 +19,7 @@ Rules, each reported as ``path:line:column: rule: what``:
                makes a missing list an error.  A match is reported by the list's line number only.
     data       no data file above a small size: model inputs and outputs do not belong here.
     notebook   no notebook with stored outputs.
-    binary     no binary file other than a small image.
+    binary     no binary file other than a small image or a small web font of the documentation.
     size       no file above one megabyte.
 
 A commit message is checked without its trailer block (the last paragraph when each of its lines is
@@ -69,6 +69,8 @@ DATA_SUFFIXES = {
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp"}
 DATA_LIMIT = 64 * 1024
 IMAGE_LIMIT = 512 * 1024
+FONT_SUFFIXES = {".woff2"}
+FONT_LIMIT = 64 * 1024
 SIZE_LIMIT = 1024 * 1024
 
 # A user's or a machine's own directories.  The classes after the fixed part keep these patterns from
@@ -174,9 +176,11 @@ def check_file(path, display, private_names, findings):
     except UnicodeDecodeError:
         if suffix in IMAGE_SUFFIXES and size <= IMAGE_LIMIT:
             return
+        if suffix in FONT_SUFFIXES and size <= FONT_LIMIT:
+            return
         if suffix in DATA_SUFFIXES and size <= DATA_LIMIT:
             return
-        findings.append(Finding(display, 1, 1, "binary", "a binary file that is not a small image"))
+        findings.append(Finding(display, 1, 1, "binary", "a binary file that is not a small image or web font"))
         return
     if suffix == ".ipynb":
         try:
@@ -282,8 +286,12 @@ def self_test():
         names_file.write_text("# planted\nzz" + "privateword\n", encoding="utf-8")
         private_names = load_private_names(names_file)
         (tmp / "blob.bin").write_bytes(b"\x00\x01\x02" * 100)
+        (tmp / "small.woff2").write_bytes(b"\x00\x01\x02" * 100)
+        (tmp / "large.woff2").write_bytes(b"\x00\x01\x02" * (FONT_LIMIT // 3 + 1))
         cases = {name: rule for name, (_, rule) in planted.items()}
         cases["blob.bin"] = "binary"
+        cases["small.woff2"] = None
+        cases["large.woff2"] = "binary"
         for name, (text, _) in planted.items():
             (tmp / name).write_text(text, encoding="utf-8")
         for name, rule in sorted(cases.items()):

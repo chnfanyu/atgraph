@@ -1,7 +1,17 @@
 # ATGraph
 
-ATGraph runs an ActivitySim model with every choice step as an explicit probability model: simulate it, or switch
-on an expectation level and get expected trip tables in one run.
+:::{container} at-lede
+
+ATGraph runs an ActivitySim model with every choice step as an explicit probability model: simulate it, or
+switch on an expectation level and get expected trip tables in one run.
+
+:::
+
+```{include} _front-choice.md
+```
+
+It takes the configuration directories, input tables and skims of an ActivitySim model as they are, and writes
+the tables and trip matrices that ActivitySim writes, under the same names.
 
 ```text
 $ atgraph example fetch arc-36 arc36
@@ -10,24 +20,54 @@ $ atgraph explain out --household 45921
 $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
 ```
 
-It takes the configuration directories, input tables and skims of an ActivitySim model as they are, and writes the
-tables and trip matrices that ActivitySim writes, under the same names.
+[Start with the 36-zone example](getting-started/quickstart.md).
 
-Expectation levels
-: One switch, `--expect`. The steps in front of the level's boundary are simulated once; the steps behind it are
-  computed as probabilities instead of drawn, and the trip matrices hold expected trips. See
-  [](user-guide/expectation-levels.md).
+## Expectation levels
 
-Explain a household
-: For any household of a finished run: every choice it made, with the alternatives, their probabilities, the random
-  number drawn and the alternative it selects. See [](user-guide/explaining.md).
+One switch, `--expect`. The steps in front of a level's boundary are simulated once, exactly as without the
+switch. The steps behind it are computed as probabilities instead of drawn, and the trip matrices hold expected
+trips: the mean of what simulating those steps would give, without their noise.
 
-Verify it yourself
-: One command reruns the comparisons on your machine and prints PASS or FAIL. Every comparison is also given a
-  planted difference that it must report. See [](user-guide/verifying.md) and [](validation/index.md).
+```{include} _front-levels.md
+```
+
+Each small square is one of the model's {{ model_steps }} steps, in order; point at one for its name.
+[More about the levels](user-guide/expectation-levels.md).
+
+## Explain a household
+
+For any household of a finished run: every choice it made, with the alternatives, their probabilities, the random
+number drawn and the alternative it selects.
+
+```text
+$ atgraph explain out --household 45921 --step tour_mode_choice_simulate --top 4
+
+tour_mode_choice_simulate   tour 5030485 (school)
+  a nested logit: the probabilities follow the nests, so they are not a plain function of the utilities shown
+  alternative     utility  probability  cumulative
+  SHARED2FREE     -1.0369     0.232451    0.232451
+  SHARED3FREE     -0.7028     0.405681    0.638132   <- draw 0.357789
+  WALK            -4.3037     0.013151    0.651283
+  SCHOOL_BUS      -1.0362     0.348405    1.000000
+  ... 11 more alternatives (use --top 0 for all)
+```
+
+[More about explaining](user-guide/explaining.md).
+
+## Verify it yourself
+
+One command reruns the comparisons on your machine and prints PASS or FAIL. Every comparison is also given a
+planted difference that it must report; a comparison that misses its plant counts as no evidence.
+
+| Against ActivitySim 1.5.1, on its public examples | Households | Result |
+|---|---|---|
+| 36 zones | {{ arc36_households }} | every choice equal; all {{ matrices }} trip matrices identical |
+| Fulton County, every eighth household | {{ fulton_subset_households }} | every table and all {{ matrices }} trip matrices identical |
+| The Atlanta region | {{ full_households }} | every choice of {{ full_tours }} tours and {{ full_trips }} trips equal; all {{ matrices }} trip matrices identical |
+
+[How to run it](user-guide/verifying.md), and [what was verified and what was not](validation/index.md).
 
 ```{toctree}
-:maxdepth: 2
 :hidden:
 
 getting-started/index

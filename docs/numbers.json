@@ -327,6 +327,11 @@
    "text": "4,160",
    "what": "shard states in front of the boundary compared with the simulation's (320 shards, 13 phases)",
    "example": "arc-full"
+  },
+  "model_steps": {
+   "text": "35",
+   "what": "steps of the prototype_arc model",
+   "example": "all three"
   }
  }
 }

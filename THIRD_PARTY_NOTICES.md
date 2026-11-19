@@ -53,3 +53,10 @@ in its docstring is missing here.
 
 <!-- BEGIN MODULE LIST -->
 <!-- END MODULE LIST -->
+
+## Overpass
+
+The documentation is set in Overpass and Overpass Mono (Copyright 2021 The Overpass Project Authors),
+distributed under the SIL Open Font License, Version 1.1. The font files in `docs/_static/fonts/` are
+subsets of the published fonts; the license is in `docs/_static/fonts/OFL.txt`. The fonts are part of
+the documentation only, not of the installed package.
