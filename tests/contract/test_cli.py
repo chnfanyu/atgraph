@@ -86,7 +86,7 @@ def test_a_reference_run_that_fails_reports_its_status_and_memory(tmp_path):
     assert "status 1" in reference.failure(1, peak, "log.txt")
     assert "signal 15" in reference.failure(-15, peak, "log.txt")
     killed = reference.failure(-9, 6 * 2**30, "log.txt")
-    assert "6.0 GB" in killed and "without --activitysim" in killed
+    assert "6.0 GiB" in killed and "without --activitysim" in killed
 
 
 def test_the_python_interface_exports():

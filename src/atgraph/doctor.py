@@ -55,7 +55,7 @@ def processor():
     return {"name": name, "logical_cpus": os.cpu_count(), "avx2": "avx2" in flags, "avx512": "avx512f" in flags}
 
 
-def memory_gigabytes():
+def memory_gibibytes():
     try:
         for line in Path("/proc/meminfo").read_text().splitlines():
             if line.startswith("MemTotal:"):
@@ -107,7 +107,7 @@ def report(check_clocks=True):
         "platform": f"{platform.system()} {platform.machine()}",
         "libc": " ".join(platform.libc_ver()).strip() or None,
         "processor": processor(),
-        "memory_gb": memory_gigabytes(),
+        "memory_gib": memory_gibibytes(),
         "packages": {name: {"found": found.get(name), "verified": wanted.get(name)} for name in names},
         "numerical_settings": {"in_force": not settings, "differing": {k: list(v) for k, v in settings.items()}},
         "verified_environment": bool(environment) and not mismatched and not settings and on_linux,

@@ -75,8 +75,8 @@ def run(args):
     print(f"  {'platform':<12}{report['platform']}" + (f", {report['libc']}" if report["libc"] else ""))
     avx2 = "yes" if cpu["avx2"] else "no"
     print(f"  {'processor':<12}{cpu['name']}, {cpu['logical_cpus']} logical CPUs, AVX2 {avx2}, AVX-512 {avx512}")
-    if report["memory_gb"] is not None:
-        print(f"  {'memory':<12}{report['memory_gb']} GB")
+    if report["memory_gib"] is not None:
+        print(f"  {'memory':<12}{report['memory_gib']} GiB")
     print()
     print("numerical settings")
     if report["numerical_settings"]["in_force"]:

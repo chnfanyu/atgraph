@@ -82,13 +82,13 @@ def start(configs, data, output, log_file, environment=None):
 
 def failure(status, peak_memory_bytes, log_file):
     """What to tell the user about a reference run that ended with ``status``."""
-    gigabytes = peak_memory_bytes / 2**30
+    gibibytes = peak_memory_bytes / 2**30
     if status == -9:
         return (
-            f"ActivitySim's run was killed by the system after reaching {gigabytes:.1f} GB of memory, most likely "
-            f"because the machine had no more to give. ActivitySim runs here as one process and needs far more "
-            f"memory than ATGraph's own runs. Everything else is kept: run the command again without --activitysim "
-            f"for the other comparisons, or as it is on a machine with more memory. Its log: {log_file}"
+            f"ActivitySim's run was killed by the system after reaching {gibibytes:.1f} GiB of memory, most likely "
+            f"because the machine had no more to give. The reference run is one process that holds the whole "
+            f"model. Everything else is kept: run the command again without --activitysim for the other "
+            f"comparisons, or as it is on a machine with more memory. Its log: {log_file}"
         )
     if status < 0:
         return f"ActivitySim's run was stopped by signal {-status}: see {log_file}"
