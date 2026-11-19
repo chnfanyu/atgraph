@@ -1,0 +1,70 @@
+# Contributing
+
+```{toctree}
+:maxdepth: 1
+:hidden:
+
+adding-a-step
+adding-a-level
+releasing
+```
+
+## The rule that comes first
+
+**A change must not change a result unless that is its stated purpose.**
+
+The end-to-end tests hold the SHA-256 of every output file of the 36-zone example
+(`tests/e2e/arc36_fingerprints.json`). A change that moves one choice, or one bit of one expected matrix cell,
+turns them red. When a result is meant to change, the fingerprints are updated in a commit of their own whose
+message says what changed and why (`tools/make_fingerprints.py`).
+
+## Development setup
+
+```text
+$ python3.10 -m venv .venv && . .venv/bin/activate
+$ pip install -r requirements/py310.txt
+$ pip install -e '.[dev]'
+$ atgraph doctor
+```
+
+`requirements/py310.txt` pins the verified environment. `atgraph doctor` must end with "a verified environment";
+otherwise the fingerprint tests are skipped, because another version of a numerical library may round differently.
+
+To compare with ActivitySim, install it into the same environment: `pip install -e '.[verify]'`.
+
+## The checks
+
+```text
+$ tools/ci.sh quick     # hygiene, lint, format, unit tests: seconds
+$ tools/ci.sh           # and: build the wheel, install it into a fresh environment,
+                        #      run the contract and end-to-end tests from another directory
+```
+
+| Tests | What they hold | Time |
+|---|---|---|
+| `tests/unit` | the pieces: comparison rules, records, the import wall, the hygiene check | seconds |
+| `tests/contract` | the public interface: commands, arguments, exit statuses, file formats | seconds |
+| `tests/e2e` | the 36-zone example end to end: fingerprints, a household explained, every chooser of a shard | minutes |
+| `atgraph verify` | everything on [the validation page](../validation/index.md) | about half an hour on arc-36 |
+
+Run `atgraph verify` on arc-36, with `--activitysim`, before a change to the engine or to the expectation code is
+merged. The larger examples are for releases.
+
+## Conventions
+
+- **English, plain ASCII**, in code, comments, documentation and commit messages. `tools/check_hygiene.py`
+  enforces it, together with: no absolute path of a particular machine, no e-mail address, no data file, no
+  notebook with stored outputs, no large binary.
+- **No model data in the repository.** Tests fetch the public example or build small tables in code.
+- **Formatting and lint**: `ruff format` and `ruff check`, configured in `pyproject.toml`.
+- **A docstring says what the code does and what it promises**, in the present tense. How the code came to be
+  belongs in the commit message.
+- **Refuse, do not guess.** Code that meets a setting or a structure it does not handle raises an error that
+  names it. `NotImplementedError` is for "ATGraph does not have this yet"; a configuration error is for a model
+  that is inconsistent.
+- **Numbers in the documentation** come from `docs/numbers.json` and are written `{{ name }}` in a page.
+
+## Where things are
+
+Start with [](../how-it-works/architecture.md). The two guides in this section walk through the two changes that
+are most likely: [](adding-a-step.md) and [](adding-a-level.md).

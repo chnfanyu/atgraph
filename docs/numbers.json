@@ -1,0 +1,301 @@
+{
+ "format": "atgraph-docs-numbers-v1",
+ "note": "Every measured number the documentation and the README show. One entry per number: the text shown, what was measured, on which example and, for a time, on what hardware, with how many worker processes, when, and by which clock.",
+ "numbers": {
+  "arc36_zones": {
+   "text": "36",
+   "what": "zones",
+   "example": "arc-36"
+  },
+  "arc36_households": {
+   "text": "24,061",
+   "what": "households",
+   "example": "arc-36"
+  },
+  "arc36_shards": {
+   "text": "4",
+   "what": "shards of the default plan",
+   "example": "arc-36"
+  },
+  "fulton_zones": {
+   "text": "1,296",
+   "what": "zones",
+   "example": "arc-fulton"
+  },
+  "fulton_households": {
+   "text": "415,345",
+   "what": "households of the example",
+   "example": "arc-fulton"
+  },
+  "fulton_subset_households": {
+   "text": "51,919",
+   "what": "households run: every eighth of the example's",
+   "example": "arc-fulton"
+  },
+  "fulton_subset_persons": {
+   "text": "117,534",
+   "what": "persons of the households run",
+   "example": "arc-fulton"
+  },
+  "fulton_subset_tours": {
+   "text": "141,550",
+   "what": "tours",
+   "example": "arc-fulton"
+  },
+  "fulton_subset_trips": {
+   "text": "403,391",
+   "what": "trips",
+   "example": "arc-fulton"
+  },
+  "full_zones": {
+   "text": "5,922",
+   "what": "zones",
+   "example": "arc-full"
+  },
+  "full_households": {
+   "text": "2,123,743",
+   "what": "households",
+   "example": "arc-full"
+  },
+  "full_persons": {
+   "text": "5,552,491",
+   "what": "persons",
+   "example": "arc-full"
+  },
+  "full_tours": {
+   "text": "6,592,528",
+   "what": "tours",
+   "example": "arc-full"
+  },
+  "full_trips": {
+   "text": "18,718,825",
+   "what": "trips",
+   "example": "arc-full"
+  },
+  "full_shards": {
+   "text": "320",
+   "what": "shards of the default plan",
+   "example": "arc-full"
+  },
+  "matrices": {
+   "text": "70",
+   "what": "trip matrices: 14 modes by 5 periods",
+   "example": "all three"
+  },
+  "arc36_float_cells": {
+   "text": "221",
+   "what": "float cells of the output tables that differ from ActivitySim's (tours, destination_logsum)",
+   "example": "arc-36"
+  },
+  "arc36_float_max": {
+   "text": "5.3e-15",
+   "what": "largest such difference",
+   "example": "arc-36"
+  },
+  "full_tours_float_cells": {
+   "text": "845",
+   "what": "tours whose destination_logsum differs from ActivitySim's",
+   "example": "arc-full"
+  },
+  "full_trips_destination_cells": {
+   "text": "5,112",
+   "what": "trips whose destination_logsum differs",
+   "example": "arc-full"
+  },
+  "full_trips_mode_cells": {
+   "text": "44,790",
+   "what": "trips whose mode_choice_logsum differs",
+   "example": "arc-full"
+  },
+  "full_float_max": {
+   "text": "7.1e-15",
+   "what": "largest difference of a float cell",
+   "example": "arc-full"
+  },
+  "arc36_stage2_diff": {
+   "text": "6.9e-15",
+   "what": "largest relative difference of an expected table cell, stage2",
+   "example": "arc-36"
+  },
+  "arc36_stage3_diff": {
+   "text": "2.3e-15",
+   "what": "the same, stage3",
+   "example": "arc-36"
+  },
+  "arc36_stage4_diff": {
+   "text": "2.2e-15",
+   "what": "the same, stage4",
+   "example": "arc-36"
+  },
+  "arc36_stage3_stops": {
+   "text": "44,170",
+   "what": "stops integrated over at stage3",
+   "example": "arc-36"
+  },
+  "arc36_stage4_stops": {
+   "text": "51,791",
+   "what": "stops integrated over at stage4",
+   "example": "arc-36"
+  },
+  "fulton_stage3_diff": {
+   "text": "3.2e-15",
+   "what": "largest relative difference of an expected table cell, stage3",
+   "example": "arc-fulton"
+  },
+  "fulton_stage4_diff": {
+   "text": "3.8e-15",
+   "what": "the same, stage4",
+   "example": "arc-fulton"
+  },
+  "fulton_simulation_time": {
+   "text": "1 min 21 s",
+   "seconds": 81,
+   "what": "atgraph run --expect off, wall time",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-18",
+   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+  },
+  "fulton_stage1_time": {
+   "text": "0 min 56 s",
+   "seconds": 56,
+   "what": "atgraph run --expect stage1",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-18",
+   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+  },
+  "fulton_stage2_time": {
+   "text": "1 min 15 s",
+   "seconds": 75,
+   "what": "atgraph run --expect stage2",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-18",
+   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+  },
+  "fulton_stage3_time": {
+   "text": "1 min 40 s",
+   "seconds": 100,
+   "what": "atgraph run --expect stage3",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-18",
+   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+  },
+  "fulton_stage4_time": {
+   "text": "4 min 20 s",
+   "seconds": 260,
+   "what": "atgraph run --expect stage4",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-18",
+   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+  },
+  "full_simulation_time": {
+   "text": "25 min 0 s",
+   "seconds": 1500,
+   "what": "atgraph run --expect off, shadow pricing on",
+   "example": "arc-full",
+   "workers": 16,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-18",
+   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+  },
+  "full_stage1_time": {
+   "text": "27 min 11 s",
+   "seconds": 1631,
+   "what": "atgraph run --expect stage1, shadow pricing on",
+   "example": "arc-full",
+   "workers": 16,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19",
+   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+  },
+  "full_stage3_time": {
+   "text": "56 min 36 s",
+   "seconds": 3396,
+   "what": "atgraph run --expect stage3, shadow pricing on",
+   "example": "arc-full",
+   "workers": 16,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19",
+   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+  },
+  "hardware": {
+   "text": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "what": "the machine the run times were measured on"
+  },
+  "full_stage2_time": {
+   "text": "35 min 21 s",
+   "seconds": 2121,
+   "what": "atgraph run --expect stage2, shadow pricing on",
+   "example": "arc-full",
+   "workers": 16,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19",
+   "measured_with": "the engine before it was moved into this package (the same computation, definition for definition)"
+  },
+  "full_stage4_time": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "atgraph run --expect stage4, shadow pricing on",
+   "example": "arc-full"
+  },
+  "full_workers": {
+   "text": "16",
+   "what": "worker processes of the full-region timings",
+   "example": "arc-full"
+  },
+  "full_memory": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "peak memory of a full-region run with 16 workers: the sum over the processes",
+   "example": "arc-full"
+  },
+  "arc36_verify_time": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "atgraph verify on arc-36, wall time, without ActivitySim's run",
+   "example": "arc-36"
+  },
+  "arc36_verify_workers": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "worker processes of that verification",
+   "example": "arc-36"
+  },
+  "arc36_verify_disk": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "size of the working directory of that verification",
+   "example": "arc-36"
+  },
+  "arc36_activitysim_time": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "ActivitySim 1.5.1's run of arc-36 in atgraph verify --activitysim, wall time",
+   "example": "arc-36"
+  },
+  "arc36_activitysim_memory": {
+   "text": "(to be measured)",
+   "pending": true,
+   "what": "peak resident memory of that run",
+   "example": "arc-36"
+  }
+ }
+}
