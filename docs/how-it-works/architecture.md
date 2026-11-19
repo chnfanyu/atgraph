@@ -31,7 +31,7 @@ household prints them.
         |  interface 1: a step's Result          |  interface 2: a shard's state
         v                                        v
  +-------------------+   +----------------+   +------------------------------+
- | expect            |   | explain        |   | verify                       |
+ | expect            |   | explanation    |   | verification                 |
  | the steps behind  |   | one household: |   | simulation = ActivitySim     |
  | a boundary as     |   | its part of    |   | levels = second computation  |
  | probabilities ->  |   | every Result   |   | controls must fail           |
@@ -46,7 +46,7 @@ Two interfaces carry everything:
 
 1. **A step's `Result`.** What the step computed: for every chooser the alternatives' utilities and probabilities,
    the random numbers it drew, its choices, and the tables it writes. `expect` reads probabilities from it,
-   `explain` shows it, `verify` compares it.
+   `explanation` shows it, `verification` compares it.
 2. **A shard's state.** The tables of one shard of the households after a phase of the run, with a SHA-256 per
    table. The runner writes states; a run with a level stops at one; verification compares them.
 
