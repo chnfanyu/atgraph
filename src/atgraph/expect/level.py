@@ -1,46 +1,44 @@
-"""A run with a level on, in one pass:
+"""A run with an expectation level on, in one pass (``run``).
 
-    python -m atgraph.expect.level PLAN OUT --level s3 [--workers N] [--cpus 8-31] [--shards a,b]
+The engine runs every shard to the level's boundary (``engine.run.region``): the state after #29 for stage1 (phase c
+ended after ``trip_departure_choice``), the state after #27 for the other levels (stopped after phase b).  In the
+worker that ran the shard, on its live state, the surfaces behind the boundary are evaluated (``front``) and the
+level's expected tables computed.  Nothing behind the boundary is simulated and nothing is replayed.  Then, once for
+the run:
 
-The engine runs every shard to the level's boundary (``engine.run.region``): the state after #29 for s1 (phase c
-ended after ``trip_departure_choice``), the state after #27 for the others (stopped after phase b).  In the worker
-that ran the shard, on its live state, the layer evaluates the surfaces behind the boundary (``front``) and computes
-the level's expected tables.  Nothing behind the boundary is simulated and nothing is replayed.  Then, once for the
-run:
+* the shards' tables are summed and written as the run's trip matrices, in #34's files and tables
+  (``write_matrices``): the expected value of what #34 would have summed, divided by the sample rate as #34 divides;
+* the tables are written as far as simulated (#35's files from the state at the boundary.  After #27 the trips have
+  their purposes and destinations and no departure, mode or parking zone; after #29 they have their departures too),
+  with the data dictionary to that point and the skims looked up, the level's lookups included.
 
-* the shards' tables summed and written as the run's trip matrices, in #34's files and tables (``write_matrices``):
-  the expected value of what #34 would have summed, divided by the sample rate as #34 divides;
-* the tables as far as simulated (#35's files from the state at the boundary.  After #27 the trips have their
-  purposes and destinations and no departure, mode or parking zone; after #29 they have their departures too), the
-  data dictionary to that point and the skims looked up, the level's lookups included.
+Levels: stage1 (#30 and #31 integrated at the timing the run drew), stage2 (#28-#31 integrated), stage3 (each leg's
+last stop too), stage4 (the first stop of a leg with two stops too).  The stops a level integrates over are in the
+trips table as #26 drew them; the matrices are the expectation over them given their drawn samples.  At stage3 and
+stage4 the trips table has two more columns that mark them (``mark_stops``): ``destination_expected`` on the trip into
+such a stop and ``origin_expected`` on the trip out of it.  A run of the same plan and seed with no level
+(``engine.run.region.Run``) is the draw whose conditional expectation the matrices are.
 
-Levels: s1 (#30 and #31 integrated at the timing the run drew), s2 (#28-#31 integrated), s3 (each leg's last stop
-too), stage4 (the first stop of a leg with two stops too).  The stops a level integrates over are in the trips table
-as #26 drew them; the matrices are the expectation over them given their drawn samples.  At s3 and stage4 the trips
-table has two more columns that mark them (``mark_stops``): ``destination_expected`` on the trip into such a stop and
-``origin_expected`` on the trip out of it.  The same plan and seed with no level (``python -m atgraph.engine.run``)
-is the draw whose conditional expectation the matrices are.
+The working directory holds the engine run's layout to the boundary (``engine.run.region``), and
 
-OUT: the engine run's layout to the boundary (``engine.run.region``), and
-  expect/shards/<shard>/tables_<L>.npz, SHARD.json   the shard's tables of the level; its checks, counts and timing
-  expect/shards/<shard>/stops_<L>.npy                s3, stage4: the trips into the stops the level integrates over
-  expect/region/tables_<L>.npz                       their sum over the shards
-  output/matrices/*.omx, output/final_*.csv, output/data_dict.*, output/skim_usage.txt
-  LEVEL.json                                         the run's record
+    expect/shards/<shard>/tables_<level>.npz, SHARD.json   the shard's tables; its checks, counts and timing
+    expect/shards/<shard>/stops_<level>.npy                stage3, stage4: the trips into the stops integrated over
+    expect/region/tables_<level>.npz                       their sum over the shards
+    LEVEL.json                                             the run's record
+
+The model's outputs (the matrix files, ``final_*.csv``, the data dictionary and the skim usage) go to the run's output
+directory.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
-import sys
 import time
 from pathlib import Path
 
 import numpy as np
 
 from atgraph.engine import skims as _skims
-from atgraph.engine.run.__main__ import cpu_list
 from atgraph.engine.run.region import Run
 from atgraph.engine.steps import output_tables as _ot
 from atgraph.engine.steps import track_skim_usage as _tsu
@@ -208,11 +206,11 @@ def finish(run, level, log=print):
     rates = state.table("households")[model.hh_weight_col].unique() if model.hh_weight_col else np.ones(1)
     if len(rates) != 1:
         raise ValueError(f"the households have {len(rates)} weights: #34 divides each cell by its own mean")
-    files = write_matrices(model, state.table("land_use"), tables, float(rates[0]), out / "output" / "matrices")
+    files = write_matrices(model, state.table("land_use"), tables, float(rates[0]), run.output)
     t2 = time.time()
     files += list(
         _ot.write_data_dictionary(
-            configs.settings("write_data_dictionary.yaml", mandatory=False), final, state.history, out / "output"
+            configs.settings("write_data_dictionary.yaml", mandatory=False), final, state.history, run.output
         )
     )
     usage = [
@@ -222,9 +220,9 @@ def finish(run, level, log=print):
     ]
     omx_paths = sorted(_skims.CompactSkimStore(run.plan["skims"]).manifest["sources"])
     labels = configs.settings("network_los.yaml")["skim_time_periods"]["labels"]
-    files.append(_tsu.run(usage, omx_paths, labels, out / "output"))
+    files.append(_tsu.run(usage, omx_paths, labels, run.output))
     files += list(
-        _ot.write_tables(configs.settings("settings.yaml"), final, state.history, out / "output", workers=run.workers)
+        _ot.write_tables(configs.settings("settings.yaml"), final, state.history, run.output, workers=run.workers)
     )
     record = dict(
         zones=zones,
@@ -240,46 +238,37 @@ def finish(run, level, log=print):
     return record, files
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m atgraph.expect.level")
-    ap.add_argument("plan")
-    ap.add_argument("out")
-    ap.add_argument("--level", required=True, choices=F.LEVELS)
-    ap.add_argument("--workers", type=int, default=1)
-    ap.add_argument("--cpus", default="")
-    ap.add_argument("--shards", default="")
-    a = ap.parse_args(argv)
-    plan = json.loads(Path(a.plan).read_text())
-    out = Path(a.out)
-    log = lambda m: print(m, flush=True)
-    T0 = time.time()
-    hook = Level(a.level, out)
-    run = Run(
+def run(plan, out, level, workers=1, cpus=(), shards=(), log=print, output=None):
+    """A run of ``plan`` with ``level`` on: the engine to the level's boundary, the level's tables in the workers, then
+    the run's outputs.  ``out``: the working directory (the engine run's layout, ``expect/`` and LEVEL.json);
+    ``output``: where the model's outputs go (default ``out/output``).  Returns the level's record (LEVEL.json)."""
+    out = Path(out)
+    wall0 = time.time()
+    hook = Level(level, out)
+    engine_run = Run(
         plan,
         out,
-        a.workers,
-        cpu_list(a.cpus),
-        [s for s in a.shards.split(",") if s],
+        workers,
+        list(cpus),
+        list(shards),
         None,
         hook.phase,
         log=log,
         hooks={hook.phase: hook},
         last_step=hook.last_step,
+        output=output,
     )
-    engine = run.run()
+    engine = engine_run.run()
     record = dict(
         format=FORMAT,
-        level=a.level,
+        level=level,
         engine_status=engine.get("status"),
-        engine_phases={p: v["wall_seconds"] for p, v in engine["phases"].items()},
-        engine_wall=round(time.time() - T0, 1),
+        engine_phases={p: v["wall_clock_seconds"] for p, v in engine["phases"].items()},
+        engine_wall=round(time.time() - wall0, 1),
     )
-    part, _ = finish(run, a.level, log)
-    record.update(part, wall_seconds=round(time.time() - T0, 1), status="COMPLETED")
+    log("outputs: start")
+    part, _ = finish(engine_run, level, log)
+    log("outputs: done")
+    record.update(part, wall_seconds=round(time.time() - wall0, 1), status="COMPLETED")
     (out / "LEVEL.json").write_text(json.dumps(record, indent=1))
-    print(json.dumps({k: record[k] for k in ("status", "level", "region", "wall_seconds")}), flush=True)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    return record

@@ -39,15 +39,14 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from atgraph.expect import base as B  # noqa: E402
-from atgraph.expect import cells as C  # noqa: E402
-from atgraph.expect import dp as DP  # noqa: E402
-from atgraph.expect import front as F  # noqa: E402
-from atgraph.expect import inputs as I  # noqa: E402
-from atgraph.expect import laststop as L  # noqa: E402
-from atgraph.expect import replay as RUN  # noqa: E402
-from atgraph.expect import twostop as TS  # noqa: E402
+from atgraph.expect import base as B
+from atgraph.expect import cells as C
+from atgraph.expect import dp as DP
+from atgraph.expect import front as F
+from atgraph.expect import inputs as I
+from atgraph.expect import laststop as L
+from atgraph.expect import replay as RUN
+from atgraph.expect import twostop as TS
 
 
 def levels_tables(b, sh, law, leaf, levels):

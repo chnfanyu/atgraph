@@ -3,7 +3,7 @@
 * #32 write_data_dictionary on the history through checkpoint 31;
 * #33 track_skim_usage: the engine's lookups of every step (the per-process records of the run's jobs, joined in step
   order) and the skim files' base keys;
-* #34 write_trip_matrices;
+* #34 write_trip_matrices, its files beside the tables, where ActivitySim writes them;
 * #35 write_tables on the history through checkpoint 34.
 
 None of them changes a table; each adds its checkpoint to the history, as ActivitySim's checkpoints do.
@@ -35,7 +35,7 @@ def run_tail(ctx, state, out_dir, usage_records, omx_paths, period_labels, log=N
     files.append(_tsu.run(usage_records, omx_paths, period_labels, out_dir))
     state = state.after("track_skim_usage", {})
     model = ctx.model(("write_trip_matrices",), lambda: _wtm.Model(configs))
-    matrices, _ = _wtm.run(model, state.tables, ctx.skim_dict(), out_dir / "matrices", log, workers=workers)
+    matrices, _ = _wtm.run(model, state.tables, ctx.skim_dict(), out_dir, log, workers=workers)
     files += list(matrices)
     state = state.after("write_trip_matrices", {})
     files += list(

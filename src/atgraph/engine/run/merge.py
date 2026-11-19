@@ -26,6 +26,8 @@ import numpy as np
 import pandas as pd
 from pandas.api.types import union_categoricals
 
+from .. import inputs as _inputs
+
 SHARED_TABLES = frozenset(
     {
         "land_use",
@@ -251,9 +253,15 @@ def merge_histories(histories):
     return out
 
 
-def source_person_order(persons_csv, household_order):
-    """The persons file's order of the run's households' persons (ActivitySim reads persons.csv in its order)."""
-    people = pd.read_csv(persons_csv, usecols=["person_id", "household_id"])
+def source_person_order(settings, data_dir, household_order):
+    """The persons of the run's households in the order of the persons input file, which is the order ActivitySim
+    reads them in.  Only the two id columns are read (under the names the file gives them: ``rename_columns`` of the
+    table's entry in settings.yaml is followed)."""
+    info = _inputs.table_info(settings, "persons")
+    path = _inputs.data_file_path(data_dir, info.get("filename") or settings.get("input_store"))
+    raw = {new: old for old, new in (info.get("rename_columns") or {}).items()}
+    columns = {raw.get(name, name): name for name in ("person_id", "household_id")}
+    people = pd.read_csv(path, comment="#", usecols=list(columns)).rename(columns=columns)
     selected = people.household_id.isin(set(household_order))
     order = people.person_id[selected].astype("int64").tolist()
     need(order and len(order) == len(set(order)), "the source person order is empty or repeats")

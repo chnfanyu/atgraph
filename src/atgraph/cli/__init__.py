@@ -18,7 +18,7 @@ import sys
 from .. import _env
 from .._version import __version__
 
-COMMANDS = ("example", "doctor")
+COMMANDS = ("run", "example", "doctor")
 
 
 def build_parser():

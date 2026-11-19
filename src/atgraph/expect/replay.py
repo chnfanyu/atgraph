@@ -1,35 +1,37 @@
-"""The expectation layer's run of a region on an engine run:
+"""The levels' tables computed on a complete run, shard by shard (``run``).
 
-    python -m atgraph.expect.run ENGINE_RUN OUT [--workers N] [--shards a,b,...] [--levels s2,s3,stage4]
-                                               [--degenerate-every K]
+This is the second way to the tables ``level`` computes in one pass, and the one that can check itself: on a complete
+run every step behind a boundary did draw, so every surface is compared with the step that drew from it.
 
-For every shard of the engine run (its plan's order), in a worker process: the base (``base.EngineBase``: phases b
-and c replayed on the run's states, each equal to the run's state), the leaf read off the engine's #34, the one-hot
-test (every trip's drawn mode, parking zone and departure as point masses -> the engine's #34 sums of the shard, every
-cell within 1e-12 relative), and the expected tables of each level asked for:
-  s1     30-31   stage 1, the leaf: #30 and #31 integrated at the departures the run drew
-  s2     28-31   stage 2: #28-#31 integrated around the run's stops
-  s3     26L-31  stage 3: each leg's last stop integrated too
-  stage4   26F-31  stage 4: the first stop of every leg with two stops too (a leg whose trip 2 would fail at another
-                 first stop, an empty sample or a zero row, stays at stage 3: ``base.stage4_inputs``)
-Every surface is checked against the step that drew from it (``base``'s checks, stage 3's and stage 4's drawn checks);
-on every K-th shard (``--degenerate-every``, default 20; 0: none) also the degenerate tests (stage 3 with point masses
-= stage 2, stage 4 with first stops point masses = stage 3, bit for bit).  A shard whose check fails is recorded as
-failed and left out of the region's tables; the run's verdict is FAIL then.  A shard whose SHARD.json exists is not run
-again (a restarted run resumes).
+For every shard of the complete run (its plan's order), in a worker process: the base (``base.EngineBase``: phases b
+and c replayed on the run's states, each equal to the run's state), the tables' definition read off the engine's #34,
+the one-hot check (every trip's drawn mode, parking zone and departure as point masses must give the engine's #34 sums
+of the shard, every cell within 1e-12 relative), and the expected tables of each level asked for:
 
-OUT:
-  RUN.json                          the run: plan, levels, per-shard summaries, timing, verdict
-  shards/<shard>/SHARD.json         checks, counts, timings
-  shards/<shard>/tables_<L>.npz     the shard's tables of level L ({table}__o, __d, __v: zone positions in the
-                                    land use, the order of the run's matrices)
-  region/tables_<L>.npz             their sums over the shards, in the plan's order (before #34's division by the
-                                    sample rate)
+    stage1   #30 and #31 integrated at the departures the run drew
+    stage2   #28-#31 integrated around the run's stops
+    stage3   each leg's last stop integrated too
+    stage4   the first stop of every leg with two stops too (a leg whose trip 2 would fail at another first stop,
+             with an empty sample or a row of zeros, stays at stage 3: ``base.stage4_inputs``)
+
+Every surface is checked against the step that drew from it (``base``'s checks, stage 3's and stage 4's checks at the
+drawn stops).  On every K-th shard (``degenerate_every``; 0: none) the degenerate checks run too: stage 3 with point
+masses is stage 2, and stage 4 with first stops as point masses is stage 3, bit for bit.  A shard whose check fails is
+recorded as failed and left out of the region's tables; the run's verdict is then FAIL.  A shard whose SHARD.json
+exists is not run again, so a restarted run resumes.
+
+Output directory:
+
+    RUN.json                            the run: levels, per-shard summaries, timing, verdict
+    shards/<shard>/SHARD.json           checks, counts, timings
+    shards/<shard>/tables_<level>.npz   the shard's tables ({table}__o, __d, __v: zone positions in the land use, the
+                                        order of the run's matrices)
+    region/tables_<level>.npz           their sums over the shards, in the plan's order (before #34's division by the
+                                        sample rate)
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 import multiprocessing as mp
 import os
@@ -247,43 +249,36 @@ def merge(out, shards, level, zones):
     )
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m atgraph.expect.run")
-    ap.add_argument("engine_run")
-    ap.add_argument("out")
-    ap.add_argument("--workers", type=int, default=1)
-    ap.add_argument("--shards", default="")
-    ap.add_argument("--levels", default="stage4")
-    ap.add_argument("--degenerate-every", type=int, default=20)
-    a = ap.parse_args(argv)
-    run, out = Path(a.engine_run), Path(a.out)
+def run(engine_run, out, levels=LEVELS, workers=1, shards=(), degenerate_every=20, log=print):
+    """The levels' tables of every shard of the complete run at ``engine_run``, into ``out``; returns the record
+    (RUN.json there).  ``degenerate_every``: the degenerate checks on every K-th shard (0: none)."""
+    run_dir, out = Path(engine_run), Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    plan = json.loads((run / "PLAN.json").read_text())
-    shards = [s["name"] for s in plan["shards"]]
-    if a.shards:
-        want = set(a.shards.split(","))
-        shards = [s for s in shards if s in want]
-    levels = [x for x in a.levels.split(",") if x]
+    plan = json.loads((run_dir / "PLAN.json").read_text())
+    names = [s["name"] for s in plan["shards"]]
+    if shards:
+        want = set(shards)
+        names = [s for s in names if s in want]
+    levels = list(levels)
     bad = [x for x in levels if x not in LEVELS]
     if bad:
-        raise SystemExit(f"unknown levels {bad}")
-    every = a.degenerate_every
+        raise ValueError(f"unknown levels {bad}")
+    every = int(degenerate_every)
     tasks = [
-        (str(run), s, str(out / "shards" / s), levels, bool(every and i % every == 0)) for i, s in enumerate(shards)
+        (str(run_dir), s, str(out / "shards" / s), levels, bool(every and i % every == 0)) for i, s in enumerate(names)
     ]
     record = dict(
         format=FORMAT,
-        engine_run=str(run),
         levels=levels,
         degenerate_every=every,
-        shards=len(shards),
-        workers=a.workers,
+        shards=len(names),
+        workers=workers,
         started=time.strftime("%Y-%m-%dT%H:%M:%S"),
         results={},
     )
-    T0 = time.time()
+    wall0 = time.time()
     done = 0
-    with mp.get_context("fork").Pool(a.workers, maxtasksperchild=1) as pool:
+    with mp.get_context("fork").Pool(workers, maxtasksperchild=1) as pool:
         for R in pool.imap_unordered(shard_task, tasks):
             done += 1
             record["results"][R["shard"]] = dict(
@@ -293,28 +288,22 @@ def main(argv=None):
                 seconds=R["seconds"].get("total"),
                 resumed=R.get("resumed", False),
             )
-            print(
-                f"[{time.strftime('%H:%M:%S')}] {done}/{len(tasks)} {R['shard']} ok={R.get('ok')} "
-                f"{R['seconds'].get('total')} s {R.get('error') or R.get('failing') or ''}",
-                flush=True,
+            log(
+                f"replay: {done}/{len(tasks)} {R['shard']} ok={R.get('ok')} {R['seconds'].get('total')} s "
+                f"{R.get('error') or R.get('failing') or ''}"
             )
             if done % 10 == 0 or done == len(tasks):
-                record["wall_seconds"] = round(time.time() - T0, 1)
+                record["wall_seconds"] = round(time.time() - wall0, 1)
                 (out / "RUN.json").write_text(json.dumps(record, indent=1))
-    record["wall_seconds"] = round(time.time() - T0, 1)
-    good = [s for s in shards if record["results"][s]["ok"]]
-    record["failed"] = [s for s in shards if not record["results"][s]["ok"]]
+    record["wall_seconds"] = round(time.time() - wall0, 1)
+    good = [s for s in names if record["results"][s]["ok"]]
+    record["failed"] = [s for s in names if not record["results"][s]["ok"]]
     t = time.time()
-    zones = zone_count(run, shards[0])
+    zones = zone_count(run_dir, names[0])
     record["zones"] = zones
     record["region"] = {lv: merge(out, good, lv, zones) for lv in levels}
     record["merge_seconds"] = round(time.time() - t, 1)
     record["verdict"] = "PASS" if not record["failed"] else "FAIL"
     record["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     (out / "RUN.json").write_text(json.dumps(record, indent=1))
-    print(json.dumps({k: record[k] for k in ("verdict", "failed", "region", "wall_seconds")}, default=str), flush=True)
-    return 0 if record["verdict"] == "PASS" else 1
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+    return record

@@ -38,17 +38,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from atgraph.engine import config as _cfg  # noqa: E402
-from atgraph.engine.steps import write_trip_matrices as _m34  # noqa: E402
-from atgraph.expect import base as B  # noqa: E402
-from atgraph.expect import dp as DP  # noqa: E402
-from atgraph.expect import front as F  # noqa: E402
-from atgraph.expect import level as LV  # noqa: E402
-from atgraph.expect import replay as RUN  # noqa: E402
+from atgraph.engine import config as _cfg
+from atgraph.engine.steps import write_trip_matrices as _m34
+from atgraph.expect import base as B
+from atgraph.expect import dp as DP
+from atgraph.expect import front as F
+from atgraph.expect import level as LV
+from atgraph.expect import replay as RUN
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "public_example"))
-import compare_outputs as CO  # noqa: E402
+from . import compare as CO
 
 
 def close(a, b):

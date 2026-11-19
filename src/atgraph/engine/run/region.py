@@ -1,4 +1,4 @@
-"""A run of a region: ``python -m atgraph.engine.run PLAN OUT``.
+"""A run of a region with every step simulated: ``Run(plan, out).run()``.
 
 PLAN (JSON): ``configs`` (directories, searched in order), ``data`` (directory), ``skims`` (the compact skim store),
 ``seed``, ``sample_size`` (0 in a full run), ``household_order`` (the households in the order ActivitySim reads them),
@@ -8,9 +8,9 @@ run made with chunking: the tour ids of each chunk its #28 sorted before the las
 
 OUT:
   PLAN.json, RUN.json            the plan; status, timing, the syncs' summaries.  ``timeline`` and the phases'
-                                 seconds are read off the process's monotonic clock; ``started``, ``saved`` and
-                                 ``wall_clock_seconds`` off the system clock (on a machine whose monotonic clock is
-                                 slewed the two differ: the system clock is then the one to cite)
+                                 ``wall_seconds`` are read off the process's monotonic clock; ``started``, ``saved``
+                                 and every ``wall_clock_seconds`` off the system clock (on a machine whose monotonic
+                                 clock is slewed the two differ: the system clock is then the one to cite)
   shared/                        #3's accessibility, computed once from #1's land use (no household enters it)
   shards/<shard>/<phase>/        each shard's state after each phase (``state.EngineState``)
   shards/<shard>/c_to_<step>/    its state after ``last_step``, in a run that ends inside phase c
@@ -19,7 +19,9 @@ OUT:
   sync/COUNTS.npz                #24's whole-population counts
   sync/order/<shard>.parquet     #28's pattern order, the shard's rows
   usage/<phase>.json             the skim keys each phase looked up, in order of first lookup (#33)
-  output/                        the tail's files (#32-#35)
+  HISTORY.json                   the checkpoints of the run's steps
+  output/                        the tail's files (#32-#35): the tables, the trip matrices beside them, the data
+                                 dictionary and the skim usage; another directory when ``output`` names one
 
 Phases (``steps.phases``): a0, s1..sK, w1..wK, a, b, c, then the tail in this process.  Shadow pricing: s_k from a0,
 w_k from the last school iteration, a from the last workplace iteration; K is ActivitySim's (the fit test, at most
@@ -33,7 +35,7 @@ for runs on part of a region, whose own syncs would cover only that part).
 ``hooks`` ({phase: hook}): what a caller adds to a shard's phase in the worker that runs it, on the live state.  A
 hook has ``before(ctx)`` (called before the phase's steps), ``after(ctx, plan, shard, state, parents)`` (after them
 and before the state is saved; ``parents``: each step's parent state) and ``done(shard)`` (whether its products of a
-shard exist, asked when the shard's state is found saved).  The expectation layer's one-pass levels use it
+shard exist, asked when the shard's state is found saved).  The expectation levels use it
 (``atgraph.expect.level``); the engine itself knows nothing of them.  A run stopped after b computes no #28 order.
 
 ``last_step`` (a step of phase c other than its last): the run ends after that step.  Phase c then runs to it and
@@ -201,8 +203,10 @@ class Run:
         log=print,
         hooks=None,
         last_step=None,
+        output=None,
     ):
         self.plan, self.out = plan, Path(out)
+        self.output = Path(output) if output else self.out / "output"
         self.workers, self.cpus, self.log = workers, list(cpus or []), log
         self.hooks = dict(hooks or {})
         self.shards = [s for s in plan["shards"] if not shards or s["name"] in shards]
@@ -246,7 +250,7 @@ class Run:
 
     # ---------------------------------------------------------------- phases
     def run_phase(self, pool, phase, names, parent_phase, extra_of):
-        t0 = time.perf_counter()
+        t0, wall0 = time.perf_counter(), time.time()
         tasks = []
         for s in self.shards:
             parent = str(self.state_dir(s["name"], parent_phase)) if parent_phase else None
@@ -254,11 +258,11 @@ class Run:
         results = {}
         done = 0
         self.mark(f"{phase} start")
+        self.log(f"{phase}: 0/{len(tasks)}")
         for r in pool.imap_unordered(_task, tasks):
             results[r["shard"]] = r
             done += 1
-            if done % 20 == 0 or done == len(tasks):
-                self.log(f"{phase}: {done}/{len(tasks)} ({time.perf_counter() - t0:.0f} s)")
+            self.log(f"{phase}: {done}/{len(tasks)}")
         self.mark(f"{phase} last result")
         ordered = [results[s["name"]] for s in self.shards]
         steps = {}
@@ -267,6 +271,7 @@ class Run:
                 steps.setdefault(i["step"], []).append(i["seconds"])
         self.record["phases"][phase] = dict(
             wall_seconds=round(time.perf_counter() - t0, 1),
+            wall_clock_seconds=round(time.time() - wall0, 1),
             task_seconds=round(sum(r["seconds"] for r in ordered), 1),
             resumed=sum(r["resumed"] for r in ordered),
             steps={
@@ -287,13 +292,15 @@ class Run:
     # ---------------------------------------------------------------- the whole run
     def run(self):
         self.out.mkdir(parents=True, exist_ok=True)
-        for d in ("shared", "shards", "sync/shadow", "sync/order", "usage", "output"):
+        for d in ("shared", "shards", "sync/shadow", "sync/order", "usage"):
             (self.out / d).mkdir(parents=True, exist_ok=True)
+        self.output.mkdir(parents=True, exist_ok=True)
         _write(self.out / "PLAN.json", self.plan)
         models = T.model_names(self.plan["configs"])
         shadow = Y.shadow_settings(self.plan["configs"], [self.plan["data"]], use=self.use_shadow_pricing)
         self.record["use_shadow_pricing"] = shadow["use_shadow_pricing"]
         iterations = {m: shadow["models"][m]["max_iterations"] for m in shadow["models"]}
+        self.log("a0: start")
         precomputed = self.step3()
         self.mark("step3")
         phases = dict(T.phases(models, iterations))
@@ -419,8 +426,10 @@ class Run:
         self.mark("pool closed")
         if self.done("c"):
             return self.record
+        self.log("outputs: start")
         self.tail()
         self.mark("tail")
+        self.log("outputs: done")
         self.record["status"] = "COMPLETED"
         self.save_record()
         return self.record
@@ -492,7 +501,8 @@ class Run:
         need(all(d["table_order"] == keys for d in docs.values()), "the shards' final states hold other tables")
         need(len({d["step"] for d in docs.values()}) == 1, "the shards' states end at different steps")
         order = [h for s in self.shards for h in self.households(s)]
-        persons = M.source_person_order(Path(self.plan["data"]) / "persons.csv", order)
+        settings = self.ctx.configs_obj().settings("settings.yaml")
+        persons = M.source_person_order(settings, self.plan["data"], order)
 
         def members_of(name):  # the shards' parts read at once (pyarrow reads outside the GIL)
             def part(n):
@@ -506,7 +516,7 @@ class Run:
         return S.EngineState(merged, docs[names[0]]["step"], int(self.plan["seed"]), history)
 
     def tail(self):
-        t0 = time.perf_counter()
+        t0, wall0 = time.perf_counter(), time.time()
         st = self.merged_state("c")
         need(st.step == "parking_location", f"the shards' final states end at {st.step}")
         t1 = time.perf_counter()
@@ -517,17 +527,16 @@ class Run:
         omx_paths = sorted(_skims.CompactSkimStore(self.plan["skims"]).manifest["sources"])
         labels = self.ctx.configs_obj().settings("network_los.yaml")["skim_time_periods"]["labels"]
         log = []
-        final, files = TL.run_tail(
-            self.ctx, st, self.out / "output", sequence, omx_paths, labels, log, workers=self.workers
-        )
+        final, files = TL.run_tail(self.ctx, st, self.output, sequence, omx_paths, labels, log, workers=self.workers)
         self.record["tail"] = dict(
             merge_seconds=round(t1 - t0, 1),
             tail_seconds=round(time.perf_counter() - t1, 1),
+            wall_clock_seconds=round(time.time() - wall0, 1),
             log=log,
             files=[str(f) for f in files],
             checkpoints=len(final.history),
         )
-        _write(self.out / "output" / "HISTORY.json", final.history)
+        _write(self.out / "HISTORY.json", final.history)
         self.save_record()
 
 

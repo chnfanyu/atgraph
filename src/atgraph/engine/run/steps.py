@@ -410,6 +410,11 @@ SYNC_BEFORE = {
 TAIL = ("write_data_dictionary", "track_skim_usage", "write_trip_matrices", "write_tables")
 
 
+def supported(name):
+    """Whether the engine has the step ``name`` of a model list."""
+    return name in ADAPTERS or name in TAIL
+
+
 def phases(models, iterations):
     """The phases of a shard: a0, s1..sK, w1..wK, a, b, c, as (name, [model names]) in run order.  ``iterations``:
     the iterations each location model runs, {"school": K, "workplace": K} (the run decides them from the fit)."""
@@ -420,7 +425,9 @@ def phases(models, iterations):
     i4, i5 = names.index("school_location"), names.index("workplace_location")
     i24, i28 = names.index("stop_frequency"), names.index("trip_scheduling_choice")
     if not (i4 + 1 == i5 < i24 < i28):
-        raise ValueError("the location, stop-frequency and trip-scheduling steps are not in ARC's order")
+        raise ValueError(
+            "the location, stop-frequency and trip-scheduling steps are not in the order of the prototype_arc model"
+        )
     out = [("a0", names[:i4])]
     out += [(f"s{k}", ["school_location"]) for k in range(1, iterations["school"] + 1)]
     out += [(f"w{k}", ["workplace_location"]) for k in range(1, iterations["workplace"] + 1)]

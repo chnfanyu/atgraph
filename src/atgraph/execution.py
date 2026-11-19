@@ -1,0 +1,319 @@
+"""A run of a model, as ``atgraph run`` makes it: plan, run, outputs, manifest.
+
+    output/                         the model's own outputs, where ActivitySim writes them
+      final_*.csv, *.omx, data_dict.*, skim_usage.txt
+      run_manifest.json             what ran (``atgraph.manifest``)
+      atgraph/                      the run's working records
+        PLAN.json                   households in order, shards, seed, the inputs' locations
+        RUN.json, LEVEL.json        the runner's and the level's records
+        sync/                       shadow prices per iteration, population counts, pattern order
+        expect/                     the level's tables, per shard and for the region
+        shards/                     each shard's state after each phase (removed when the run completes,
+                                    unless asked to keep them)
+        log/run.log
+
+The expectation level decides where the simulation stops (``LEVELS``).  ``off`` simulates every step.
+With a level on, the steps before its boundary are simulated once and the steps behind it are computed
+as probabilities (``atgraph.expect``); the model's trip matrices then hold expected trips.
+
+Settings that only change speed never change results: the number of worker processes, and the CPUs
+they run on.  The number of shards is part of the plan; its default depends on the number of
+households only, so the default plan of a model is the same on every machine.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+import shutil
+import textwrap
+import time
+from pathlib import Path
+
+from . import manifest as _manifest
+
+LEVELS = ("off", "stage1", "stage2", "stage3", "stage4")
+DEFAULT_LEVEL = "stage3"
+HOUSEHOLDS_PER_SHARD = 6637
+WORK = "atgraph"
+
+# what each level computes as probabilities behind its boundary, and the model step it simulates through
+INTEGRATED = {
+    "off": (),
+    "stage1": ("trip mode choice", "parking location"),
+    "stage2": ("trip scheduling", "trip departure", "trip mode choice", "parking location"),
+    "stage3": (
+        "trip scheduling",
+        "trip departure",
+        "trip mode choice",
+        "parking location",
+        "the last stop of each tour leg",
+    ),
+    "stage4": (
+        "trip scheduling",
+        "trip departure",
+        "trip mode choice",
+        "parking location",
+        "the last stop of each tour leg",
+        "the first stop of each leg with two stops",
+    ),
+}
+BOUNDARY = {
+    "stage1": "trip_departure_choice",
+    "stage2": "trip_purpose_and_destination",
+    "stage3": "trip_purpose_and_destination",
+    "stage4": "trip_purpose_and_destination",
+}
+
+
+def stages(expect):
+    """The stages of a run at a level, for its progress report: [(the runner's phases, what the stage does)]."""
+    front = [
+        (("a0",), "land use, households, accessibility"),
+        (("s", "w"), "school and workplace location"),
+        (("a",), "household, person and tour steps"),
+    ]
+    if expect == "off":
+        middle = [(("b",), "stops and trip destinations"), (("c",), "trip scheduling, departure, mode, parking")]
+    elif expect == "stage1":
+        middle = [
+            (("b",), "stops and trip destinations"),
+            (("c",), "trip scheduling and departure; expectation behind them"),
+        ]
+    else:
+        middle = [(("b",), "stops and trip destinations; expectation behind them")]
+    return front + middle + [(("outputs",), "tables and matrices")]
+
+
+class RunError(Exception):
+    """A run that cannot start or did not complete; the message is for the user."""
+
+
+def default_shards(households):
+    """The default number of shards: about 6,600 households each, whatever the machine."""
+    return max(1, -(-int(households) // HOUSEHOLDS_PER_SHARD))
+
+
+def default_workers(shards):
+    """The default number of worker processes: half the logical CPUs, at most one per shard."""
+    return max(1, min(int(shards), (os.cpu_count() or 2) // 2))
+
+
+def default_cache(skim_files):
+    """Where the skim store of these OMX files is kept between runs: the user's cache directory, under a name
+    made from the files' names, sizes and modification times (a changed file gets a new store)."""
+    digest = hashlib.sha256()
+    for path in sorted(Path(p) for p in skim_files):
+        stat = path.stat()
+        digest.update(f"{path.name}\0{stat.st_size}\0{stat.st_mtime_ns}\n".encode())
+    root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    return root / "atgraph" / f"skims-{digest.hexdigest()[:16]}"
+
+
+def _timestamp(seconds):
+    return time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(seconds))
+
+
+def _prepare_output(output, resume):
+    output = Path(output)
+    work = output / WORK
+    if output.exists() and any(output.iterdir()):
+        if not resume:
+            raise RunError(
+                f"{output} is not empty: choose another output directory, or pass --resume to continue an "
+                "interrupted run"
+            )
+        if not (work / "PLAN.json").is_file():
+            raise RunError(f"{output} holds no interrupted run to resume")
+    (work / "log").mkdir(parents=True, exist_ok=True)
+    return output, work
+
+
+def execute(
+    configs,
+    data,
+    output,
+    expect=DEFAULT_LEVEL,
+    workers=None,
+    shards=None,
+    seed=None,
+    cache=None,
+    cpus=None,
+    keep_states=False,
+    resume=False,
+    log=print,
+):
+    """Run the model of ``configs`` on ``data`` into ``output``; returns the manifest written there."""
+    from .engine import config as _config
+    from .engine.run import plan as _plan
+    from .engine.run import region as _region
+    from .engine.run import steps as _steps
+    from .expect import level as _level
+    from .expect import support as _support
+
+    if expect not in LEVELS:
+        raise RunError(f"--expect must be one of {', '.join(LEVELS)}, not {expect!r}")
+    configs = [str(Path(c).resolve()) for c in configs]
+    data = str(Path(data).resolve())
+    for directory in (*configs, data):
+        if not Path(directory).is_dir():
+            raise RunError(f"not a directory: {directory}")
+    t_start = time.time()
+    output, work = _prepare_output(output, resume)
+    handler = logging.FileHandler(work / "log" / "run.log")
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    logging.getLogger().addHandler(handler)
+    logging.captureWarnings(True)
+    record_line = logging.getLogger("atgraph.run")
+    record_line.setLevel(logging.INFO)
+    show = log
+
+    def log(message):  # every line shown is also in the run's log file
+        record_line.info("%s", message)
+        show(message)
+
+    try:
+        models = _steps.model_names(configs)
+        unsupported = [name for name in models if not _steps.supported(name)]
+        if unsupported:
+            raise RunError("these steps of the model are not supported yet: " + ", ".join(unsupported))
+        try:
+            _steps.phases(models, {"school": 1, "workplace": 1})
+        except ValueError as error:
+            raise RunError(f"this model cannot be run yet: {error}") from None
+        if expect != "off":
+            reasons = _support.problems(configs, expect)
+            if reasons:
+                raise RunError(
+                    f"this model cannot run with --expect {expect}:\n  - " + "\n  - ".join(reasons) + "\n"
+                    "Run it with --expect off, or with a level that does not need what is listed."
+                )
+        order = _plan.household_order(configs, data)
+        shard_count = int(shards) if shards else default_shards(len(order))
+        skim_files = _plan.skim_files(configs, data)
+        store = Path(cache) if cache else default_cache(skim_files)
+        store.parent.mkdir(parents=True, exist_ok=True)
+        if not store.exists():
+            count = f"{len(skim_files)} OMX file{'s' if len(skim_files) != 1 else ''}"
+            log(f"skims        reading {count} into the skim store (once; later runs reuse it)")
+        plan, summary = _plan.make(configs, data, store, shard_count, seed=seed)
+        saved = work / "PLAN.json"
+        if resume and saved.is_file() and json.loads(saved.read_text()) != json.loads(json.dumps(plan)):
+            raise RunError(
+                f"{output} was started with another plan (inputs, seed or shards): it cannot be resumed with this one"
+            )
+        worker_count = int(workers) if workers else default_workers(shard_count)
+        zones = json.loads((store / "MANIFEST.json").read_text())["Z"]
+        log(
+            f"model        {len(models)} steps, {zones:,} zones, {summary['households']:,} households in "
+            f"{shard_count} {'shard' if shard_count == 1 else 'shards'}, seed {plan['seed']}"
+        )
+        for line in _describe(expect, models):
+            log(line)
+        log(f"workers      {worker_count}")
+        log("")
+        if expect == "off":
+            record = _region.Run(plan, work, worker_count, list(cpus or []), log=log, output=output).run()
+            level_record = None
+            if record.get("status") != "COMPLETED":
+                raise RunError(f"the run ended with status {record.get('status')}")
+        else:
+            level_record = _level.run(
+                plan, work, expect, workers=worker_count, cpus=list(cpus or []), log=log, output=output
+            )
+            record = json.loads((work / "RUN.json").read_text())
+        t_end = time.time()
+        settings = _config.Configs(configs).settings("settings.yaml")
+        produced = sorted(p for p in output.iterdir() if p.is_file() and p.name != _manifest.NAME)
+        store_manifest = json.loads((store / "MANIFEST.json").read_text())
+        result = _manifest.build(
+            status="completed",
+            started=_timestamp(t_start),
+            finished=_timestamp(t_end),
+            wall_clock_seconds=round(t_end - t_start, 1),
+            command={"expect": expect, "workers": worker_count, "shards": shard_count, "seed": int(plan["seed"])},
+            model={
+                "steps": list(models),
+                "households": summary["households"],
+                "use_shadow_pricing": bool(record.get("use_shadow_pricing")),
+            },
+            expectation=_expectation(expect, level_record),
+            inputs={
+                "configs": [_manifest.directory_record(c) for c in configs],
+                "tables": _manifest.files_record(_input_tables(settings, data)),
+                "skims": {
+                    Path(p).name: {"bytes": int(v["bytes"]), "sha256": v["sha256"]}
+                    for p, v in store_manifest["sources"].items()
+                },
+            },
+            outputs=_manifest.files_record(produced, threads=worker_count),
+            timing=_timing(record, level_record),
+        )
+        _manifest.write(output, result)
+        if not keep_states:
+            _remove_states(work)
+        return result
+    finally:
+        logging.captureWarnings(False)
+        logging.getLogger().removeHandler(handler)
+        handler.close()
+
+
+def _timing(record, level_record):
+    """Seconds by the system clock: the runner's phases, and the writing of the outputs."""
+    out = {"phases": {name: phase.get("wall_clock_seconds") for name, phase in record.get("phases", {}).items()}}
+    if level_record is None:
+        out["outputs"] = (record.get("tail") or {}).get("wall_clock_seconds")
+    else:
+        out["outputs"] = round(sum((level_record.get("seconds") or {}).values()), 1)
+        out["expectation_in_workers"] = level_record.get("shard_seconds")
+    return out
+
+
+def _remove_states(work):
+    """The large working files of a completed run: every shard's state after every phase, and the level's tables per
+    shard and for the region (the matrix files hold the same numbers).  The records stay."""
+    shutil.rmtree(work / "shards", ignore_errors=True)
+    shutil.rmtree(work / "expect" / "region", ignore_errors=True)
+    for path in (work / "expect" / "shards").glob("*/*.np[yz]"):
+        path.unlink()
+
+
+def _describe(expect, models):
+    """The lines that say what the level does, for the run's header."""
+    if expect == "off":
+        return ["expectation  off: every step is simulated"]
+    through = models.index(BOUNDARY[expect]) + 1
+    text = (
+        f"{expect}: steps 1-{through} are simulated once; behind them these are computed as probabilities, "
+        "not drawn: " + ", ".join(INTEGRATED[expect])
+    )
+    lines = textwrap.wrap(text, 84)
+    return ["expectation  " + lines[0]] + [" " * 13 + line for line in lines[1:]]
+
+
+def _expectation(expect, record):
+    if expect == "off" or record is None:
+        return {"level": "off", "integrated": []}
+    region = record.get("region") or {}
+    return {
+        "level": expect,
+        "simulated_through": record.get("last_step"),
+        "integrated": list(INTEGRATED[expect]),
+        "integrated_stops": record.get("integrated_stops", 0),
+        "tables": region.get("tables"),
+        "cells": region.get("cells"),
+        "expected_total": region.get("total"),
+    }
+
+
+def _input_tables(settings, data):
+    """The model's input table files in the data directory (settings.yaml's ``input_table_list``)."""
+    files = []
+    for entry in settings.get("input_table_list") or []:
+        path = Path(data) / str(entry.get("filename", ""))
+        if path.is_file():
+            files.append(path)
+    return files

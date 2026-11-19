@@ -1,6 +1,4 @@
-"""A run's plan from its inputs (``region``'s PLAN):
-
-    python -m atgraph.engine.run.plan OUT.json -c CONFIGS [-c MORE ...] -d DATA --skims STORE [--shards N]
+"""A run's plan from its inputs (``region``'s PLAN), made by ``make``:
 
 * ``household_order``: the households ActivitySim loads, in ActivitySim's order: the input table's rows in file order,
   cut to ``hh_ids`` when settings.yaml names such a file (ActivitySim keeps the table's order, not the list's).  A
@@ -12,17 +10,15 @@
   files of the same names and sizes.
 * ``seed``: settings.yaml's ``rng_base_seed`` (ActivitySim's default 0); ``sample_size``: 0, every household listed.
 * ``use_shadow_pricing`` is written only when the caller sets it; without it the run reads settings.yaml's switch.
-* ``trip_scheduling_chunks`` (``--trip-scheduling-chunks FILE``, a JSON list of lists of tour ids) only for a
+* ``trip_scheduling_chunks`` (a list of lists of tour ids) only for a
   comparison with an ActivitySim run made with chunking: the tours of each chunk its #28 sorted before the last one
   (``sync.pattern_order``).  A run of its own has none: the region is one chunk.
 """
 
 from __future__ import annotations
 
-import argparse
 import glob
 import json
-import sys
 from pathlib import Path
 
 import pandas as pd
@@ -131,28 +127,3 @@ def make(configs, data, store, shard_count, seed=None, use_shadow_pricing=None, 
         plan["trip_scheduling_chunks"] = [[int(t) for t in chunk] for chunk in trip_scheduling_chunks]
         summary["trip_scheduling_chunks"] = [len(chunk) for chunk in plan["trip_scheduling_chunks"]]
     return plan, summary
-
-
-def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m atgraph.engine.run.plan")
-    ap.add_argument("out")
-    ap.add_argument("-c", "--configs", action="append", required=True)
-    ap.add_argument("-d", "--data", required=True)
-    ap.add_argument("--skims", required=True)
-    ap.add_argument("--shards", type=int, default=1)
-    ap.add_argument("--seed", type=int, default=None)
-    ap.add_argument("--use-shadow-pricing", choices=("settings", "on", "off"), default="settings")
-    ap.add_argument("--trip-scheduling-chunks", default=None)
-    a = ap.parse_args(argv)
-    switch = None if a.use_shadow_pricing == "settings" else a.use_shadow_pricing == "on"
-    chunks = json.loads(Path(a.trip_scheduling_chunks).read_text()) if a.trip_scheduling_chunks else None
-    plan, summary = make(
-        a.configs, a.data, a.skims, a.shards, a.seed, switch, chunks, log=lambda m: print(m, flush=True)
-    )
-    Path(a.out).write_text(json.dumps(plan))
-    print(json.dumps(summary), flush=True)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
