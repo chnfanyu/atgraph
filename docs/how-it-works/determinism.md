@@ -52,6 +52,10 @@ table, the data dictionary, the skim usage, and the content of every matrix. Wit
 matrices are the same bits too: the full region at `stage1` and at `stage3` was run twice, and every cell of every
 matrix was equal.
 
+One file follows the Python version: `skim_usage.txt` lists the skims a run read in the order of a Python set,
+as ActivitySim writes it, and the order of a set of names is not the same in Python 3.10 and 3.11. Its lines are
+the same; under each version the file is the one ActivitySim writes under that version with the same hash seed.
+
 Two things are compared by content and not by file bytes:
 
 - a matrix file's bytes hold timestamps of the HDF5 library; `run_manifest.json` records a SHA-256 over the

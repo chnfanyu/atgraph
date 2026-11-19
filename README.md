@@ -101,17 +101,17 @@ See [Compatibility](docs/user-guide/compatibility.md).
 
 ## Install
 
-Linux x86-64 (including WSL2), Python 3.10.
+Linux x86-64 (including WSL2), Python 3.11 or 3.10.
 
 ```text
-$ python3.10 -m venv atgraph-env && . atgraph-env/bin/activate
-$ pip install -r requirements/py310.txt
+$ python3.11 -m venv atgraph-env && . atgraph-env/bin/activate
+$ pip install -r requirements/py311.txt
 $ pip install --no-deps .
 $ atgraph doctor
 ```
 
-`requirements/py310.txt` pins the library versions the results were verified with; `atgraph doctor`
-tells you whether your environment is one of them.
+`requirements/py311.txt` (and `py310.txt` for Python 3.10) pins the library versions the results were
+verified with; `atgraph doctor` tells you whether your environment is one of them.
 
 ## Documentation
 

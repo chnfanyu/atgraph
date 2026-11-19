@@ -14,9 +14,9 @@ in a commit of their own and say why in its message.
 ## Setting up
 
 ```
-python -m venv .venv
+python3.11 -m venv .venv
 . .venv/bin/activate
-pip install -r requirements/py310.txt
+pip install -r requirements/py311.txt
 pip install -e ".[dev]"
 ```
 

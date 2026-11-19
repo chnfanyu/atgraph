@@ -12,13 +12,14 @@ message says what changed and why (`tools/make_fingerprints.py`).
 ## Development setup
 
 ```text
-$ python3.10 -m venv .venv && . .venv/bin/activate
-$ pip install -r requirements/py310.txt
+$ python3.11 -m venv .venv && . .venv/bin/activate
+$ pip install -r requirements/py311.txt
 $ pip install -e '.[dev]'
 $ atgraph doctor
 ```
 
-`requirements/py310.txt` pins the verified environment. `atgraph doctor` must end with "a verified environment";
+`requirements/py311.txt` pins the verified environment (`py310.txt` for Python 3.10; the continuous integration
+runs both). `atgraph doctor` must end with "a verified environment";
 otherwise the fingerprint tests are skipped, because another version of a numerical library may round differently.
 In the fresh environment `tools/ci.sh` makes they are never skipped: there a skip is a failure.
 

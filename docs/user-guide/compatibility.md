@@ -59,7 +59,7 @@ A model that departs from this is refused at that level, with the reason, before
 | | |
 |---|---|
 | Operating system | Linux x86-64, including WSL2 |
-| Python | 3.10 |
+| Python | 3.11 and 3.10 |
 | Numerical libraries | the versions pinned in `requirements/` are the verified ones; `atgraph doctor` compares |
 | ActivitySim | not needed to run; version 1.5.1 for `atgraph verify --activitysim` |
 

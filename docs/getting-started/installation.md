@@ -1,16 +1,17 @@
 # Installation
 
-ATGraph runs on Linux x86-64 (including WSL2 on Windows) with Python 3.10.
+ATGraph runs on Linux x86-64 (including WSL2 on Windows) with Python 3.11 or 3.10.
 
 ```text
-$ python3.10 -m venv atgraph-env && . atgraph-env/bin/activate
-$ pip install -r requirements/py310.txt
+$ python3.11 -m venv atgraph-env && . atgraph-env/bin/activate
+$ pip install -r requirements/py311.txt
 $ pip install --no-deps atgraph
 $ atgraph doctor
 ```
 
-`requirements/py310.txt` pins the versions of the numerical libraries the results were verified with. `atgraph
-doctor` reports the environment and ends with "a verified environment" when it is one of them.
+`requirements/py311.txt` pins the versions of the numerical libraries the results were verified with;
+`requirements/py310.txt` has the same versions for Python 3.10. `atgraph doctor` reports the environment and ends
+with "a verified environment" when it is one of them.
 
 A plain `pip install atgraph` works too and takes the newest patch versions of the same libraries. Runs work in
 such an environment; in rare cases a choice can differ from a verified environment's, where a random number lies
@@ -23,6 +24,8 @@ $ pip install 'atgraph[verify]'
 ```
 
 installs ActivitySim 1.5.1 beside ATGraph, for `atgraph verify --activitysim`. ATGraph itself never imports it.
+`requirements/py311-activitysim.txt` and `requirements/py310-activitysim.txt` pin the environments the
+comparisons on [the validation page](../validation/index.md) were made in, ActivitySim's own libraries included.
 
 ## What ATGraph sets for you
 

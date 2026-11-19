@@ -123,9 +123,15 @@ on the value drawn, stage3 must equal stage2 and stage4 must equal stage3, bit f
 ## Environments
 
 Results are checked in the environments pinned in `requirements/` (`atgraph doctor` says whether the current one
-is among them): Python 3.10 on Linux x86-64 with the listed versions of the numerical libraries. In such an
-environment the outputs of arc-36 are the same files on different machines; the end-to-end tests hold their
-SHA-256 values.
+is among them): Python 3.10 and Python 3.11 on Linux x86-64, with the same versions of the numerical libraries.
+In such an environment the outputs of arc-36 are the same files on different machines; the end-to-end tests hold
+their SHA-256 values.
+
+The comparisons on this page were made under Python 3.10. Under Python 3.11, `atgraph verify --activitysim` was
+run on arc-36, with ActivitySim itself running under Python 3.11: the same result, line for line. Between the two
+Python versions every output of arc-36 is the same file at every level, with one exception: `skim_usage.txt`
+lists the skims in the order of a Python set, as ActivitySim writes it, and that order follows the Python
+version. Under each version the file is ActivitySim's of that version.
 
 ATGraph sets the numerical environment itself before the numerical libraries are loaded: one thread per process,
 the AVX-512 code paths of the libraries off, a fixed hash seed. The settings in force are recorded in every run
