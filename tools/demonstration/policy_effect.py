@@ -2,7 +2,7 @@
 """A policy's effect on the trip matrices, seed by seed: simulated, and at an expectation level.
 
     python tools/demonstration/policy_effect.py FLOWS REPORT.json [--by COLUMN | --ends COLUMN] [--levels LIST]
-        [--examples N]
+        [--periods LIST] [--examples N]
 
 FLOWS is a directory of the files ``aggregate.py`` writes, named ``<scheme>_<level>_seed<seed>.npz`` with scheme
 ``base`` or ``policy``: the same model run without and with a policy, at several seeds, with ``--expect off`` and
@@ -11,8 +11,12 @@ numbers, so their difference is the policy's effect as that seed shows it.  The 
 both runs simulated and at every level compared (``--levels``, default: every level with flows).
 
 The cells compared are the flows between the groups of ``--by COLUMN`` (default: county), or with ``--ends COLUMN``
-the trips that start in each group and the trips that end in it; in both, for each group of modes, all periods
-together.  For every cell the report has the effect at every seed, simulated and at each level, and from them:
+the trips that start in each group and the trips that end in it; in both, for each group of modes, the periods of
+``--periods`` together (default: every period).  Count every trip once: in the prototype_arc model the evening
+matrices hold every trip of the day (their filter in ``write_trip_matrices_annotate_trips_preprocessor.csv``,
+``depart >= 33 | depart <= 48``, holds for every departure), so with that model use ``--periods EV``; summed over
+the five periods, most trips would be counted twice.  For every cell the report has the effect at every seed,
+simulated and at each level, and from them:
 
 * the effect's mean over the seeds and its standard deviation between seeds, for the simulation and each level;
 * over all cells, the sum of the variances between seeds, and what share of the simulation's a level has left;
@@ -53,19 +57,31 @@ def mode_of(matrix_name):
     return matrix_name.rsplit("_", 1)[0]
 
 
-def by_mode_group(names, flows):
-    """(group names, flows summed over the periods and the modes of each group): (group, origin, destination)."""
-    modes = [mode_of(str(name)) for name in names]
+def period_of(matrix_name):
+    return matrix_name.rsplit("_", 1)[1]
+
+
+def by_mode_group(names, flows, periods=None):
+    """(group names, flows summed over the periods (all, or those of ``periods``) and the modes of each group):
+    (group, origin, destination)."""
+    names = [str(name) for name in names]
+    if periods is not None:
+        unknown = set(periods) - {period_of(name) for name in names}
+        if unknown:
+            raise SystemExit(f"no matrices of the period {', '.join(sorted(unknown))}")
+    modes = [mode_of(name) for name in names]
     known = {mode: group for group, members in MODE_GROUPS for mode in members}
     groups = [group for group, _ in MODE_GROUPS] + sorted({m for m in modes if m not in known})
     out = np.zeros((len(groups),) + flows.shape[1:])
-    for mode, flow in zip(modes, flows):
-        out[groups.index(known.get(mode, mode))] += flow
+    for name, mode, flow in zip(names, modes, flows):
+        if periods is None or period_of(name) in periods:
+            out[groups.index(known.get(mode, mode))] += flow
     return groups, out
 
 
-def load(directory, column, ends=False):
-    """{level: {seed: policy minus base}}, the mode groups and the zone groups, of the flows or the trip ends."""
+def load(directory, column, ends=False, periods=None):
+    """{level: {seed: policy minus base}}, the mode groups and the zone groups, of the flows or the trip ends, over
+    the periods of ``periods`` (None: every period)."""
     values_key, groups_key = (
         (f"{column}_ends", f"{column}_ends_groups") if ends else (f"{column}_flows", f"{column}_groups")
     )
@@ -84,7 +100,7 @@ def load(directory, column, ends=False):
                 if values_key not in data.files:
                     kind = "trip ends" if ends else "flows"
                     raise SystemExit(f"{found[(level, seed, scheme)]} has no {kind} by {column}")
-                groups, flows = by_mode_group(data["matrices"], data[values_key])
+                groups, flows = by_mode_group(data["matrices"], data[values_key], periods)
                 these = [str(g) for g in data[groups_key]]
             if modes is None:
                 modes, zones = groups, these
@@ -103,10 +119,12 @@ def main(argv=None):
     which.add_argument("--by", metavar="COLUMN", help="the flows between this column's groups (default: county)")
     which.add_argument("--ends", metavar="COLUMN", help="the trips that start and that end in this column's groups")
     parser.add_argument("--levels", metavar="LIST", help="the levels to compare, for example stage1,stage3")
+    parser.add_argument("--periods", metavar="LIST", help="the periods whose matrices count, for example EV")
     parser.add_argument("--examples", type=int, default=12, metavar="N")
     args = parser.parse_args(argv)
     column = args.ends or args.by or "county"
-    effects, modes, zones = load(args.flows, column, ends=bool(args.ends))
+    periods = args.periods.split(",") if args.periods else None
+    effects, modes, zones = load(args.flows, column, ends=bool(args.ends), periods=periods)
     if "off" not in effects:
         raise SystemExit("no pair of simulated runs (base_off_seed<k>.npz and policy_off_seed<k>.npz)")
     compared = args.levels.split(",") if args.levels else sorted(level for level in effects if level != "off")
@@ -133,6 +151,7 @@ def main(argv=None):
         "format": "atgraph-policy-effect-v2",
         "cells": "ends" if args.ends else "flows",
         "by": column,
+        "periods": periods or "all",
         "seeds": seeds,
         "levels": levels,
         "mode_groups": modes,

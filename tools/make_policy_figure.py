@@ -242,7 +242,8 @@ def measured(spec, flows):
     policy_effect = importlib.util.module_from_spec(module_spec)
     module_spec.loader.exec_module(policy_effect)
     level, cells, seeds = spec["level"], spec["cells"], spec["seeds"]
-    effects, modes, zones = policy_effect.load(flows, cells["by"], ends=cells["kind"] == "ends")
+    periods = cells.get("periods")
+    effects, modes, zones = policy_effect.load(flows, cells["by"], ends=cells["kind"] == "ends", periods=periods)
     numbers = sorted(set(effects["off"]) & set(effects[level]))
     one = cells["seed"]
     if one not in numbers or len(numbers) < 3:

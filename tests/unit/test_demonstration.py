@@ -136,6 +136,29 @@ def test_the_effect_seed_by_seed_and_what_a_level_leaves_of_its_scatter(tmp_path
     assert "4 trip ends by county" in capsys.readouterr().out
 
 
+def test_the_periods_that_count_can_be_chosen(tmp_path):
+    """A model whose period matrices overlap (the prototype_arc model's evening matrices hold every trip) counts a
+    trip once when only those matrices are summed."""
+    policy_effect = tool("policy_effect")
+    names = np.array(["WALK_AM", "WALK_EV"])
+    effects = {("off", 1): 2.0, ("off", 2): 4.0, ("stage3", 1): 3.0, ("stage3", 2): 3.5}
+    for (level, seed), effect in effects.items():
+        for scheme, walk in (("base", 10.0), ("policy", 10.0 + effect)):
+            am = np.array([[walk + seed, 0.0], [0.0, 0.0]])
+            ev = am + np.array([[0.0, 0.0], [0.0, 5.0]])  # every trip again, and the evening's own
+            np.savez_compressed(tmp_path / f"{scheme}_{level}_seed{seed}.npz", matrices=names,
+                                county_groups=np.array(["A", "B"]), county_flows=np.stack([am, ev]))
+    report_path = tmp_path / "report.json"
+    assert policy_effect.main([str(tmp_path), str(report_path), "--periods", "EV"]) == 0
+    once = json.loads(report_path.read_text())
+    assert once["periods"] == ["EV"] and once["totals"]["walk"]["off"]["by_seed"] == [2.0, 4.0]
+    assert policy_effect.main([str(tmp_path), str(report_path)]) == 0
+    twice = json.loads(report_path.read_text())
+    assert twice["periods"] == "all" and twice["totals"]["walk"]["off"]["by_seed"] == [4.0, 8.0]
+    with pytest.raises(SystemExit, match="no matrices of the period MD"):
+        policy_effect.main([str(tmp_path), str(report_path), "--periods", "MD"])
+
+
 def test_a_level_whose_mean_is_not_the_simulations_shows(tmp_path):
     policy_effect = tool("policy_effect")
     demonstration(tmp_path)

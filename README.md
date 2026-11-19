@@ -35,8 +35,8 @@ with the same mean.
 
 ![A policy's effect on the walk trips between every pair of zones of the 36-zone example, as one pair of runs shows it, against the best estimate: simulated, the dots scatter widely; at stage3 they lie close to the diagonal](docs/_static/policy-cells.svg)
 
-Each dot is a pair of zones. Simulated, one pair of runs is off the best estimate by <!--n:policy36_cells_sim_rms-->3.0<!--/n--> walk trips, root
-mean square; at `stage3`, by <!--n:policy36_cells_stage3_rms-->1.3<!--/n-->. [Comparing a policy with the base model](docs/user-guide/comparing-a-policy.md)
+Each dot is a pair of zones. Simulated, one pair of runs is off the best estimate by <!--n:policy36_cells_sim_rms-->1.7<!--/n--> walk trips, root
+mean square; at `stage3`, by <!--n:policy36_cells_stage3_rms-->0.7<!--/n-->. [Comparing a policy with the base model](docs/user-guide/comparing-a-policy.md)
 has the measurements and the scripts to compute them again.
 
 **Explain a household.** For any household of a finished run, every choice it made: the alternatives,

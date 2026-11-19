@@ -40,7 +40,10 @@ Both are measured below.
 ## Measured on the 36-zone example
 
 The policy and the base model were run at {{ policy_seeds }} seeds, simulated and at `stage3`: four runs a seed.
-Trips are counted as the model's trip matrices count them; the shared-ride matrices count vehicles.
+Trips are counted as the model's trip matrices count them, and the shared-ride matrices count vehicles. Each trip
+is counted once, in the evening matrices: in this model they hold every trip of the day, because their filter,
+`depart >= 33 | depart <= 48` (in `write_trip_matrices_annotate_trips_preprocessor.csv`), holds for every
+departure. Summed over the five periods, most trips would be counted twice.
 
 ```{include} ../_policy-cells.md
 ```
@@ -109,10 +112,10 @@ $ atgraph example fetch arc-36 arc36
 $ python examples/walk_time_policy.py arc36
 $ python tools/demonstration/runs.py work -c arc36/overlay -c arc36/configs -d arc36/data \
       --policy arc36/overlay_walk_time --seeds 1-8 --levels off,stage3 --by zone_id --ends zone_id
-$ python tools/demonstration/policy_effect.py work/flows report.json --by zone_id
+$ python tools/demonstration/policy_effect.py work/flows report.json --by zone_id --periods EV
 ```
 
 `runs.py` makes the runs and keeps of each one its trip matrices summed over groups of zones (`aggregate.py`):
 here every zone is a group. `policy_effect.py` reads those and writes the effect at every seed, the scatter
-between seeds, and the comparison of the two means. `tools/make_policy_figure.py --from work/flows` draws the two
+between seeds, and the comparison of the two means; `--periods EV` counts every trip once, as above. `tools/make_policy_figure.py --from work/flows` draws the two
 figures from the same files.
