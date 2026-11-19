@@ -1,5 +1,8 @@
 """#29 trip_departure_choice, following ActivitySim 1.5.1 ``activitysim.abm.models.trip_departure_choice``.
 
+Scope: no ``alts_preprocessor`` and no ``annotate_trips`` or ``annotate_tours`` (each refused, not ignored); no
+estimation and no tracing; the side trips are one chunk.
+
 First and last trips of each tour leg get their departure from the tour's start, end and leg durations.
 Each leg with intermediate stops chooses one pattern of stop durations (every split of the leg duration
 over its side trips) by a multinomial logit whose utility is the sum, over the leg's side trips, of the

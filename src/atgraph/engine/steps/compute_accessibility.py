@@ -1,5 +1,8 @@
 """Step 3, ``compute_accessibility``, as ActivitySim 1.5.1 computes it (``abm.models.accessibility``).
 
+Scope: one-zone systems; the downcasting settings must be off (each refused, not ignored); ``network_los`` is in the
+expressions' scope as a name only.
+
 For each origin zone (the accessibility table's index, the land use order) and every destination zone (the land use
 order), the assignment spec (``accessibility.csv``) is evaluated over the origin-destination rows: ``orig`` repeated,
 ``dest`` tiled, the ``land_use_columns`` tiled, the ``land_use_columns_orig`` repeated as ``landuse_orig_<c>``; in

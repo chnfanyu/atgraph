@@ -46,9 +46,9 @@
 
 | Step | Limits, as the step's own documentation states them |
 |---|---|
-| `initialize_landuse` | none stated |
-| `initialize_households` | none stated |
-| `compute_accessibility` | none stated |
+| `initialize_landuse` | input tables in CSV files; a precomputed accessibility table among the inputs is not offered; the downcasting settings must be off (each refused, not ignored). |
+| `initialize_households` | every household of the input table, or the households that `hh_ids` names; random household sampling and a precomputed disaggregate accessibility table are not offered; the downcasting settings must be off (each refused, not ignored). |
+| `compute_accessibility` | one-zone systems; the downcasting settings must be off (each refused, not ignored); `network_los` is in the expressions' scope as a name only. |
 | `school_location`, `workplace_location` | one-zone systems (no presampling), ctramp shadow prices, no estimation, no tracing, no sample tables, no preprocessors on the sample or simulate side, IN_PERIOD and OUT_PERIOD as numbers (each refused, not ignored). |
 | `auto_ownership_simulate` | no estimation and no tracing; a `preprocessor` or `annotate_households` in the settings is refused (ARC's settings have neither), not ignored. |
 | `free_parking` | no estimation and no tracing; a `preprocessor` or `annotate_persons` in the settings is refused (ARC's settings have neither), not ignored. |
@@ -66,10 +66,10 @@
 | `trip_purpose` | no school-escort trips (ARC has no school escort model: refused if the table is given), no estimation, no tracing, no explicit chunking. |
 | `trip_destination` | one-zone systems (no presampling), no school-escort trips, no estimation, no tracing, no sample table, no alternatives preprocessors, CLEANUP off (each is refused, not ignored). |
 | `trip_purpose_and_destination` | no destination sample tables (ARC does not want them), no estimation, no testing switch. |
-| `trip_scheduling_choice` | none stated |
-| `trip_departure_choice` | none stated |
+| `trip_scheduling_choice` | no `alts_preprocessor` (refused, not ignored); no estimation and no tracing; the tours choose in one chunk, as ActivitySim's do with chunking disabled. |
+| `trip_departure_choice` | no `alts_preprocessor` and no `annotate_trips` or `annotate_tours` (each refused, not ignored); no estimation and no tracing; the side trips are one chunk. |
 | `trip_mode_choice` | one-zone systems, no transit virtual path builder, no school-escort tours, no estimation, no tracing, no `CHOOSER_COLS_TO_KEEP` and no `annotate_trips` (each is refused, not ignored). |
 | `parking_location` | one-zone systems, no alternatives preprocessor, no sample tables, no explicit chunking, no estimation, no tracing, no `annotate_*` tables (each refused, not ignored). |
-| `write_trip_matrices` | one-zone systems (tap matrices are skipped there, as ActivitySim's); `SAVE_TRIPS_TABLE` false (refused if true); no `output_file_prefix`. On a copy of the trips table (ActivitySim's `copy_tables=["trips"]`): |
-| `write_data_dictionary`, `write_tables` | none stated |
-| `track_skim_usage` | none stated |
+| `write_trip_matrices` | one-zone systems (tap matrices are skipped there, as ActivitySim's); `SAVE_TRIPS_TABLE` false (refused if true); no `output_file_prefix`. |
+| `write_data_dictionary`, `write_tables` | CSV output only (no HDF5 store, no Parquet); `output_tables.sort` and `recode_pipeline_columns` off (each refused, not ignored). |
+| `track_skim_usage` | one skim dictionary (a one-zone system). |

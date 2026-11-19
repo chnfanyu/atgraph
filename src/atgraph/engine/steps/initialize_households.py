@@ -2,6 +2,10 @@
 ``abm.tables.households``, ``abm.tables.persons``, ``abm.tables.shadow_pricing.add_size_tables``,
 ``abm.tables.time_windows``).
 
+Scope: every household of the input table, or the households that ``hh_ids`` names; random household sampling and a
+precomputed disaggregate accessibility table are not offered; the downcasting settings must be off (each refused, not
+ignored).
+
 1. ``households``: the input table read whole; with override household ids (a shard's roster) the rows whose id
    is among them, in the file's order (``df_full[df_full.index.isin(ids)]``); a trace household alone when the
    sample size is 1; random household sampling (an external RNG) is not offered.  ``sample_rate``, unless the input

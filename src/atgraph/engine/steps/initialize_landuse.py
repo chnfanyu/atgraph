@@ -1,6 +1,9 @@
 """Step 1, ``initialize_landuse``, as ActivitySim 1.5.1 computes it (``abm.models.initialize``,
 ``abm.tables.landuse``, ``abm.tables.accessibility``).
 
+Scope: input tables in CSV files; a precomputed accessibility table among the inputs is not offered; the downcasting
+settings must be off (each refused, not ignored).
+
 1. ``land_use``: the input table (``atgraph.engine.inputs.read_input_table``), sorted by its index if it is not
    increasing; with ``sharrow`` set, the index must be 0..n-1 (ActivitySim's assertions).
 2. ``annotate_tables`` of ``initialize_landuse.yaml``, in order: an entry's ``column_map`` renames columns

@@ -1,7 +1,10 @@
 """#28 trip_scheduling_choice, following ActivitySim 1.5.1 ``trip_scheduling_choice`` with the step's
 PREPROCESSOR applied.  As released, 1.5.1 looks this step's preprocessor up under the lower-case name and so does
 not run the one the configuration names; the reference runs name it with a one-line change
-(``atgraph.verify.reference``), and the engine follows the reference.
+(``atgraph.verification.reference``), and the engine follows the reference.
+
+Scope: no ``alts_preprocessor`` (refused, not ignored); no estimation and no tracing; the tours choose in one chunk,
+as ActivitySim's do with chunking disabled.
 
 ActivitySim's steps:
 1. The tours' stops: per tour the outbound and the inbound trips less one (``num_outbound_stops``,

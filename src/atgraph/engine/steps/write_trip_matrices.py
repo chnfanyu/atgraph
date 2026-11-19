@@ -1,7 +1,9 @@
 """#34 write_trip_matrices, following ActivitySim 1.5.1 ``activitysim.abm.models.trip_matrices`` (one-zone system).
 
 Scope: one-zone systems (tap matrices are skipped there, as ActivitySim's); ``SAVE_TRIPS_TABLE`` false (refused if
-true); no ``output_file_prefix``.  On a copy of the trips table (ActivitySim's ``copy_tables=["trips"]``):
+true); no ``output_file_prefix``.
+
+On a copy of the trips table (ActivitySim's ``copy_tables=["trips"]``):
 
 1. ``annotate_trips``: ``trip_period`` from ``depart`` (ActivitySim's ``skim_time_period_label``, string labels), the
    ``od_skims`` and ``odt_skims`` wrappers targeted at the trips, the model's ``CONSTANTS`` as locals, each

@@ -1,5 +1,8 @@
 """#32 write_data_dictionary and #35 write_tables, following ActivitySim 1.5.1 ``activitysim.core.steps.output``.
 
+Scope: CSV output only (no HDF5 store, no Parquet); ``output_tables.sort`` and ``recode_pipeline_columns`` off (each
+refused, not ignored).
+
 Both steps read the run's tables and its checkpoint history; neither changes a table.
 
 The checkpoint history (``history``) is the run's record of its checkpoints, one entry per step in order: the
