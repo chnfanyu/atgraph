@@ -42,6 +42,23 @@ def available():
         return None
 
 
+# the libraries ActivitySim computes with, beyond those the run manifest lists for ATGraph itself
+LIBRARIES = ("activitysim", "sharrow", "xarray", "scipy", "pydantic", "pandera", "dask", "sparse", "scikit-learn")
+
+
+def libraries():
+    """{name: version} of ActivitySim and the libraries it brings, as installed here (found without importing)."""
+    from importlib import metadata
+
+    found = {}
+    for name in LIBRARIES:
+        try:
+            found[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            continue
+    return found
+
+
 def start(configs, data, output, log_file, environment=None):
     """Run the reference in a subprocess: ActivitySim on ``configs`` (in precedence order) and ``data`` into
     ``output``; its console output goes to ``log_file``.  Returns the exit status (negative: the number of the

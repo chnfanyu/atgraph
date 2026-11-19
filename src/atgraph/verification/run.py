@@ -211,8 +211,15 @@ def verify(
             if done and done.get("status") == 0:
                 return done
             log_file = work / "activitysim.log"
+            t0 = time.time()
             status, peak = _reference.start(configs, data, reference_dir, log_file)
-            record = {"status": status, "activitysim": _reference.VERSION, "peak_memory_bytes": peak}
+            record = {
+                "status": status,
+                "activitysim": _reference.VERSION,
+                "seconds": round(time.time() - t0, 1),
+                "peak_memory_bytes": peak,
+                "libraries": _reference.libraries(),
+            }
             _save(reference_dir / "REFERENCE.json", record)
             if status != 0:
                 raise VerifyError(_reference.failure(status, peak, log_file))
@@ -224,6 +231,8 @@ def verify(
             "name": f"ActivitySim {_reference.VERSION}",
             "activitysim": _reference.VERSION,
             "peak_memory_bytes": done.get("peak_memory_bytes"),
+            "libraries": done.get("libraries"),
+            "seconds": done.get("seconds"),
         }
 
     # ---- the comparisons
