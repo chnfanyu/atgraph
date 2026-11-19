@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.json
+
+# Documentation builds
+docs/_build/
+
+# Run outputs and caches (never commit model inputs or outputs)
+/out/
+/work/
+/scratch/
+*.omx
+*.h5
+*.parquet
+*.npz
+*.mmap
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

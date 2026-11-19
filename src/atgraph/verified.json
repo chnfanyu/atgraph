@@ -1,0 +1,21 @@
+{
+ "format": "atgraph-verified-environments-v1",
+ "platform": "Linux x86-64",
+ "environments": {
+  "py310": {
+   "python": "3.10",
+   "packages": {
+    "numpy": "1.25.2",
+    "pandas": "2.3.3",
+    "numexpr": "2.14.1",
+    "numba": "0.67.0",
+    "llvmlite": "0.49.0",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.3",
+    "openmatrix": "0.3.5.0",
+    "tables": "3.10.1",
+    "h5py": "3.16.0"
+   }
+  }
+ }
+}

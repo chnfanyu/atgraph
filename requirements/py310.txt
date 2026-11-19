@@ -1,0 +1,23 @@
+# The verified environment for Python 3.10: the library versions the results were checked with.
+# Install with `pip install -r requirements/py310.txt`, then `pip install --no-deps atgraph`.
+numpy==1.25.2
+pandas==2.3.3
+numexpr==2.14.1
+numba==0.67.0
+llvmlite==0.49.0
+pyarrow==25.0.1
+pyyaml==6.0.3
+openmatrix==0.3.5.0
+tables==3.10.1
+h5py==3.16.0
+# Dependencies of the above.
+blosc2==2.7.1
+msgpack==1.2.4
+ndindex==1.10.1
+packaging==26.3
+py-cpuinfo==9.0.0
+python-dateutil==3.0.0
+pytz==2026.6
+six==1.17.0
+typing-extensions==4.16.0
+tzdata==2026.6

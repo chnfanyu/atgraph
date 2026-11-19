@@ -1,0 +1,11 @@
+# Version 1.5.1 requires AUTO_MODES for this step.  These are the auto modes of the example's own
+# tour mode choice.
+inherit_settings: True
+
+AUTO_MODES:
+  - DRIVEALONEFREE
+  - DRIVEALONEPAY
+  - SHARED2FREE
+  - SHARED2PAY
+  - SHARED3FREE
+  - SHARED3PAY

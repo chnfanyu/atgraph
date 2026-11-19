@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install the pinned environment and the development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/py$(python -c 'import sys; print(f"{sys.version_info[0]}{sys.version_info[1]}")').txt
+          python -m pip install -e ".[dev]" --no-deps
+          python -m pip install pytest ruff build
+      - name: Commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          ATGRAPH_PRIVATE_NAMES: ${{ runner.temp }}/private_names.txt
+          PRIVATE_NAMES: ${{ secrets.ATGRAPH_PRIVATE_NAMES }}
+        run: |
+          printf '%s\n' "$PRIVATE_NAMES" > "$ATGRAPH_PRIVATE_NAMES"
+          python tools/check_hygiene.py --require-private-list --git-log "origin/${{ github.base_ref }}..HEAD"
+      - name: All checks
+        env:
+          ATGRAPH_PRIVATE_NAMES: ${{ runner.temp }}/private_names.txt
+          PRIVATE_NAMES: ${{ secrets.ATGRAPH_PRIVATE_NAMES }}
+        run: |
+          printf '%s\n' "$PRIVATE_NAMES" > "$ATGRAPH_PRIVATE_NAMES"
+          tools/ci.sh

@@ -1,0 +1,871 @@
+{
+ "format": "atgraph-example-manifest-v1",
+ "activitysim_version": "1.5.1",
+ "configs_url": "https://raw.githubusercontent.com/ActivitySim/activitysim/v1.5.1/activitysim/examples/prototype_arc/configs",
+ "configs": [
+  {
+   "path": "_dummy_coefficients.csv",
+   "size": 46,
+   "sha256": "535bed9ed36b065b5be7658cdc28ce9fe09012035370c5bb642ad6143e1be43a"
+  },
+  {
+   "path": "accessibility.csv",
+   "size": 6138,
+   "sha256": "e045c8cd462f796ad6e81f09d943a79add8cd914f6125eeb39b8aa7aa882ee96"
+  },
+  {
+   "path": "accessibility.yaml",
+   "size": 421,
+   "sha256": "42c7bbecbc9b4f3becfb7e10730dd52ee6a3b80e4ba886affe74863de61d5e47"
+  },
+  {
+   "path": "annotate_households.csv",
+   "size": 4439,
+   "sha256": "52b509e9b4fc0517238667d9a40091496b170adc2c9e8105afda7edabb5bffb6"
+  },
+  {
+   "path": "annotate_households_cdap.csv",
+   "size": 1166,
+   "sha256": "617527ebabbe78088290bbee23c7f45ab5a083a4f666ef705a60ef9402006f6d"
+  },
+  {
+   "path": "annotate_households_workplace.csv",
+   "size": 1170,
+   "sha256": "ebc800dae616bed1b6f9e6a29831fb1b0b9024916cd3c679dc9f2435133ac846"
+  },
+  {
+   "path": "annotate_landuse.csv",
+   "size": 420,
+   "sha256": "82802cec03e488c917e11e7d9cde0c7909475e51bdb221d483ef8cc041e7a598"
+  },
+  {
+   "path": "annotate_persons.csv",
+   "size": 5426,
+   "sha256": "546277a9d6de230505f32cccaa68f8ef20dbd0932184bbe0e5625956eb217221"
+  },
+  {
+   "path": "annotate_persons_after_hh.csv",
+   "size": 4061,
+   "sha256": "721b924a7bcd62ce8865d5379bd05b8294ca7ae649a81a8cca4c97e54bfea310"
+  },
+  {
+   "path": "annotate_persons_cdap.csv",
+   "size": 283,
+   "sha256": "5501bb7278e872266cea62b64d5cbb886ed2f4e1311c5d26b5155e38203ff7b2"
+  },
+  {
+   "path": "annotate_persons_jtp.csv",
+   "size": 235,
+   "sha256": "7f2207fae2dd8d9c67df717f5b3e2172814db2b76dcf23e12d12219fb0f21d47"
+  },
+  {
+   "path": "annotate_persons_mtf.csv",
+   "size": 1158,
+   "sha256": "e83692a11e1dd138ed9fc92aeb340e27401827fe8e7d7ad96e9ae14700e9e4e3"
+  },
+  {
+   "path": "annotate_persons_nmtf.csv",
+   "size": 1798,
+   "sha256": "4339dcb7a466e7b3199ac2bef8159cf742dfb982c6c892bb03cda38a7f8adfa2"
+  },
+  {
+   "path": "annotate_persons_school.csv",
+   "size": 846,
+   "sha256": "351db05913f927778da849efde4cc13a94797da5508b3dfc96d2f35291ec74e4"
+  },
+  {
+   "path": "annotate_persons_workplace.csv",
+   "size": 7315,
+   "sha256": "1423aa8d2105bb8574cfddaf2d38ebf81145a49487746ac634855e40fa5e76fe"
+  },
+  {
+   "path": "atwork_subtour_destination.csv",
+   "size": 4656,
+   "sha256": "b23adf699fb1346d8fe776997ca11523d261618298034dc2411218cd66eaed74"
+  },
+  {
+   "path": "atwork_subtour_destination.yaml",
+   "size": 715,
+   "sha256": "a6f9cf8353296365b917cd616b986b1a2f8f9c09c83883bb2cef16a1d5d1c331"
+  },
+  {
+   "path": "atwork_subtour_destination_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "atwork_subtour_destination_sample.csv",
+   "size": 289,
+   "sha256": "48d120e8c3dbdd2168064c673f147db5a45ce0f2e81924e6958433dbb5291a8b"
+  },
+  {
+   "path": "atwork_subtour_frequency.csv",
+   "size": 2456,
+   "sha256": "01d47eecc23daaf1f927c0e3e4f5b08c1fa56089f523a2e5a2dbec39405112b8"
+  },
+  {
+   "path": "atwork_subtour_frequency.yaml",
+   "size": 238,
+   "sha256": "2b48b0707ce43af81bbb125ef8b18eb74825620b7808fbf04be087aa1c415bca"
+  },
+  {
+   "path": "atwork_subtour_frequency_alternatives.csv",
+   "size": 214,
+   "sha256": "5bbb995dfc0e60b8d72fca41ac6c25122b301cb9f7bc1393d53d6222c7a99807"
+  },
+  {
+   "path": "atwork_subtour_frequency_annotate_tours_preprocessor.csv",
+   "size": 813,
+   "sha256": "bab7b6a413b9aa3a950d78f147930cbbfb6d5beac3517007aa0ee51ddc7624a5"
+  },
+  {
+   "path": "atwork_subtour_frequency_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "auto_ownership.csv",
+   "size": 7591,
+   "sha256": "5004c1438b27f99f3ba63814980dad622bfeb0fd76f510ced1c9fb945592b680"
+  },
+  {
+   "path": "auto_ownership.yaml",
+   "size": 351,
+   "sha256": "fc910c84c56df2420ecda2456d91f55fa60abd6594aab7a7017de3a0a866ea95"
+  },
+  {
+   "path": "auto_ownership_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "cdap.yaml",
+   "size": 574,
+   "sha256": "47a6a9ef307b0aa3cdf54e5222ef52465a2ef21f16d4b9732b6d94b911cf977a"
+  },
+  {
+   "path": "cdap_fixed_relative_proportions.csv",
+   "size": 483,
+   "sha256": "ab173163a8e22e08a409538115a088308443c7fd95bd5f83e9483baa72bc8218"
+  },
+  {
+   "path": "cdap_indiv_and_hhsize1.csv",
+   "size": 7275,
+   "sha256": "0ce46541934e2b4e1a1bc62a38c29794e477f42023fda9d8b8258d3efda258ee"
+  },
+  {
+   "path": "cdap_interaction_coefficients.csv",
+   "size": 1955,
+   "sha256": "c6c1f4cdba490326c795d5f869e957dd6764d221d0534432a2ace4f5a65b4b5b"
+  },
+  {
+   "path": "constants.yaml",
+   "size": 666,
+   "sha256": "58aa9c8252eacce1157f498975c25397bae785f418ee43521f29866e630cdbf0"
+  },
+  {
+   "path": "destination_choice_size_terms.csv",
+   "size": 3757,
+   "sha256": "42e1f2df29e8c39db2de83bace6a7df8ed661a2c474be2b0c95c3ab3c5c1a4fc"
+  },
+  {
+   "path": "free_parking.csv",
+   "size": 299,
+   "sha256": "27d927c69e76c2cd10467d4304a9ba59d72d0b70b0a4ea1285ffe4a4569d0bef"
+  },
+  {
+   "path": "free_parking.yaml",
+   "size": 116,
+   "sha256": "587810b1cbfa282452f100ff49c3d24a07880a56cd997f32eeab62176cafb107"
+  },
+  {
+   "path": "free_parking_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "initialize_households.yaml",
+   "size": 563,
+   "sha256": "506f226fc34c73f86b243651093ecaacce844329a6c39a396d8daf34723efc6e"
+  },
+  {
+   "path": "initialize_landuse.yaml",
+   "size": 147,
+   "sha256": "b64b0f18d337353314072821718e4194d24ff8a16386ad7a3f7597d974b0bb6c"
+  },
+  {
+   "path": "joint_tour_composition.csv",
+   "size": 1518,
+   "sha256": "ca1bf9b06f034cb5c3ab92bcbe2f3981c718fb79314ebb6899b72d4870b4e4ee"
+  },
+  {
+   "path": "joint_tour_composition.yaml",
+   "size": 241,
+   "sha256": "c7a01fd73f4640429a8b0f473ed8103d2a86bd18fd22311dad5396381fb0e48e"
+  },
+  {
+   "path": "joint_tour_composition_annotate_households_preprocessor.csv",
+   "size": 1430,
+   "sha256": "ad9f62ea56bb7618e4683e190a193b66cd64f29a1fe77031e21fad3be40884a5"
+  },
+  {
+   "path": "joint_tour_composition_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "joint_tour_destination.yaml",
+   "size": 898,
+   "sha256": "b124cb345d078eccded8c60c7ea5af19018cbceb3c983e66c564960bf3bca430"
+  },
+  {
+   "path": "joint_tour_destination_coeffs.csv",
+   "size": 2819,
+   "sha256": "1e50662c21eb88e352fe157f96a3d5541872eee38a797ca993cf00c273bfa71c"
+  },
+  {
+   "path": "joint_tour_frequency.csv",
+   "size": 16056,
+   "sha256": "d4964dde3fee7cbe18d851fa1e09832a0ec32f0e06f76a876edefc1657077c9e"
+  },
+  {
+   "path": "joint_tour_frequency.yaml",
+   "size": 233,
+   "sha256": "81de51127be0761f09e8a44c73cea4602b66ed8b8a62cf53dbff77ad6a464b98"
+  },
+  {
+   "path": "joint_tour_frequency_alternatives.csv",
+   "size": 414,
+   "sha256": "2ad7306c19b5c0f2bde4d8ae92a48aad551fd62b2e18d597b2a3c6a1578be505"
+  },
+  {
+   "path": "joint_tour_frequency_annotate_households_preprocessor.csv",
+   "size": 2781,
+   "sha256": "ce27b99697f14248c5f5a1f9e252a1ab7955ccb02a0865cb82244fbdcff37eae"
+  },
+  {
+   "path": "joint_tour_frequency_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "joint_tour_participation.csv",
+   "size": 7012,
+   "sha256": "d73487c0b9af2b659a00e103f24d63e6ac34515c64ce35e74d15982ba384f25e"
+  },
+  {
+   "path": "joint_tour_participation.yaml",
+   "size": 396,
+   "sha256": "f1a7d00604235008005116c614edd601089b560412909e6135de0d8954a4d54d"
+  },
+  {
+   "path": "joint_tour_participation_annotate_participants_preprocessor.csv",
+   "size": 1405,
+   "sha256": "c87712d971e60fb51b85fab5d179e912b2cebd9bf61a3d166b59109dd529e02c"
+  },
+  {
+   "path": "joint_tour_participation_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "joint_tour_scheduling.yaml",
+   "size": 817,
+   "sha256": "52c3949bca7929081554530c6f77d69d75cd77b1b7571bce6bc635202fefb739"
+  },
+  {
+   "path": "joint_tour_scheduling_annotate_tours_preprocessor.csv",
+   "size": 155,
+   "sha256": "7e77965b55c6e5ba4f546c12963b44492ce986cd583fc32d755e5cc3edd3a43e"
+  },
+  {
+   "path": "joint_tour_scheduling_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "logging.yaml",
+   "size": 1473,
+   "sha256": "908c407e0f5e3cbec3d99062c7bd7548f150de5947b98d68dd2b4bec2736d2e3"
+  },
+  {
+   "path": "mandatory_tour_frequency.csv",
+   "size": 11499,
+   "sha256": "6127899827b1f6c9cd3eb47a51c7f251dfac13763e3b4530ffb0d2ccc29fc87d"
+  },
+  {
+   "path": "mandatory_tour_frequency.yaml",
+   "size": 198,
+   "sha256": "d1b8a658b5390cebf23ed4f4b39965072aa14382a199de792b02f4f720a091bd"
+  },
+  {
+   "path": "mandatory_tour_frequency_alternatives.csv",
+   "size": 179,
+   "sha256": "a80b13fe5d14cb42b4fd7d87aafc81a54080381ceb0771e72c02804fa3558057"
+  },
+  {
+   "path": "mandatory_tour_frequency_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "mandatory_tour_scheduling.yaml",
+   "size": 1241,
+   "sha256": "3bcb3699f24b9372e142ea6c94016c0105c347016e2cf5da2cac690c3d71d6f9"
+  },
+  {
+   "path": "mandatory_tour_scheduling_annotate_alts_preprocessor.csv",
+   "size": 262,
+   "sha256": "8eb5c1da9fe6d200441cb65d482b36703b111bdd45c4cccf19b0f9f87bab6df2"
+  },
+  {
+   "path": "mandatory_tour_schedulings_annotate_tours_preprocessor.csv",
+   "size": 262,
+   "sha256": "8eb5c1da9fe6d200441cb65d482b36703b111bdd45c4cccf19b0f9f87bab6df2"
+  },
+  {
+   "path": "network_los.yaml",
+   "size": 1488,
+   "sha256": "cca1c9347d4f215c94d27b261a33ebd9e0068de9bfece59ffaf23927185fca79"
+  },
+  {
+   "path": "non_mandatory_tour_destination.csv",
+   "size": 3440,
+   "sha256": "d7fbfd3cd9057ccb8e1b13e41c9989c00194e5513dde9a15ba0fa48e23e3b081"
+  },
+  {
+   "path": "non_mandatory_tour_destination.yaml",
+   "size": 959,
+   "sha256": "f383ca6694e4aa54cd83ca98ca768dd378a02162b67e3016c604e35c418eda54"
+  },
+  {
+   "path": "non_mandatory_tour_destination_coeffs.csv",
+   "size": 2897,
+   "sha256": "9bbc2c4acccbf5536d9631bbbeb8781f237cc53ad1b5afb71eb98b69a81a6200"
+  },
+  {
+   "path": "non_mandatory_tour_destination_sample.csv",
+   "size": 540,
+   "sha256": "6b8f8c333b84e92e01fd5a3650102188c7bc917f453a18b67b87d93f5917f99e"
+  },
+  {
+   "path": "non_mandatory_tour_frequency.csv",
+   "size": 114051,
+   "sha256": "4041fc59aad6d1690704161862c0353f959af4bcdd2c11d957c301b78704c880"
+  },
+  {
+   "path": "non_mandatory_tour_frequency.yaml",
+   "size": 1167,
+   "sha256": "1d768473829159548427df58f83cb15e1287e29ee8b9e715296172bf353ce36e"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_alternatives.csv",
+   "size": 1402,
+   "sha256": "9532313d4af90219cbe2eeb63995c97f67aa310e17ba82e0c555f08203a13a5c"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_annotate_persons_preprocessor.csv",
+   "size": 2636,
+   "sha256": "8c530e6d199c9981cc0a948deb0505562ea7de278ce3bde4fd7a38c2dc7d90b5"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_coeffs_PTYPE_DRIVING.csv",
+   "size": 12293,
+   "sha256": "3f41d0244265a117555d8539c81df1c68e9a8f3f6a2d01504a96723517739182"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_coeffs_PTYPE_FULL.csv",
+   "size": 12636,
+   "sha256": "3144bf67f534f53b85150343a28e3a9db1cf30165fcd1e96c57ca735d31dc136"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_coeffs_PTYPE_NONWORK.csv",
+   "size": 12798,
+   "sha256": "3cbfe4b4620d3eb218461a6318ebde5af60370e14071fa22b2d79f0bfea9f766"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_coeffs_PTYPE_PART.csv",
+   "size": 12480,
+   "sha256": "909e3987f0a2cd1d41bba3f32cd0a09e0206d92d0c0807705d2e90481f7a5ca0"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_coeffs_PTYPE_PRESCHOOL.csv",
+   "size": 11815,
+   "sha256": "d9ffd05ce79cfd4d7cd80ccab0ecfd43670633329d1721c3abc8c4fda94c291c"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_coeffs_PTYPE_RETIRED.csv",
+   "size": 12356,
+   "sha256": "79fec7738c4e4d46781eea54909fcc812c5e6f2283b9f567e9faf3740fa444da"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_coeffs_PTYPE_SCHOOL.csv",
+   "size": 12284,
+   "sha256": "2f8b3556c533103679ca421d6d39733d72534f2a1017bacdac49f2b110ac713b"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_coeffs_PTYPE_UNIVERSITY.csv",
+   "size": 12549,
+   "sha256": "ba25a741d59bfbb8d2d5cbd3fbf5f7f9d88a7f9b9176e577e1dd9db6ec863282"
+  },
+  {
+   "path": "non_mandatory_tour_frequency_extension_probs.csv",
+   "size": 3987,
+   "sha256": "6b226a50573a2892961c93aba6bcaf515cf933a4f71ed7085cde68429067063d"
+  },
+  {
+   "path": "non_mandatory_tour_scheduling.yaml",
+   "size": 1275,
+   "sha256": "a093aa3dd79bec8b1e40e72df7673db41f49d0b0bd29afcfdb1135a9c897d010"
+  },
+  {
+   "path": "non_mandatory_tour_scheduling_annotate_tours_preprocessor.csv",
+   "size": 331,
+   "sha256": "36b18b04da13a87904014bb5d2047cdb75c9a31bdf7324a5c8a6c11acb690896"
+  },
+  {
+   "path": "parking_location_choice.csv",
+   "size": 1676,
+   "sha256": "157c2bd0b0e5f00be4b84bead8cfb17a0817175ac97d1953910e991106bcb0ff"
+  },
+  {
+   "path": "parking_location_choice.yaml",
+   "size": 745,
+   "sha256": "cdef1a6291f791bb9783a90de57e4c7f5874b005dab3a8fae57b1ec29a49969e"
+  },
+  {
+   "path": "parking_location_choice_annotate_trips_preprocessor.csv",
+   "size": 768,
+   "sha256": "da1a9d4d84c57f1ba2d30e332c99f0d925e6a9a260fd0003c4442d65f7205d8b"
+  },
+  {
+   "path": "parking_location_choice_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "school_location.csv",
+   "size": 1523,
+   "sha256": "9c94ce982fe01e6f3676ff0a004a0bcb5b1fdaf81609495ae93dd4a0801afb66"
+  },
+  {
+   "path": "school_location.yaml",
+   "size": 1412,
+   "sha256": "b4f7fa0255eaae02512f41e944edf0125dc6057679fde38fde7f254d3a921e81"
+  },
+  {
+   "path": "school_location_coeffs.csv",
+   "size": 114,
+   "sha256": "fd5f04675f35a9fc86495b7997b950aa8d7619c9e4e40edaf040bdb774ea9498"
+  },
+  {
+   "path": "school_location_sample.csv",
+   "size": 260,
+   "sha256": "083b306ce5002ee19b88b77802f5276289cc125a26e4f4b4e7565f7199403f79"
+  },
+  {
+   "path": "settings.yaml",
+   "size": 4357,
+   "sha256": "2e36c1eff7748d0842a72d72286e44d11db18bd64c294a8c17f57734d78bb96f"
+  },
+  {
+   "path": "settings_mp.yaml",
+   "size": 4619,
+   "sha256": "7a72b4e7eb004d57eda17591aa842e2475add4514b896d8a3e8bd1e2a1412e70"
+  },
+  {
+   "path": "shadow_pricing.yaml",
+   "size": 1137,
+   "sha256": "60bd95f9fbe51d73317d27a207265671ce98a8a44d0d66d9b0a6a1d640bdb804"
+  },
+  {
+   "path": "stop_frequency.yaml",
+   "size": 1811,
+   "sha256": "d1a872c05c1201b2a2bb85cbc2ef3069cf1bad1c94b192358f1f7551ea8d05ea"
+  },
+  {
+   "path": "stop_frequency_alternatives.csv",
+   "size": 317,
+   "sha256": "156a785d3d5b53e8e11b9fb2e0d43f96d99e7c5dd9026fd45ade356b7a294598"
+  },
+  {
+   "path": "stop_frequency_annotate_tours_preprocessor.csv",
+   "size": 3755,
+   "sha256": "c3cb7f6b9fd8e77d9158eccce297e9dd1db1fcd605b371dd2c54155a6fd522d4"
+  },
+  {
+   "path": "stop_frequency_atwork.csv",
+   "size": 1513,
+   "sha256": "2bf2476dcccd74feed798adc71966689f82ecf42093f49e3d0a05a3468c491a0"
+  },
+  {
+   "path": "stop_frequency_eatout.csv",
+   "size": 6623,
+   "sha256": "9ae4e6abb11a487723f86d9250829def63b1750dec09b9acc62344889f386ac4"
+  },
+  {
+   "path": "stop_frequency_escort.csv",
+   "size": 5488,
+   "sha256": "b8429d39775a3bfbea491aa658ba1cd4663406876fd348e8938d55859aea0aad"
+  },
+  {
+   "path": "stop_frequency_othdiscr.csv",
+   "size": 6394,
+   "sha256": "81c161ebad53aff6ac139d88f9499bfba68750d35a013cf74e52f9f2af8cd8e0"
+  },
+  {
+   "path": "stop_frequency_othmaint.csv",
+   "size": 7417,
+   "sha256": "c17e92612471f3ed4f961c7fc602553c8e3fc81651b1737c444ffca8b4114c15"
+  },
+  {
+   "path": "stop_frequency_school.csv",
+   "size": 5684,
+   "sha256": "f19d14827def9c675c64bc25c6814f816ef91d5ef9d60d9926643f5b715c0909"
+  },
+  {
+   "path": "stop_frequency_shopping.csv",
+   "size": 8320,
+   "sha256": "3f7bcd6ffcb89b4d1bc8e1454bebc0334c353622dd550932cba29365461a0ec1"
+  },
+  {
+   "path": "stop_frequency_social.csv",
+   "size": 6623,
+   "sha256": "9ae4e6abb11a487723f86d9250829def63b1750dec09b9acc62344889f386ac4"
+  },
+  {
+   "path": "stop_frequency_univ.csv",
+   "size": 5443,
+   "sha256": "7500ec786327c2edd979561314da7933b31e6946299e90fb38d87c92fc1a98b8"
+  },
+  {
+   "path": "stop_frequency_work.csv",
+   "size": 7325,
+   "sha256": "4ac39431d3fb3d182d21362fbd850999c175bec3ab08e37ff26955d6e2df8e12"
+  },
+  {
+   "path": "tour_departure_and_duration_alternatives.csv",
+   "size": 6625,
+   "sha256": "1825deba33311d575046525b8808abb1018fd0fc89338b2f93d8886d71c2994b"
+  },
+  {
+   "path": "tour_mode_choice.csv",
+   "size": 35911,
+   "sha256": "1f3f78ce4f3a61d881e52450af7193bac1a38fc3dbb43da3a8dd73d1c83480c1"
+  },
+  {
+   "path": "tour_mode_choice.yaml",
+   "size": 2936,
+   "sha256": "0571f21dcc41e0c4304240d059fff55f042adb6527c43c222bac3bfbeecd29a6"
+  },
+  {
+   "path": "tour_mode_choice_annotate_choosers_preprocessor.csv",
+   "size": 10551,
+   "sha256": "e4d45c35559d0ea842e7ce0114676e1b530368cfd6a3eb1b7773b69eae28a6a8"
+  },
+  {
+   "path": "tour_mode_choice_coeffs.csv",
+   "size": 11021,
+   "sha256": "0de402c0bde8286b5eccb97d315a8ffe40c9ce00a90cb0c75f0dc00507d3a8d1"
+  },
+  {
+   "path": "tour_mode_choice_coeffs_template.csv",
+   "size": 21248,
+   "sha256": "bef1994c39c0cbc36f48232a277f7af8ee6fdf4eb8a37f870755d19d5bbd674c"
+  },
+  {
+   "path": "tour_scheduling_atwork.csv",
+   "size": 7147,
+   "sha256": "ad70591d88105dd1c59ee5daed6bc630194caceec6d3952d1483d73263c25ab6"
+  },
+  {
+   "path": "tour_scheduling_atwork.yaml",
+   "size": 263,
+   "sha256": "4ae510c26d1e44afc85d6dedcb91ee9d1285f0e6cd2c937b800922d84266b0e5"
+  },
+  {
+   "path": "tour_scheduling_atwork_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "tour_scheduling_atwork_preprocessor.csv",
+   "size": 113,
+   "sha256": "d1ac2d919498bc1d0fb7875367dc446c7447e00ce4a2c0d67cd6a64b10a4e886"
+  },
+  {
+   "path": "tour_scheduling_joint.csv",
+   "size": 83348,
+   "sha256": "7138c653f3aba5057effa4bd0c09f6bd02a6d1f943998efdd59f9c3fa26dfc70"
+  },
+  {
+   "path": "tour_scheduling_joint_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "tour_scheduling_nonmandatory.csv",
+   "size": 100283,
+   "sha256": "6060d0827298e0aeaea030123267620da564bd5f5530fa5fded2ed7f3801996b"
+  },
+  {
+   "path": "tour_scheduling_nonmandatory_coeffs.csv",
+   "size": 24416,
+   "sha256": "c58bd5d1acb1c9938cfcd7e25e93fa478bde014dbf17771c67acfe82d1d3da81"
+  },
+  {
+   "path": "tour_scheduling_school.csv",
+   "size": 9809,
+   "sha256": "40e078f2c044c8a7517e5efa3bd1cd0e36eab0a668e3e4c4c4efb61863ac4c0e"
+  },
+  {
+   "path": "tour_scheduling_school_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "tour_scheduling_university.csv",
+   "size": 7213,
+   "sha256": "989038d7d5b7668b49347bd6606c9f125cb21f112ce546b7e0cd7f858f23d8f6"
+  },
+  {
+   "path": "tour_scheduling_university_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "tour_scheduling_work.csv",
+   "size": 11838,
+   "sha256": "3f449953c87b177b7b411394554dcd3f394a9372b18ac00abc642c18cf0f1b47"
+  },
+  {
+   "path": "tour_scheduling_work_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "trip_departure_choice.csv",
+   "size": 4052,
+   "sha256": "a6750a3d176af51424229aa70d3c2960f5a117b1bb1018a21f1e2e387f83fd44"
+  },
+  {
+   "path": "trip_departure_choice.yaml",
+   "size": 324,
+   "sha256": "9f88047d03131873e46e620aee11dbcf045f1b5b65db791378a8748e40e6ecaa"
+  },
+  {
+   "path": "trip_departure_choice_preprocessor.csv",
+   "size": 393,
+   "sha256": "7d880f7d1462fc399774f00a4561eba424f691e918a8d2bc7870f05fa39815dc"
+  },
+  {
+   "path": "trip_departure_sample_patterns.csv",
+   "size": 2404324,
+   "sha256": "10e31f92a3d83e4e89ca5cc7b6ca3fbf11b060ae92507e0bbe88ab1a608e374e"
+  },
+  {
+   "path": "trip_destination.csv",
+   "size": 56048,
+   "sha256": "551c26507f12ad1a198ed7f789e4b93b4ca0182f1fecfc3221634ab4dfe5cc92"
+  },
+  {
+   "path": "trip_destination.yaml",
+   "size": 1041,
+   "sha256": "521251e4eccfbbb327fcb11e7a3f5ad7b3938c124db3f9595b616126aff3dd2e"
+  },
+  {
+   "path": "trip_destination_annotate_trips_preprocessor.csv",
+   "size": 1156,
+   "sha256": "c5758fa249a745dde448534962dbcfa8b098c71931fd5612663002c70e5e6269"
+  },
+  {
+   "path": "trip_destination_sample.csv",
+   "size": 2341,
+   "sha256": "07d2d98433f9f4b88df7f1a75ce128a3b92d55dc8ca8a7e7bb6df510dd69fe5e"
+  },
+  {
+   "path": "trip_mode_choice.csv",
+   "size": 36515,
+   "sha256": "c89bebf1ce227a6120b6a44fd4e298f68e1f58627aede1dc9cef003512106c05"
+  },
+  {
+   "path": "trip_mode_choice.yaml",
+   "size": 3181,
+   "sha256": "f0c4dba763023472bb07448f69e2bf25aec228c9cc754696ccf0e513f9045692"
+  },
+  {
+   "path": "trip_mode_choice_annotate_trips_preprocessor.csv",
+   "size": 6102,
+   "sha256": "bf6c0d12b592238ecfc839a00c174647063237a905e70db67b728130a4176f59"
+  },
+  {
+   "path": "trip_mode_choice_coeffs.csv",
+   "size": 2241,
+   "sha256": "6a783ed2a8cd98c8e1b16eddef67b1597dce8544c6f7111e3237ba7759b77b8f"
+  },
+  {
+   "path": "trip_purpose.yaml",
+   "size": 112,
+   "sha256": "ef7199b806dbc761e50dad462f912b846fc8f95ad09facfced5183788f7f3c7e"
+  },
+  {
+   "path": "trip_purpose_and_destination.yaml",
+   "size": 173,
+   "sha256": "4e43d7dcad92d62bf768fdd4561825d2b1d5dbc550b8d0f2bd07ceee03dceb97"
+  },
+  {
+   "path": "trip_purpose_annotate_trips_preprocessor.csv",
+   "size": 159,
+   "sha256": "0ed631deda2aa146dedb01a376559f0a963f9463ed611c5fcc591aef7f3ce0bc"
+  },
+  {
+   "path": "trip_purpose_probs.csv",
+   "size": 10538,
+   "sha256": "d9d5b951b35537796630ebbdf7db7e8bfa34731b56b91b0009fe9a84ff6e3f14"
+  },
+  {
+   "path": "trip_scheduling_choice.csv",
+   "size": 17221,
+   "sha256": "33dd3ec2602abdd08c73b03c7f6766f9288a682a5aa1b968bdc5efbb8d73e659"
+  },
+  {
+   "path": "trip_scheduling_choice.yaml",
+   "size": 398,
+   "sha256": "4a55ce4ea83adb540f5da6db4b92f28793746f8f84e04c1fca0abe9a7c9a3dbe"
+  },
+  {
+   "path": "trip_scheduling_choice_preprocessor.csv",
+   "size": 3025,
+   "sha256": "ca1922a16eb7fdd5d269112701b52f31c5237f6638fc39766c664571c6047e40"
+  },
+  {
+   "path": "workplace_location.csv",
+   "size": 2268,
+   "sha256": "2239ac6ce8e867afa64b8dbb3217987be27a31bd6f9404fedbf6b418ad4a1082"
+  },
+  {
+   "path": "workplace_location.yaml",
+   "size": 1619,
+   "sha256": "298b5079bb969f30501926d4d5251ac9726954c272fa0268b6c2c111ef197b6d"
+  },
+  {
+   "path": "workplace_location_coeffs.csv",
+   "size": 33,
+   "sha256": "6460a8e394b573b606983d3390d5a40f6b66337624334797f0cc717433ca0148"
+  },
+  {
+   "path": "workplace_location_sample.csv",
+   "size": 308,
+   "sha256": "8426ee0d1919fc3e3a9057c5e2f693183fed4a88184e401badd6c2cce253df2d"
+  },
+  {
+   "path": "write_trip_matrices.yaml",
+   "size": 5336,
+   "sha256": "331def45783acc5147141a5ce94c684d6b6ada16e8ab8564ec4c09fd07d39603"
+  },
+  {
+   "path": "write_trip_matrices_annotate_trips_preprocessor.csv",
+   "size": 6551,
+   "sha256": "0d9ac4e3f5d0b968ba6132ef58bdc0aefe02cc1f9e50cd726521e6333bcb8e2a"
+  }
+ ],
+ "examples": {
+  "arc-36": {
+   "description": "36 zones, 24,061 households: runs in a few minutes on a laptop",
+   "activitysim_name": "prototype_arc",
+   "data": [
+    {
+     "path": "households.csv",
+     "url": "https://raw.githubusercontent.com/ActivitySim/activitysim/v1.5.1/activitysim/examples/prototype_arc/data/households.csv",
+     "size": 2090444,
+     "sha256": "967882761a9c4d281886b1e8f5691f51d4ea38e00463c30e1efd3fa063246c79"
+    },
+    {
+     "path": "land_use.csv",
+     "url": "https://raw.githubusercontent.com/ActivitySim/activitysim/v1.5.1/activitysim/examples/prototype_arc/data/land_use.csv",
+     "size": 5925,
+     "sha256": "2a73787e5ceac05e95bd99bfb933d3118137ce8a8d14fcf25afde9f5a4faed76"
+    },
+    {
+     "path": "persons.csv",
+     "url": "https://raw.githubusercontent.com/ActivitySim/activitysim/v1.5.1/activitysim/examples/prototype_arc/data/persons.csv",
+     "size": 5388897,
+     "sha256": "f26a73da31d5a8205e2e5656c6d9c0facc562d4b5703be7a53f5a0f7393ac691"
+    },
+    {
+     "path": "skims.omx",
+     "url": "https://raw.githubusercontent.com/ActivitySim/activitysim/v1.5.1/activitysim/examples/prototype_arc/data/skims.omx",
+     "size": 3320231,
+     "sha256": "4da51855e9bbfd2150649d118ee5006d93774539a465ef84f537cc25218f4309"
+    }
+   ]
+  },
+  "arc-fulton": {
+   "description": "Fulton County, 1,296 zones, 415,345 households",
+   "activitysim_name": "prototype_arc_fulton",
+   "data": [
+    {
+     "path": "skims.omx",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_fulton/skims.omx",
+     "sha256": "335be57a0b89eac8b51874cc5d8a2c0a0b19472f7ac77c99fd8afd54f223712b"
+    },
+    {
+     "path": "households.csv",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_fulton/households.csv",
+     "sha256": "6f56026a64475e1161bcadd0d195db690ba03e32f47a53458ca478bf0c423ec4"
+    },
+    {
+     "path": "persons.csv",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_fulton/persons.csv",
+     "sha256": "06a4da0e0a7c45da92648c31bd0d99449ddd3e26b80278e83f76d6957ab578d2"
+    },
+    {
+     "path": "land_use.csv",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_fulton/land_use.csv",
+     "sha256": "09a8c0cd0771c4ec3713940fc3d5b9e9443cc104668f7403c2caefb75c4fbb08"
+    }
+   ]
+  },
+  "arc-full": {
+   "description": "the Atlanta region, 5,922 zones, 2,123,743 households: needs a workstation",
+   "activitysim_name": "prototype_arc_full",
+   "data": [
+    {
+     "path": "skims.omx",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_full/skims.omx",
+     "sha256": "55af7b893f13b5275fd7d9721a07f3e09d98a2660fa5fa6f5ff99f8fa8ffbcdf"
+    },
+    {
+     "path": "skims2.omx",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_full/skims2.omx",
+     "sha256": "e4c217a48a27850955f7071e52808b44f9b3e1f48e7cafb738aa3e968fbcf97e"
+    },
+    {
+     "path": "skims3.omx",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_full/skims3.omx",
+     "sha256": "91169e5506d0aabd7b495fc9ad0c6fa6e836f795c5c03bf713b670db2e864653"
+    },
+    {
+     "path": "skims4.omx",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_full/skims4.omx",
+     "sha256": "c175e7d62d6bf26308569bf31eb0aac4d19e4234e0af22fe3dda5f9903ab88d2"
+    },
+    {
+     "path": "households.csv",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_full/households.csv",
+     "sha256": "b6b481125d7d9b7cf605bfbba6b96dabb98e6c7a5d216d1638db6b778dc6dc52"
+    },
+    {
+     "path": "persons.csv",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_full/persons.csv",
+     "sha256": "f1dc1bf9ed713194fb6bc293ed89bbec26026320aa5468329be4680ca04ccbab"
+    },
+    {
+     "path": "land_use.csv",
+     "url": "https://media.githubusercontent.com/media/activitysim/activitysim_resources/master/arc_data_full/land_use.csv",
+     "sha256": "36383b4c9dacdd7dd10c84b4479aa9f53ced23e155b6d354c468decc6710c80e"
+    }
+   ]
+  }
+ }
+}

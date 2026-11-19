@@ -1,0 +1,81 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "atgraph"
+dynamic = ["version"]
+description = "Runs ActivitySim model configurations with every choice step as an explicit probability model: simulate them, or compute expected trip tables in one run."
+readme = "README.md"
+requires-python = ">=3.10,<3.12"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "The ATGraph authors" }]
+keywords = ["activity-based model", "travel demand", "discrete choice", "ActivitySim"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Scientific/Engineering",
+]
+# The versions below are the ones the results were verified with (docs: "Compatibility").
+# The exact environments are in requirements/.
+dependencies = [
+    "numpy>=1.25.2,<1.26",
+    "pandas>=2.3.3,<2.4",
+    "numexpr>=2.14,<2.15",
+    "numba>=0.67,<0.68",
+    "pyarrow>=25,<26",
+    "pyyaml>=6.0",
+    "openmatrix>=0.3.5",
+    "tables>=3.10,<3.11",
+    "h5py>=3.16,<3.17",
+]
+
+[project.optional-dependencies]
+# The reference that `atgraph verify --activitysim` runs.
+verify = ["activitysim==1.5.1"]
+dev = ["pytest>=8", "ruff>=0.6", "build>=1.2", "coverage>=7"]
+docs = ["sphinx>=7", "myst-parser>=3", "pydata-sphinx-theme>=0.15"]
+
+[project.scripts]
+atgraph = "atgraph.cli:main"
+
+[tool.hatch.version]
+path = "src/atgraph/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/atgraph"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/tools",
+    "/docs",
+    "/examples",
+    "/requirements",
+    "/README.md",
+    "/LICENSE",
+    "/THIRD_PARTY_NOTICES.md",
+    "/CHANGELOG.md",
+    "/CONTRIBUTING.md",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "e2e: runs the 36-zone example end to end (minutes)",
+    "activitysim: needs ActivitySim 1.5.1 installed (the `verify` extra)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]

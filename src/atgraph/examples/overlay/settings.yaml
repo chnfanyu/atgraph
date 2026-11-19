@@ -1,0 +1,13 @@
+# Settings layered over the example's own configuration: name this directory first with -c.
+# The example's files are used as they are.  These are the settings ActivitySim 1.5.1 needs
+# in addition to run the example.
+inherit_settings: True
+
+# Every household of the input table.
+households_sample_size: 0
+
+# The example's settings files are not written for the settings check of version 1.5.1.
+check_model_settings: False
+
+# Shadow pricing of the school and workplace location models.  The example's own default is off.
+# use_shadow_pricing: True

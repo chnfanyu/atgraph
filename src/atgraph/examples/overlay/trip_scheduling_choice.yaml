@@ -1,0 +1,6 @@
+# Version 1.5.1 needs the column of the chosen schedule kept while this step runs.
+inherit_settings: True
+
+compute_settings:
+  protect_columns:
+    - schedule_id
