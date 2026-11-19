@@ -144,8 +144,14 @@ def execute(
     keep_states=False,
     resume=False,
     log=print,
+    trip_scheduling_chunks=None,
 ):
-    """Run the model of ``configs`` on ``data`` into ``output``; returns the manifest written there."""
+    """Run the model of ``configs`` on ``data`` into ``output``; returns the manifest written there.
+
+    ``trip_scheduling_chunks`` is for one purpose only, the comparison with an ActivitySim run that was made with
+    chunking: the tour ids of each chunk its trip scheduling step took before its last one.  ATGraph's own rule is
+    one chunk (ActivitySim's with chunking disabled), and the command line offers nothing else."""
+    from . import model_report as _report
     from .engine import config as _config
     from .engine.run import plan as _plan
     from .engine.run import region as _region
@@ -183,6 +189,13 @@ def execute(
             _steps.phases(models, {"school": 1, "workplace": 1})
         except ValueError as error:
             raise RunError(f"this model cannot be run yet: {error}") from None
+        refused = _report.step_problems(models, configs, data)
+        if refused:
+            raise RunError(
+                "the configuration of these steps cannot be run yet:\n  - "
+                + "\n  - ".join(f"{name}: {reason}" for name, reason in refused.items())
+                + "\n`atgraph doctor -c` reports the same for a model before it is run."
+            )
         if expect != "off":
             reasons = _support.problems(configs, expect)
             if reasons:
@@ -198,7 +211,9 @@ def execute(
         if not store.exists():
             count = f"{len(skim_files)} OMX file{'s' if len(skim_files) != 1 else ''}"
             log(f"skims        reading {count} into the skim store (once; later runs reuse it)")
-        plan, summary = _plan.make(configs, data, store, shard_count, seed=seed)
+        plan, summary = _plan.make(
+            configs, data, store, shard_count, seed=seed, trip_scheduling_chunks=trip_scheduling_chunks
+        )
         saved = work / "PLAN.json"
         if resume and saved.is_file() and json.loads(saved.read_text()) != json.loads(json.dumps(plan)):
             raise RunError(
@@ -233,7 +248,13 @@ def execute(
             started=_timestamp(t_start),
             finished=_timestamp(t_end),
             wall_clock_seconds=round(t_end - t_start, 1),
-            command={"expect": expect, "workers": worker_count, "shards": shard_count, "seed": int(plan["seed"])},
+            command={
+                "expect": expect,
+                "workers": worker_count,
+                "shards": shard_count,
+                "seed": int(plan["seed"]),
+                **({"trip_scheduling_chunks": summary["trip_scheduling_chunks"]} if trip_scheduling_chunks else {}),
+            },
             model={
                 "steps": list(models),
                 "households": summary["households"],
@@ -255,6 +276,14 @@ def execute(
         if not keep_states:
             remove_states(work)
         return result
+    except RunError:
+        raise
+    except Exception as error:  # a step that failed: the traceback goes to the run's log, the reason to the user
+        record_line.exception("the run failed")
+        raise RunError(
+            f"{type(error).__name__}: {error}\nThe run stopped. The full record is in {work / 'log' / 'run.log'}; "
+            f"the phases that were completed are kept, so the run can be continued with --resume."
+        ) from error
     finally:
         logging.captureWarnings(False)
         logging.getLogger().removeHandler(handler)

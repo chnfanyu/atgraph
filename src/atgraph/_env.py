@@ -42,11 +42,12 @@ def differing(environ=None):
     return {name: (environ.get(name), value) for name, value in SETTINGS.items() if environ.get(name) != value}
 
 
-def ensure(argv):
+def ensure(argv, command=("-m", "atgraph")):
     """Make the settings hold for this process and its children; ``argv`` is the command line to restart with.
 
     Returns when they already hold.  Otherwise the interpreter is replaced by a new one started with the
-    settings (once: a second mismatch after the restart is an error, never a loop).
+    settings (once: a second mismatch after the restart is an error, never a loop).  ``command`` is what the new
+    interpreter runs before ``argv``: this package's command line, or the path of a script that calls ``ensure``.
     """
     if not differing():
         return
@@ -57,7 +58,7 @@ def ensure(argv):
     os.environ[MARKER] = "1"
     sys.stdout.flush()
     sys.stderr.flush()
-    os.execv(sys.executable, [sys.executable, "-m", "atgraph", *argv])
+    os.execv(sys.executable, [sys.executable, *command, *argv])
 
 
 def in_force():

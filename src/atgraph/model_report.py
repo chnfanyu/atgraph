@@ -156,6 +156,22 @@ def _configuration(name, configs, data):
     return None
 
 
+def step_problems(models, configs, data=None):
+    """{step: why its configuration cannot be read} for the supported steps among ``models``; empty when every
+    step's configuration is read as the engine reads it in a run.  ``configs``: the configuration directories."""
+    from .engine import config as _config
+    from .engine.run import steps as _steps
+
+    loaded = _config.Configs([str(Path(c)) for c in configs])
+    problems = {}
+    for name in models:
+        if _steps.supported(name):
+            reason = _configuration(name, loaded, None if data is None else str(data))
+            if reason is not None:
+                problems[name] = reason
+    return problems
+
+
 def report(configs, data=None):
     """The report of the model in the configuration directories ``configs`` (in precedence order).  With ``data``
     (the data directory) the steps that read input tables are checked too."""
