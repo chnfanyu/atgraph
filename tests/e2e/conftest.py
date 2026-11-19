@@ -1,6 +1,7 @@
 """The 36-zone example, fetched once, and the runs the end-to-end tests share."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -70,8 +71,32 @@ def fingerprints():
     return json.loads(FINGERPRINTS.read_text())
 
 
+def _need(condition, reason):
+    """Skip the test when ``condition`` does not hold; fail it where the checks must be complete
+    (ATGRAPH_REQUIRE_VERIFIED=1, as tools/ci.sh sets it for the installed wheel)."""
+    if not condition:
+        if os.environ.get("ATGRAPH_REQUIRE_VERIFIED") == "1":
+            pytest.fail(reason)
+        pytest.skip(reason)
+
+
 @pytest.fixture(scope="session")
 def verified_environment():
+    """The fingerprints are the outputs of the verified environments: only there can they be compared."""
     from atgraph import doctor
 
-    return bool(doctor.report(check_clocks=False)["verified_environment"])
+    report = doctor.report(check_clocks=False)
+    _need(report["verified_environment"], "not a verified environment: " + "; ".join(report["why_not"]))
+
+
+@pytest.fixture(scope="session")
+def run_settings():
+    """A test that computes in this process and compares bits with a run needs the run's numerical settings here."""
+    from atgraph import _env
+
+    missing = sorted(_env.differing())
+    _need(
+        not missing,
+        f"the numerical settings of a run are not in force in this process ({', '.join(missing)}): "
+        "start pytest from the command line",
+    )

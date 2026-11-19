@@ -20,6 +20,13 @@ $ atgraph doctor
 
 `requirements/py310.txt` pins the verified environment. `atgraph doctor` must end with "a verified environment";
 otherwise the fingerprint tests are skipped, because another version of a numerical library may round differently.
+In the fresh environment `tools/ci.sh` makes they are never skipped: there a skip is a failure.
+
+`pytest` runs the tests with the numerical settings of a run: one thread per process, the same CPU instructions
+on every processor, a fixed hash seed. The test configuration loads `atgraph.testing`, which restarts pytest once
+with them. Some tests compute in the test process and compare bits with a run, and without the settings they
+would differ on a processor with AVX-512. Start pytest from the command line; under an editor's own test runner
+those tests are skipped and say why.
 
 To compare with ActivitySim, install it into the same environment: `pip install -e '.[verify]'`.
 
@@ -36,7 +43,7 @@ $ tools/ci.sh           # and: build the wheel, install it into a fresh environm
 | `tests/unit` | the pieces: comparison rules, records, the import wall, the hygiene check | seconds |
 | `tests/contract` | the public interface: commands, arguments, exit statuses, file formats | seconds |
 | `tests/e2e` | the 36-zone example end to end: fingerprints, a household explained, every chooser of a shard | minutes |
-| `atgraph verify` | everything on [the validation page](../validation/index.md) | about half an hour on arc-36 |
+| `atgraph verify` | everything on [the validation page](../validation/index.md) | {{ arc36_verify_time }} on arc-36, with ActivitySim's run |
 
 Run `atgraph verify` on arc-36, with `--activitysim`, before a change to the engine or to the expectation code is
 merged. The larger examples are for releases.

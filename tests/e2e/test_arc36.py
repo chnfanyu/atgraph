@@ -40,8 +40,6 @@ def test_a_run_writes_what_activitysim_writes(run, level):
 
 @pytest.mark.parametrize("level", ["off", "stage3"])
 def test_the_outputs_have_their_fingerprints(run, level, fingerprints, verified_environment):
-    if not verified_environment:
-        pytest.skip("the fingerprints are those of the verified environments (see `atgraph doctor`)")
     manifest = manifest_of(run(level))
     assert manifest["inputs"] == fingerprints["inputs"]
     assert manifest["outputs"] == fingerprints[level]["outputs"]
@@ -146,7 +144,7 @@ def test_a_household_explained(run, level):
             assert abs(sum(trip["modes"].values()) - 1.0) < 1e-9
 
 
-def test_every_chooser_of_every_step_can_be_explained(run):
+def test_every_chooser_of_every_step_can_be_explained(run, run_settings):
     """One shard, every household: every step's records are consistent, and as many as the step has choosers."""
     import warnings
 
@@ -217,7 +215,7 @@ def test_every_chooser_of_every_step_can_be_explained(run):
     assert sum(found for found, _ in counts.values()) > 200_000
 
 
-def test_a_shard_is_the_sum_of_its_households(run):
+def test_a_shard_is_the_sum_of_its_households(run, run_settings):
     """The level's code on every tour of a shard gives the shard's tables of the run, bit for bit; on two halves of
     the households it gives two parts that add up to them."""
     import warnings

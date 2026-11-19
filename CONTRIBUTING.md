@@ -6,8 +6,8 @@ Thank you for looking into the code. This page is the short version; the documen
 ## The rule that comes first
 
 **A change must not change a result unless that is its stated purpose.** The repository stores
-fingerprints of the outputs of the 36-zone example (`tests/e2e/fingerprints/`). The end-to-end
-tests compare every run against them, so a change that moves a single choice, or a single bit of an
+fingerprints of the outputs of the 36-zone example (`tests/e2e/arc36_fingerprints.json`). The
+end-to-end tests compare every run against them, so a change that moves a single choice, or a single bit of an
 expected trip table, turns the tests red. If a result is meant to change, update the fingerprints
 in a commit of their own and say why in its message.
 
