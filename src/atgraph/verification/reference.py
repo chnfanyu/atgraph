@@ -1,6 +1,6 @@
 """ActivitySim itself, run as the reference of a comparison.
 
-    python -m atgraph.verify.reference run -c CONFIGS [-c MORE ...] -d DATA -o OUTPUT
+    python -m atgraph.verification.reference run -c CONFIGS [-c MORE ...] -d DATA -o OUTPUT
 
 The arguments are ActivitySim's own; they are passed on to its command line unchanged.  ``atgraph verify`` starts
 this module in a process of its own, so ActivitySim is never imported into ATGraph.
@@ -48,7 +48,7 @@ def start(configs, data, output, log_file, environment=None):
     signal that stopped the process) and the peak resident memory of the process, in bytes."""
     from .. import _env
 
-    command = [sys.executable, "-m", "atgraph.verify.reference", "run"]
+    command = [sys.executable, "-m", "atgraph.verification.reference", "run"]
     for directory in configs:
         command += ["-c", str(directory)]
     command += ["-d", str(data), "-o", str(output)]

@@ -4,7 +4,7 @@ import ast
 
 import pytest
 
-from atgraph.verify import reference
+from atgraph.verification import reference
 
 SOURCE = """
 def component(state, tours, schedules, skims):

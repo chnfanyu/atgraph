@@ -125,7 +125,7 @@ def table(report):
 
 def run(args):
     from .._version import __version__
-    from ..verify import run as verification
+    from ..verification import run as verification
     from .run import cpu_list
 
     print(f"ATGraph {__version__}")

@@ -96,7 +96,7 @@ def _rows_of_state(table, household):
 
 def against_output(output, tables, household):
     """{table: its comparison} of the household's rows in the replay's ``tables`` and in the run's output files."""
-    from ..verify import compare as _compare
+    from ..verification import compare as _compare
 
     out = {}
     for path in sorted(Path(output).glob("final_*.csv")):

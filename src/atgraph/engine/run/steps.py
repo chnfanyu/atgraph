@@ -80,7 +80,7 @@ class Context:
 def _keep(ctx, name, result, model=None):
     """The step's whole result (its batches, probabilities and uniforms) for a caller that asks for it: the expectation
     levels read the probability surfaces of #24-#31 off the steps' own results (``atgraph.expect.base``), and
-    ``atgraph.explain`` shows a household's part of every step's.  ``name`` None: the step that is running."""
+    ``atgraph.explanation`` shows a household's part of every step's.  ``name`` None: the step that is running."""
     if ctx.results is not None:
         name = ctx.step if name is None else name
         ctx.results[name] = result

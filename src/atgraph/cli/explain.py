@@ -112,7 +112,7 @@ def behind(record):
 
 
 def run(args):
-    from ..explain import household as _household
+    from ..explanation import household as _household
 
     try:
         with warnings.catch_warnings():  # the libraries' notices about their future versions are not the user's
@@ -121,9 +121,11 @@ def run(args):
     except _household.ExplainError as error:
         print(f"atgraph explain: {error}", file=sys.stderr)
         return 1
+    checks = record["replay_equals_run"]
+    same = all(v["verdict"] == "IDENTICAL" for v in checks.values())
     if args.json:
         print(json.dumps(record, indent=1))
-        return 0
+        return 0 if same else 1
     home = "" if record["home_zone"] is None else f", home zone {record['home_zone']}"
     persons = f"{record['persons']} person{'s' if record['persons'] != 1 else ''}"
     print(f"household {record['household']}   {persons}{home}   seed {record['seed']}, expectation {record['level']}")
@@ -138,8 +140,6 @@ def run(args):
             for line in behind(record):
                 print(line)
         print()
-    checks = record["replay_equals_run"]
-    same = all(v["verdict"] == "IDENTICAL" for v in checks.values())
     parts = ", ".join(f"{name} {v['rows']} row{'s' if v['rows'] != 1 else ''}" for name, v in checks.items())
     verdict = "identical to the output tables" if same else "DIFFERENT from the output tables"
     print(f"this replay is the run: {parts}: {verdict}")

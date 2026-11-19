@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from atgraph.verify import compare
+from atgraph.verification import compare
 
 
 def frame(**columns):

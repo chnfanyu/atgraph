@@ -77,7 +77,7 @@ def test_a_run_refuses_an_output_directory_that_is_in_use(run, example):
 def test_a_household_explained(run, level):
     import pandas as pd
 
-    from atgraph.explain import household
+    from atgraph.explanation import household
 
     output = run(level)
     trips = pd.read_csv(output / "final_trips.csv", usecols=["household_id", "trip_count"])
@@ -104,7 +104,7 @@ def test_every_chooser_of_every_step_can_be_explained(run):
     import warnings
 
     from atgraph.engine.run import region
-    from atgraph.explain import views
+    from atgraph.explanation import views
 
     class Everyone(views.Members):
         def ids(self, table):
@@ -178,7 +178,7 @@ def test_a_shard_is_the_sum_of_its_households(run):
     import numpy as np
 
     from atgraph.expect import replay as tables_file
-    from atgraph.explain import household
+    from atgraph.explanation import household
 
     output = run("stage3")
     with warnings.catch_warnings():

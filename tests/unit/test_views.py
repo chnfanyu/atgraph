@@ -2,7 +2,7 @@
 
 import pytest
 
-from atgraph.explain import views
+from atgraph.explanation import views
 
 
 def record(probabilities, chosen, draw):

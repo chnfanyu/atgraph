@@ -2,7 +2,7 @@
 
 * Every import in ``atgraph/engine`` is relative, or names the standard library or one of the engine's
   numerical libraries.  The engine never imports the rest of ATGraph.
-* Nothing in the package imports ActivitySim, except ``atgraph.verify.reference``, which runs ActivitySim as
+* Nothing in the package imports ActivitySim, except ``atgraph.verification.reference``, which runs ActivitySim as
   the reference of a comparison in a process of its own and imports it only inside the functions that run
   there.
 * No dynamic import from a file path anywhere in the package.
@@ -25,7 +25,7 @@ import atgraph
 PACKAGE = Path(atgraph.__file__).resolve().parent
 ENGINE = PACKAGE / "engine"
 ENGINE_LIBRARIES = {"numpy", "pandas", "pyarrow", "yaml", "h5py", "openmatrix", "numba"}
-REFERENCE_LAUNCHER = PACKAGE / "verify" / "reference.py"
+REFERENCE_LAUNCHER = PACKAGE / "verification" / "reference.py"
 
 
 def _files(directory):

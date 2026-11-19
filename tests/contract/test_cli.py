@@ -78,7 +78,7 @@ def test_example_lists_the_examples():
 
 
 def test_a_reference_run_that_fails_reports_its_status_and_memory(tmp_path):
-    from atgraph.verify import reference
+    from atgraph.verification import reference
 
     status, peak = reference.start([tmp_path / "configs"], tmp_path / "data", tmp_path / "out", tmp_path / "log.txt")
     assert status != 0 and peak > 0
@@ -87,3 +87,33 @@ def test_a_reference_run_that_fails_reports_its_status_and_memory(tmp_path):
     assert "signal 15" in reference.failure(-15, peak, "log.txt")
     killed = reference.failure(-9, 6 * 2**30, "log.txt")
     assert "6.0 GB" in killed and "without --activitysim" in killed
+
+
+def test_the_python_interface_exports():
+    import atgraph
+
+    assert set(atgraph.__all__) == {"Error", "Run", "__version__", "explain", "open_run", "run", "verify"}
+    assert issubclass(atgraph.Error, Exception)
+
+
+def test_the_python_interface_passes_its_arguments_to_the_command_line():
+    from atgraph import api
+
+    assert api._model("configs", "data") == ["-c", "configs", "-d", "data"]
+    assert api._model(["overlay", "configs"], "data") == ["-c", "overlay", "-c", "configs", "-d", "data"]
+    options = api._options(workers=4, shards=None, cache_dir="skims", keep_states=True, resume=False)
+    assert options == ["--workers", "4", "--cache-dir", "skims", "--keep-states"]
+    assert api._cpus(None) is None and api._cpus("0-3") == "0-3" and api._cpus([0, 2, 4]) == "0,2,4"
+
+
+def test_the_python_interface_reports_failures_as_errors(tmp_path):
+    import atgraph
+
+    with pytest.raises(atgraph.Error, match="expect must be one of"):
+        atgraph.run("configs", "data", tmp_path / "out", expect="stage9")
+    with pytest.raises(atgraph.Error, match="run_manifest.json"):
+        atgraph.open_run(tmp_path)
+    with pytest.raises(atgraph.Error, match="atgraph run"):
+        atgraph.run(tmp_path / "no_configs", tmp_path / "no_data", tmp_path / "out", quiet=True)
+    with pytest.raises(atgraph.Error, match="atgraph explain"):
+        atgraph.explain(tmp_path, household=1)

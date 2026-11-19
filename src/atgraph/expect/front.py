@@ -19,8 +19,8 @@ stands in.  After #27:
 
 After #29 the first two are the run's own draws, and only the third remains.
 
-No table of a level may depend on a placeholder: ``atgraph.verify.boundary`` changes them and requires the same tables
-bit for bit.  #28's surface comes from the step's own function, which also draws; that draw is not used.
+No table of a level may depend on a placeholder: ``atgraph.verification.boundary`` changes them and requires the same
+tables bit for bit.  #28's surface comes from the step's own function, which also draws; that draw is not used.
 
 Two details of the arithmetic follow the run that stops here, not a complete run (float rounding only):
 
@@ -29,7 +29,7 @@ Two details of the arithmetic follow the run that stops here, not a complete run
 * #29's patterns are padded to the leg's own count.  A complete run's step pads to its batch's widest leg.
 
 ``order`` and ``widths`` give a complete run's values instead.  With them the tables here equal the complete run's
-bit for bit, which is the first test of ``atgraph.verify.boundary``.
+bit for bit, which is the first test of ``atgraph.verification.boundary``.
 """
 
 from __future__ import annotations

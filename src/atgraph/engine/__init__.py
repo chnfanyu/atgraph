@@ -7,7 +7,7 @@ the same choices, so every choice is the one ActivitySim makes, row for row.
 Import wall (enforced by ``tests/unit/test_import_wall.py``): modules here import only the standard
 library, numpy, pandas, pyarrow, pyyaml, h5py, openmatrix, numba and this package (relative imports).
 ActivitySim itself is never imported.  No absolute paths, no user or machine names.  The rest of
-ATGraph (``expect``, ``verify``, ``explain``, ``cli``) may import the engine; the engine never imports
+ATGraph (``expect``, ``verification``, ``explanation``, ``cli``) may import the engine; the engine never imports
 them.
 
 Layout:

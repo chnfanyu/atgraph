@@ -40,7 +40,7 @@ wheel from another directory.
   example or build small tables in code.
 - **No machine-specific paths, names or addresses** anywhere, including examples and tests.
 - **Every comparison comes with a control that must fail.** A referee that cannot fail proves
-  nothing; see `src/atgraph/verify/`.
+  nothing; see `src/atgraph/verification/`.
 - **Docstrings say what the code does and which ActivitySim behaviour it reproduces**, by naming
   the ActivitySim function. They do not tell the history of the code.
 - Formatting and linting are done by `ruff` with the settings in `pyproject.toml`.

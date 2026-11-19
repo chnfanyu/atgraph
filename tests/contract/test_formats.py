@@ -3,7 +3,7 @@
 import json
 
 from atgraph import execution, manifest
-from atgraph.verify import run as verification
+from atgraph.verification import run as verification
 
 
 def test_format_names():
