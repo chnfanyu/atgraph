@@ -18,7 +18,7 @@ options:
                         results
   --shards N            shards of the household list (default: about 6,600 households each)
   --seed N              the base seed (default: the settings' rng_base_seed)
-  --cache-dir DIR       where the skim store is kept (default: a directory in the user cache)
+  --cache-dir DIR       where skim stores are kept (default: the user cache)
   --cpus LIST           pin the workers to these CPUs, for example 0-15
   --keep-states         keep the large working files: each shard's state after each phase, and the
                         level's tables

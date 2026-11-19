@@ -37,8 +37,19 @@ def test_the_cache_follows_the_skim_files(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     skims = tmp_path / "skims.omx"
     skims.write_bytes(b"1234")
-    first = execution.default_cache([skims])
+    first = execution.skim_store_path([skims])
     assert first.parent == tmp_path / "cache" / "atgraph"
-    assert execution.default_cache([skims]) == first
+    assert execution.skim_store_path([skims]) == first
     skims.write_bytes(b"12345")
-    assert execution.default_cache([skims]) != first
+    assert execution.skim_store_path([skims]) != first
+
+
+def test_one_cache_directory_holds_the_stores_of_several_models(tmp_path):
+    small, large = tmp_path / "a" / "skims.omx", tmp_path / "b" / "skims.omx"
+    for path, content in ((small, b"12"), (large, b"123456")):
+        path.parent.mkdir()
+        path.write_bytes(content)
+    cache = tmp_path / "cache"
+    stores = {execution.skim_store_path([path], cache) for path in (small, large)}
+    assert len(stores) == 2
+    assert {store.parent for store in stores} == {cache.resolve()}

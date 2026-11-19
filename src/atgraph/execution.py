@@ -116,15 +116,19 @@ def default_workers(shards):
     return max(1, min(int(shards), (os.cpu_count() or 2) // 2))
 
 
-def default_cache(skim_files):
-    """Where the skim store of these OMX files is kept between runs: the user's cache directory, under a name
-    made from the files' names, sizes and modification times (a changed file gets a new store)."""
+def skim_store_path(skim_files, cache=None):
+    """Where the skim store of these OMX files is kept between runs: in the directory ``cache`` (default: the
+    user's cache directory), under a name made from the files' names, sizes and modification times.  One cache
+    directory holds the stores of any number of models, and a changed file gets a new store."""
     digest = hashlib.sha256()
     for path in sorted(Path(p) for p in skim_files):
         stat = path.stat()
         digest.update(f"{path.name}\0{stat.st_size}\0{stat.st_mtime_ns}\n".encode())
-    root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
-    return root / "atgraph" / f"skims-{digest.hexdigest()[:16]}"
+    if cache:
+        root = Path(cache).resolve()
+    else:
+        root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "atgraph"
+    return root / f"skims-{digest.hexdigest()[:16]}"
 
 
 def _timestamp(seconds):
@@ -222,7 +226,7 @@ def execute(
         order = _plan.household_order(configs, data)
         shard_count = int(shards) if shards else default_shards(len(order))
         skim_files = _plan.skim_files(configs, data)
-        store = Path(cache).resolve() if cache else default_cache(skim_files)
+        store = skim_store_path(skim_files, cache)
         store.parent.mkdir(parents=True, exist_ok=True)
         if not store.exists():
             count = f"{len(skim_files)} OMX file{'s' if len(skim_files) != 1 else ''}"

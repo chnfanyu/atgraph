@@ -59,7 +59,7 @@ def add_parser(commands):
     parser.add_argument("--workers", type=int, default=None, metavar="N", help="worker processes")
     parser.add_argument("--shards", type=int, default=None, metavar="N", help="shards of the household list")
     parser.add_argument("--seed", type=int, default=None, metavar="N", help="the base seed")
-    parser.add_argument("--cache-dir", default=None, metavar="DIR", help="where the skim store is kept")
+    parser.add_argument("--cache-dir", default=None, metavar="DIR", help="where skim stores are kept")
     parser.add_argument("--cpus", default="", metavar="LIST", help="pin the workers to these CPUs, for example 0-15")
     return parser
 

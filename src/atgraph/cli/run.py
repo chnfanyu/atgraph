@@ -59,7 +59,7 @@ def add_parser(commands):
         "--cache-dir",
         default=None,
         metavar="DIR",
-        help="where the skim store is kept (default: a directory in the user cache)",
+        help="where skim stores are kept (default: the user cache)",
     )
     parser.add_argument("--cpus", default="", metavar="LIST", help="pin the workers to these CPUs, for example 0-15")
     parser.add_argument(

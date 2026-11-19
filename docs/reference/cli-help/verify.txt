@@ -23,5 +23,5 @@ options:
   --workers N           worker processes
   --shards N            shards of the household list
   --seed N              the base seed
-  --cache-dir DIR       where the skim store is kept
+  --cache-dir DIR       where skim stores are kept
   --cpus LIST           pin the workers to these CPUs, for example 0-15

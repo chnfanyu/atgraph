@@ -34,6 +34,10 @@ On the first run with a set of skim files, ATGraph reads the OMX files once into
 it in the cache directory; later runs with the same files reuse it. The store holds every matrix's values bit for
 bit, as the 32-bit floats ActivitySim reads, in files that the workers map into memory instead of loading.
 
+One cache directory holds the stores of any number of models: each store is named after its OMX files (their
+names, sizes and modification times), so a changed file gets a new store. A store is about as large as the
+matrices it holds, uncompressed; delete a store you no longer need, and it is built again when it is needed.
+
 ## An interrupted run
 
 Every shard's tables are saved after every phase of the run. `--resume` with the same arguments finds them and
