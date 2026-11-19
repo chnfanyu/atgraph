@@ -469,6 +469,27 @@ table.table th {
   margin-left: 0;
 }
 
+/* a policy's effect: the two figures tools/make_policy_figure.py writes */
+.at-policy {
+  margin: 1.5rem 0 2rem;
+}
+
+.at-policy svg {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+}
+
+.at-policy figcaption {
+  max-width: 44rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  color: var(--at-soft);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .at-choice .at-seg,
   .at-choice .at-draw {

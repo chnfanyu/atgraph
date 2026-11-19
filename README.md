@@ -32,6 +32,16 @@ matrices hold expected trips: the mean of what simulating those steps would give
 | `stage3` (default) | through trip destination | and the last stop of each tour leg |
 | `stage4` | through trip destination | and the first stop of each leg with two stops |
 
+What that buys shows when a policy is compared with the base model, both run with the same seed. Simulated,
+the comparison is a count of the trips that happened to change; at a level it is a difference of probabilities,
+with the same mean.
+
+![A policy's effect on the walk trips between every pair of zones of the 36-zone example, as one pair of runs shows it, against the best estimate: simulated, the dots scatter widely; at stage3 they lie close to the diagonal](docs/_static/policy-cells.svg)
+
+Each dot is a pair of zones. Simulated, one pair of runs is off the best estimate by <!--n:policy36_cells_sim_rms-->3.0<!--/n--> walk trips, root
+mean square; at `stage3`, by <!--n:policy36_cells_stage3_rms-->1.3<!--/n-->. [Comparing a policy with the base model](docs/user-guide/comparing-a-policy.md)
+has the measurements and the scripts to compute them again.
+
 **Explain a household.** For any household of a finished run, every choice it made: the alternatives,
 their probabilities, the random number drawn and the alternative it selects.
 

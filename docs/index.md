@@ -34,6 +34,16 @@ trips: the mean of what simulating those steps would give, without their noise.
 Each small square is one of the model's {{ model_steps }} steps, in order; point at one for its name.
 [More about the levels](user-guide/expectation-levels.md).
 
+What that buys shows when a policy is compared with the base model. Simulated, the comparison is a count of the
+trips that happened to change; at a level it is a difference of probabilities, with the same mean.
+
+```{include} _policy-cells.md
+```
+
+Simulated, one pair of runs is off the best estimate by {{ policy36_cells_sim_rms }} walk trips between two zones,
+root mean square; at `stage3`, by {{ policy36_cells_stage3_rms }}.
+[Comparing a policy with the base model](user-guide/comparing-a-policy.md) has the measurements and the scripts.
+
 ## Explain a household
 
 For any household of a finished run: every choice it made, with the alternatives, their probabilities, the random

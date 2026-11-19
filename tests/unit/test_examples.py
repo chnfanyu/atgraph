@@ -42,8 +42,8 @@ def test_the_policy_changes_two_rows_and_nothing_else(tmp_path):
     assert done.returncode == 0, done.stderr
     changed = (tmp_path / "overlay_walk_time" / "trip_mode_choice_coeffs.csv").read_text().splitlines()
     original = COEFFICIENTS.splitlines()
-    assert changed[2] == "c_walkTimeShort,-0.11115,-0.038160"
-    assert changed[3] == "c_walkTimeLong,-0.1389375,0.0"
+    assert changed[2] == "c_walkTimeShort,-0.06669,-0.022896"
+    assert changed[3] == "c_walkTimeLong,-0.0833625,0.0"
     assert [line for k, line in enumerate(changed) if k not in (2, 3)] == [
         line for k, line in enumerate(original) if k not in (2, 3)
     ]
