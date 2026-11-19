@@ -63,6 +63,13 @@ class Quiet:
         pass
 
 
+def verdict(checks, controls):
+    """PASS, FAIL or INVALID from the comparisons made and the planted differences they were given."""
+    if not all(control["caught"] for control in controls):
+        return "INVALID"
+    return "PASS" if checks and all(check["verdict"] == "PASS" for check in checks) else "FAIL"
+
+
 def _saved(path):
     return json.loads(Path(path).read_text()) if Path(path).is_file() else None
 
@@ -326,12 +333,10 @@ def verify(
                 controls.append(dict(id="stage1_planted_probability", caught=leaf["control_planted_p30"]["caught"]))
 
     timed("comparisons", "comparisons", comparisons)
-    caught = all(c["caught"] for c in controls)
-    passed = all(c["verdict"] == "PASS" for c in checks)
     report = dict(
         format=FORMAT,
         atgraph_version=__version__,
-        verdict="INVALID" if not caught else ("PASS" if passed else "FAIL"),
+        verdict=verdict(checks, controls),
         levels=levels,
         reference=reference_record,
         checks=checks,

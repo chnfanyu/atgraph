@@ -66,3 +66,13 @@ def test_matrix_files_are_named_by_their_content(tmp_path):
     a, b, c = (manifest.file_record(tmp_path / name) for name in ("a.omx", "b.omx", "c.omx"))
     assert "sha256" not in a
     assert a["content_sha256"] == b["content_sha256"] != c["content_sha256"]
+
+
+def test_the_verdict_of_a_verification():
+    passed, failed = {"verdict": "PASS"}, {"verdict": "FAIL"}
+    caught, missed = {"caught": True}, {"caught": False}
+    assert verification.verdict([passed, passed], [caught, caught]) == "PASS"
+    assert verification.verdict([passed, failed], [caught]) == "FAIL"
+    assert verification.verdict([passed, passed], [caught, missed]) == "INVALID"
+    assert verification.verdict([failed], [missed]) == "INVALID"
+    assert verification.verdict([], [caught]) == "FAIL"
