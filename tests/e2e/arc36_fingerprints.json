@@ -1,0 +1,226 @@
+{
+ "example": "arc-36",
+ "inputs": {
+  "configs": [
+   {
+    "directory": "overlay",
+    "files": 3,
+    "sha256": "37dccfe8a16d58ae608bfe7d265994fd056531315b3e84d4fda559c314208346"
+   },
+   {
+    "directory": "configs",
+    "files": 153,
+    "sha256": "46f0b3e99eb1caf7dddcf60fad085dc783b2c3a1aab9aa17f4d579f656c074c2"
+   }
+  ],
+  "tables": {
+   "households.csv": {
+    "bytes": 2090444,
+    "sha256": "967882761a9c4d281886b1e8f5691f51d4ea38e00463c30e1efd3fa063246c79"
+   },
+   "persons.csv": {
+    "bytes": 5388897,
+    "sha256": "f26a73da31d5a8205e2e5656c6d9c0facc562d4b5703be7a53f5a0f7393ac691"
+   },
+   "land_use.csv": {
+    "bytes": 5925,
+    "sha256": "2a73787e5ceac05e95bd99bfb933d3118137ce8a8d14fcf25afde9f5a4faed76"
+   }
+  },
+  "skims": {
+   "skims.omx": {
+    "bytes": 3320231,
+    "sha256": "4da51855e9bbfd2150649d118ee5006d93774539a465ef84f537cc25218f4309"
+   }
+  }
+ },
+ "off": {
+  "outputs": {
+   "data_dict.csv": {
+    "bytes": 19454,
+    "sha256": "126867fd67a261d2b759a846ae073d94e5d5c469f5a9367292633a95f2b15959"
+   },
+   "data_dict.txt": {
+    "bytes": 32716,
+    "sha256": "5848606fd72217e6fca902780ff0f647f81a4c2677bfd43477247435ac610c89"
+   },
+   "final_accessibility.csv": {
+    "bytes": 5566,
+    "sha256": "c193b2e14d503b7754c22f164a9ad4f1ad3fa5400545cfec90956d44fff4b891"
+   },
+   "final_checkpoints.csv": {
+    "bytes": 9758,
+    "sha256": "7f26bc1b1dcfeacf714fb3565f272d3bd905140e09a30d849d33d2dbea7be126"
+   },
+   "final_households.csv": {
+    "bytes": 5103532,
+    "sha256": "578900bab1af1364e6d29506bc3e41fde49224a317b96e422a7a43c0c4d2afd2"
+   },
+   "final_joint_tour_participants.csv": {
+    "bytes": 370761,
+    "sha256": "eb4ea1d05be535244a1837a7db13ab3123be9aafb35fa794e2807ca1c60497eb"
+   },
+   "final_land_use.csv": {
+    "bytes": 7230,
+    "sha256": "acc51b5753ef5114f8b7fcb96a12bc4462881793d40a288e6b1510d18090fabe"
+   },
+   "final_persons.csv": {
+    "bytes": 36074684,
+    "sha256": "c0b70ae305bb4b9600994b3977f7ed735ec12862a725a097cdbf4de27e37c2f4"
+   },
+   "final_tours.csv": {
+    "bytes": 16108207,
+    "sha256": "abd99786b58c17fe9688ddf9276a9ff33a07339fcff6b11c3de42ad2b269f3bd"
+   },
+   "final_trips.csv": {
+    "bytes": 23756973,
+    "sha256": "f38a6503880d7bc59b3cd656472c1a4979e870c2807b7b6932f11cc99e8aaf07"
+   },
+   "skim_usage.txt": {
+    "bytes": 4641,
+    "sha256": "5df65361161fd54ccae7b5db9c25f48ceb178cf2b26e5d8ed103ed731ddb1593"
+   },
+   "trips_am.omx": {
+    "bytes": 61465,
+    "content_sha256": "704320333a5f71c922b87df5047fb3cca6723e65f4f964b25d19fe0c23dbea45"
+   },
+   "trips_ea.omx": {
+    "bytes": 55424,
+    "content_sha256": "c1b7c0000ddf4fda347dd08a17bfae4404af3387490ed97faa981b10cf33e348"
+   },
+   "trips_ev.omx": {
+    "bytes": 65431,
+    "content_sha256": "316727c21caae4682371903f715576dfa80323a70c1ab82db180275ead9b56a5"
+   },
+   "trips_md.omx": {
+    "bytes": 60794,
+    "content_sha256": "009bcd4a5d9490fbc6bca8afe9a128c871f35aa574eb270c34d966be6c4b4578"
+   },
+   "trips_pm.omx": {
+    "bytes": 62665,
+    "content_sha256": "c4067b42eb65d362db5d2fdaaad8929e8ad2d921118c3ef1451574508d1a39ec"
+   }
+  }
+ },
+ "made_with": {
+  "off": {
+   "atgraph": "0.1.0.dev0",
+   "python": "3.10.20",
+   "packages": {
+    "h5py": "3.16.0",
+    "llvmlite": "0.49.0",
+    "numba": "0.67.0",
+    "numexpr": "2.14.1",
+    "numpy": "1.25.2",
+    "openmatrix": "0.3.5.0",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.3",
+    "tables": "3.10.1"
+   },
+   "shards": 4,
+   "seed": 0
+  },
+  "stage3": {
+   "atgraph": "0.1.0.dev0",
+   "python": "3.10.20",
+   "packages": {
+    "h5py": "3.16.0",
+    "llvmlite": "0.49.0",
+    "numba": "0.67.0",
+    "numexpr": "2.14.1",
+    "numpy": "1.25.2",
+    "openmatrix": "0.3.5.0",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "pyyaml": "6.0.3",
+    "tables": "3.10.1"
+   },
+   "shards": 4,
+   "seed": 0
+  }
+ },
+ "stage3": {
+  "outputs": {
+   "data_dict.csv": {
+    "bytes": 17846,
+    "sha256": "169161203990879057378be61f1324ed324b6b80ce9af474749ec8994b85b421"
+   },
+   "data_dict.txt": {
+    "bytes": 30286,
+    "sha256": "9e20451547fd254fc63bd348bce8922322825cb2d309f1e0b2d27af74d1610b8"
+   },
+   "final_accessibility.csv": {
+    "bytes": 5566,
+    "sha256": "c193b2e14d503b7754c22f164a9ad4f1ad3fa5400545cfec90956d44fff4b891"
+   },
+   "final_checkpoints.csv": {
+    "bytes": 7538,
+    "sha256": "e218a410479180936bb797d2454bd8e8e7e80b08816f036218008294a7b4013d"
+   },
+   "final_households.csv": {
+    "bytes": 5103532,
+    "sha256": "578900bab1af1364e6d29506bc3e41fde49224a317b96e422a7a43c0c4d2afd2"
+   },
+   "final_joint_tour_participants.csv": {
+    "bytes": 370761,
+    "sha256": "eb4ea1d05be535244a1837a7db13ab3123be9aafb35fa794e2807ca1c60497eb"
+   },
+   "final_land_use.csv": {
+    "bytes": 7230,
+    "sha256": "acc51b5753ef5114f8b7fcb96a12bc4462881793d40a288e6b1510d18090fabe"
+   },
+   "final_persons.csv": {
+    "bytes": 36074684,
+    "sha256": "c0b70ae305bb4b9600994b3977f7ed735ec12862a725a097cdbf4de27e37c2f4"
+   },
+   "final_tours.csv": {
+    "bytes": 9785693,
+    "sha256": "2d0056d75292813c1e3706c457f3a5327d9045af41809c312163a9b150c9b290"
+   },
+   "final_trips.csv": {
+    "bytes": 17565759,
+    "sha256": "349a130b3e7de3319cddd686794d26b79cab585c2319a16cb9f46a9237466654"
+   },
+   "skim_usage.txt": {
+    "bytes": 4641,
+    "sha256": "5df65361161fd54ccae7b5db9c25f48ceb178cf2b26e5d8ed103ed731ddb1593"
+   },
+   "trips_am.omx": {
+    "bytes": 99909,
+    "content_sha256": "9a1747545892d441f8b0a9c4144a15de32db4115103a743634433f92b8c79494"
+   },
+   "trips_ea.omx": {
+    "bytes": 85268,
+    "content_sha256": "4ddd16af47e8fc2e80a1b7e82a943d738372589ec620d304660d8d3b79191550"
+   },
+   "trips_ev.omx": {
+    "bytes": 103575,
+    "content_sha256": "79b59ff252a604c3c2746b2f75de150f0647e611554ea5beba76e18af5d6530f"
+   },
+   "trips_md.omx": {
+    "bytes": 95748,
+    "content_sha256": "827a8a5088a0b39cf0688ee05719870a801cc7c250bae2edc562cbc67d9ab64d"
+   },
+   "trips_pm.omx": {
+    "bytes": 100120,
+    "content_sha256": "2a2a734e8e24096c254f128d3549e98ce37d83ade21b9b0cfa2e7f2b93efa215"
+   }
+  },
+  "expectation": {
+   "level": "stage3",
+   "simulated_through": "trip_purpose_and_destination",
+   "integrated": [
+    "trip scheduling",
+    "trip departure",
+    "trip mode choice",
+    "parking location",
+    "the last stop of each tour leg"
+   ],
+   "integrated_stops": 44170,
+   "tables": 48,
+   "cells": 25904,
+   "expected_total": 296483.9126900406
+  }
+ }
+}

@@ -49,6 +49,7 @@ VERSION=$("$PY" -c 'import sys; print(f"py{sys.version_info[0]}{sys.version_info
 "$WORK/venv/bin/python" -m pip install --quiet pytest
 cp -r tests "$WORK/tests"
 cp pyproject.toml "$WORK/pyproject.toml"
+mkdir "$WORK/docs" && cp docs/front_page.json "$WORK/docs/"  # the front page's choice, checked against the software
 ( cd "$WORK" && venv/bin/python -m pytest tests/contract tests/e2e -q )
 if "$PY" -c 'import sphinx, myst_parser, pydata_sphinx_theme' 2> /dev/null; then
   echo "== documentation"
