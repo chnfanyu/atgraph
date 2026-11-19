@@ -271,33 +271,41 @@
    "example": "arc-full"
   },
   "arc36_verify_time": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "atgraph verify on arc-36, wall time, without ActivitySim's run",
-   "example": "arc-36"
+   "text": "20 min 27 s",
+   "seconds": 1227,
+   "what": "atgraph verify --activitysim on arc-36, all four levels, the whole command, ActivitySim's run included",
+   "example": "arc-36",
+   "workers": 4,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "arc36_verify_workers": {
-   "text": "(to be measured)",
-   "pending": true,
+   "text": "4",
    "what": "worker processes of that verification",
    "example": "arc-36"
   },
   "arc36_verify_disk": {
-   "text": "0.4 GB",
-   "bytes": 443547648,
-   "what": "size of the working directory of atgraph verify on arc-36, all four levels, without ActivitySim's run",
+   "text": "0.6 GB",
+   "bytes": 602931200,
+   "what": "size of the working directory of that verification (du: 575 MiB), ActivitySim's outputs included",
    "example": "arc-36"
   },
   "arc36_activitysim_time": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "ActivitySim 1.5.1's run of arc-36 in atgraph verify --activitysim, wall time",
-   "example": "arc-36"
+   "text": "6 min 16 s",
+   "seconds": 376,
+   "what": "ActivitySim 1.5.1's run of arc-36 inside that verification (a single process), wall time",
+   "example": "arc-36",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19",
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "arc36_activitysim_memory": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "peak resident memory of that run",
+   "text": "12.2 GB",
+   "bytes": 12202446848,
+   "what": "peak resident memory of that ActivitySim run, as the verification records it",
    "example": "arc-36"
   },
   "fulton_stage2_diff": {
@@ -316,10 +324,9 @@
    "example": "arc-full"
   },
   "full_stage4_diff": {
-   "text": "(to be measured)",
+   "text": "6.1e-15",
    "what": "the same, stage4",
-   "example": "arc-full",
-   "pending": true
+   "example": "arc-full"
   },
   "full_expected_cells": {
    "text": "26,189,308",
