@@ -87,28 +87,38 @@ def _parking_problems(configs):
     return []
 
 
-def _scheduling_problems(configs):
-    model = _m28.Model(configs)
+def scheduling_problems(assignments, rows):
+    """The check of the trip scheduling specification on its parts: ``assignments``, the preprocessor's (target,
+    expression) pairs in order; ``rows``, the expressions of the specification's rows in use."""
     stop_targets, fft = set(), None
-    for spec, _tables, _frame in model.preprocessors:
-        for target, expression in zip(spec["target"], spec["expression"]):
-            if STOP_SKIMS in _names(expression) or _names(expression) & stop_targets:
-                stop_targets.add(str(target))
-            if str(target) == FFT_TARGET:
-                fft = _squeeze(expression)
+    for target, expression in assignments:
+        if STOP_SKIMS in _names(expression) or _names(expression) & stop_targets:
+            stop_targets.add(str(target))
+        if str(target) == FFT_TARGET:
+            fft = _squeeze(expression)
     wanted = _squeeze(f"{STOP_SKIMS}['{FFT_SKIM[0]}', '{FFT_SKIM[1]}']")
     out = []
     if fft != wanted:
         out.append(f"the trip scheduling preprocessor does not define {FFT_TARGET} as {STOP_SKIMS}{list(FFT_SKIM)}")
-    rows = [str(e) for e in model.spec.index if _names(e) & (stop_targets | {STOP_SKIMS, FFT_TARGET})]
+    reading = [str(e) for e in rows if _names(e) & (stop_targets | {STOP_SKIMS, FFT_TARGET})]
     product = {_squeeze(f"df['{a}']*df['{b}']") for a, b in ((DURATION, FFT_TARGET), (FFT_TARGET, DURATION))}
-    plain = [_squeeze(r).lstrip("@").strip("()") for r in rows]
-    if len(rows) != 1 or plain[0] not in product:
+    plain = [_squeeze(r).lstrip("@").strip("()") for r in reading]
+    if len(reading) != 1 or plain[0] not in product:
         out.append(
             "the trip scheduling specification must read a tour's stops through exactly one row, "
-            f"{DURATION} times {FFT_TARGET}; it has: " + ("; ".join(rows) if rows else "no such row")
+            f"{DURATION} times {FFT_TARGET}; it has: " + ("; ".join(reading) if reading else "no such row")
         )
     return out
+
+
+def _scheduling_problems(configs):
+    model = _m28.Model(configs)
+    assignments = [
+        (target, expression)
+        for spec, _tables, _frame in model.preprocessors
+        for target, expression in zip(spec["target"], spec["expression"])
+    ]
+    return scheduling_problems(assignments, list(model.spec.index))
 
 
 def problems(configs, level):

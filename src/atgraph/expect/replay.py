@@ -6,7 +6,8 @@ run every step behind a boundary did draw, so every surface is compared with the
 For every shard of the complete run (its plan's order), in a worker process: the base (``base.EngineBase``: phases b
 and c replayed on the run's states, each equal to the run's state), the tables' definition read off the engine's #34,
 the one-hot check (every trip's drawn mode, parking zone and departure as point masses must give the engine's #34 sums
-of the shard, every cell within 1e-12 relative), and the expected tables of each level asked for:
+of the shard, every cell within 1e-12 relative; those tables are kept as ``tables_drawn.npz``), and the expected
+tables of each level asked for:
 
     stage1   #30 and #31 integrated at the departures the run drew
     stage2   #28-#31 integrated around the run's stops
@@ -18,7 +19,7 @@ Every surface is checked against the step that drew from it (``base``'s checks, 
 drawn stops).  On every K-th shard (``degenerate_every``; 0: none) the degenerate checks run too: stage 3 with point
 masses is stage 2, and stage 4 with first stops as point masses is stage 3, bit for bit.  A shard whose check fails is
 recorded as failed and left out of the region's tables; the run's verdict is then FAIL.  A shard whose SHARD.json
-exists is not run again, so a restarted run resumes.
+exists with the levels asked for is not run again, so a restarted run resumes.
 
 Output directory:
 
@@ -48,6 +49,7 @@ from . import laststop as L
 from . import twostop as TS
 
 LEVELS = ("stage1", "stage2", "stage3", "stage4")
+ONE_HOT = "drawn"  # the run's own draw as point masses: the tables the simulation's matrices must equal
 FORMAT = "atgraph-expect-run-v1"
 
 
@@ -116,8 +118,9 @@ def shard_task(args):
     done = out / "SHARD.json"
     if done.exists():
         R = json.loads(done.read_text())
-        R["resumed"] = True
-        return R
+        if set(levels) <= set(R.get("levels", [])) and (out / f"tables_{ONE_HOT}.npz").exists():
+            R["resumed"] = True
+            return R
     R = dict(shard=shard, levels=list(levels), degenerate=bool(degenerate), seconds={}, counts={})
     T0 = time.time()
 
@@ -137,9 +140,11 @@ def shard_task(args):
         t = time.time()
         oh = B.one_hot(sh, b)
         model34, agg = B.shard_matrices(b)
-        R["one_hot"] = B.onehot_vs_34(DP.expected_tables(oh, DP.PointLaw(oh), leaf), model34, agg, sh.zones)
+        drawn = DP.expected_tables(oh, DP.PointLaw(oh), leaf)
+        R["one_hot"] = B.onehot_vs_34(drawn, model34, agg, sh.zones)
+        save_tables(out / f"tables_{ONE_HOT}.npz", drawn)
         lap("one_hot", t)
-        del oh, agg
+        del oh, agg, drawn
         if "stage1" in levels:
             t = time.time()
             save_tables(out / "tables_stage1.npz", DP.expected_tables(sh, DP.law_for(sh, law, "stage1"), leaf))
@@ -301,7 +306,7 @@ def run(engine_run, out, levels=LEVELS, workers=1, shards=(), degenerate_every=2
     t = time.time()
     zones = zone_count(run_dir, names[0])
     record["zones"] = zones
-    record["region"] = {lv: merge(out, good, lv, zones) for lv in levels}
+    record["region"] = {lv: merge(out, good, lv, zones) for lv in [*levels, ONE_HOT]}
     record["merge_seconds"] = round(time.time() - t, 1)
     record["verdict"] = "PASS" if not record["failed"] else "FAIL"
     record["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
