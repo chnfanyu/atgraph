@@ -8,7 +8,7 @@ row's window (ActivitySim's COLLISIONS, encoded tour code + (window code << 3));
 the window.  The functions the scheduling specs call (``tt.*``) return ActivitySim's dtypes, which the specs' arithmetic
 depends on.  ActivitySim evaluates these with numba; the logic is all integer, so numpy gives the same numbers.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
 I_EMPTY, I_END, I_START, I_MIDDLE, I_START_END = 0x0, 0x4, 0x2, 0x7, 0x6
 I_BIT_SHIFT = 3
 COLLISIONS = [
@@ -32,6 +33,7 @@ COLLISIONS = [
 COLLISION_ARRAY = np.asarray([a + (b << I_BIT_SHIFT) for a, b in COLLISIONS])
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/tables/time_windows.py (BSD-3-Clause).
 def tdd_alts(configs):
     """ActivitySim's ``tdd_alts``: the alternatives file, ``duration`` = end - start, everything int8."""
     df = pd.read_csv(configs.path("tour_departure_and_duration_alternatives.csv"))
@@ -130,6 +132,7 @@ class TimeTable:
             out[s : s + block] = ~np.isin(x, COLLISION_ARRAY).any(axis=1)
         return out
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
     def assign(self, window_row_ids, tdds):
         if len(window_row_ids) != len(tdds):
             raise ValueError("assign: lengths differ")
@@ -139,6 +142,7 @@ class TimeTable:
         rows = self.window_row_ix.apply_to(window_row_ids)
         self.windows[rows] = np.bitwise_or(self.windows[rows], footprints)
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
     def assign_subtour_mask(self, window_row_ids, tdds):
         if len(window_row_ids) != self.window_row_ix.n or len(window_row_ids) != len(tdds):
             raise ValueError("assign_subtour_mask: one tdd per window row")
@@ -156,11 +160,13 @@ class TimeTable:
         rows = self.window_row_ix.apply_to(window_row_ids)
         self.windows[rows] = np.bitwise_or(self.windows[rows], footprints)
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
     def pairwise_available(self, window1_row_ids, window2_row_ids):
         a1 = (self.slice_windows_by_row_id(window1_row_ids) != I_MIDDLE) * 1
         a2 = (self.slice_windows_by_row_id(window2_row_ids) != I_MIDDLE) * 1
         return a1 * a2
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
     def individually_available(self, window_row_ids):
         return (self.slice_windows_by_row_id(window_row_ids) != I_MIDDLE) * 1
 
@@ -187,21 +193,26 @@ class TimeTable:
             out = first - cols - 1
         return pd.Series(out.astype(np.int32), index=window_row_ids.index)
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
     def adjacent_window_before(self, window_row_ids, periods):
         return self.adjacent_window_run_length(window_row_ids, periods, before=True)
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
     def adjacent_window_after(self, window_row_ids, periods):
         return self.adjacent_window_run_length(window_row_ids, periods, before=False)
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
     def window_periods_in_states(self, window_row_ids, periods, states):
         if len(window_row_ids) != len(periods):
             raise ValueError("window_periods_in_states: lengths differ")
         window = self.slice_windows_by_row_id_and_period(window_row_ids, periods)
         return pd.Series(np.isin(window, states), window_row_ids.index)
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
     def previous_tour_ends(self, window_row_ids, periods):
         return self.window_periods_in_states(window_row_ids, periods, [I_END, I_START_END])
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/timetable.py (BSD-3-Clause).
     def previous_tour_begins(self, window_row_ids, periods):
         return self.window_periods_in_states(window_row_ids, periods, [I_START, I_START_END])
 

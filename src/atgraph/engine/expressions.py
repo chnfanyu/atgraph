@@ -11,6 +11,8 @@ Two kinds of files:
 The values are those ActivitySim computes because the code that computes them is the same code: the
 same objects (pandas Series of the same dtypes, float32 skim values), the same operators.  Only the step
 from expression values to utilities differs (``utilities``, below).
+
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ from pandas.core.computation import expressions as _pandas_expressions
 from . import skims as _skims
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/util.py (BSD-3-Clause).
 def reindex(series1, series2):
     """``activitysim.core.util.reindex``: series1's values at series2's keys, on series2's index."""
     result = series1.reindex(series2)
@@ -37,11 +40,13 @@ def reindex(series1, series2):
     return result
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/util.py (BSD-3-Clause).
 def reindex_i(series1, series2, dtype=np.int8):
     """``activitysim.core.util.reindex_i``."""
     return reindex(series1, series2).fillna(0).astype(dtype)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/util.py (BSD-3-Clause).
 def other_than(groups, bools):
     """``activitysim.core.util.other_than``: for each row, whether another row of its group has the property.
 
@@ -107,14 +112,17 @@ def local_utilities(global_constants, settings=None):
     return d
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/assign.py (BSD-3-Clause).
 def _is_throwaway(target):
     return target == "_"
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/assign.py (BSD-3-Clause).
 def _is_temp_scalar(target):
     return target.startswith("_") and target.isupper()
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/assign.py (BSD-3-Clause).
 def _is_temp(target):
     return target.startswith("_")
 
@@ -135,6 +143,7 @@ _ASSIGN_GLOBALS = {
 }
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/assign.py (BSD-3-Clause).
 def assign_variables(spec, df, locals_dict):
     """Evaluate an assignment spec over ``df``; returns the non-temporary targets as a DataFrame.
 
@@ -192,6 +201,7 @@ def compute_columns(df, spec, tables, locals_dict, df_alias="df"):
     return assign_variables(spec, df, env)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/util.py (BSD-3-Clause).
 def assign_in_place(df, df2):
     """``activitysim.core.util.assign_in_place`` without downcasting (``downcast_int`` and ``downcast_float`` off)."""
     if len(df2.index.difference(df.index)):
@@ -274,6 +284,7 @@ def numexpr_threshold(min_elements):
         _pandas_expressions._MIN_ELEMENTS = saved
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/fast_eval.py (BSD-3-Clause).
 def column_resolvers(df):
     """The resolvers of ``activitysim.core.fast_eval.fast_eval``: columns (as Series) and the index.
 

@@ -1,4 +1,7 @@
-"""ActivitySim's derived tables (``activitysim.abm.tables``): the joins that models read."""
+"""ActivitySim's derived tables (``activitysim.abm.tables``): the joins that models read.
+
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
+"""
 
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ def plain_tables(tables):
     return {name: plain(t) for name, t in tables.items()}
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/tables/util.py (BSD-3-Clause).
 def simple_table_join(left, right, left_on):
     """``activitysim.abm.tables.util.simple_table_join``: duplicate right columns are dropped, not renamed."""
     intersection = set(left.columns).intersection(right.columns)
@@ -51,6 +55,7 @@ def tours_merged(tours, persons_merged_table):
     return simple_table_join(tours, persons_merged_table, left_on="person_id")
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/workflow/state.py (BSD-3-Clause).
 def extend_table(table_df, df, axis=0):
     """``activitysim.core.workflow.State.extend_table`` on an existing table; neither input is changed.
 

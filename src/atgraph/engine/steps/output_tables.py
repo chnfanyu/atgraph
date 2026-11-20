@@ -26,6 +26,8 @@ header.
 #32 (``write_data_dictionary``): the registered tables (or the settings' ``tables``) with their final columns and
 dtypes; each column tagged with the first checkpoint whose table version has it, walking the inventory as ActivitySim
 does; ``data_dict.csv`` and ``data_dict.txt`` written as ActivitySim writes them.
+
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -91,6 +93,7 @@ def checkpoint_columns(history, table, checkpoint):
 # ---------------------------------------------------------------- #35 write_tables
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/workflow/state.py (BSD-3-Clause).
 def to_arrow(df):
     """ActivitySim ``State.get_pyarrow`` on a DataFrame."""
     try:
@@ -186,6 +189,7 @@ def write_tables(settings, tables, history, out_dir, workers=1):
 # ---------------------------------------------------------------- #32 write_data_dictionary
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/steps/output.py (BSD-3-Clause).
 def write_data_dictionary(model_settings, tables, history, out_dir):
     """#32 on the run's tables; ``history`` holds the checkpoints before this step.  Returns the files written."""
     txt_format = model_settings.get("txt_format", "data_dict.txt")

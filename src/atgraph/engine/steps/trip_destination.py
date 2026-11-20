@@ -24,7 +24,7 @@ intermediate trips (``trip_num < trip_count``) are chosen in ascending ``trip_nu
    the chosen destinations and logsums are assigned, and each becomes the next trip's origin.
 All pandas arithmetic stays in numpy (``expressions.NUMPY``), as in the ActivitySim reference runs.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -56,6 +56,7 @@ _REFUSED = (
 )
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/skim_dictionary.py (BSD-3-Clause).
 class SizeTermMatrix:
     """``DataFrameMatrix``: the size-term table as a 2-D array indexed by zone id and purpose name."""
 
@@ -168,6 +169,7 @@ class Result:
     timing: dict = field(default_factory=dict)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_destination.py (BSD-3-Clause).
 def _sample_skims(skim_dict, o, d, n, p):
     """``SkimHotel.sample_skims(presample=False)``."""
     return {
@@ -186,6 +188,7 @@ def _sample_skims(skim_dict, o, d, n, p):
     }
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_destination.py (BSD-3-Clause).
 def _logsum_skims(skim_dict, o, d, p):
     """``SkimHotel.logsum_skims()`` for a one-zone system."""
     return {

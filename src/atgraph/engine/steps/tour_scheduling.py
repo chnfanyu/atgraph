@@ -42,8 +42,6 @@ The steps below are #10's; the others run them without segments, alternatives pr
    the available pairs and the choice (``sampling.simulate_grid``).
 5. The choices with the alternatives' start, end and duration assigned to the tours; ``person_windows`` replaced by
    the timetable.
-
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations

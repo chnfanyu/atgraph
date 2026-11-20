@@ -10,7 +10,7 @@ canonical ids with the parent's tour number); ``process_joint_tours`` makes a ho
 point person gives each its person and origin; canonical ids with the 'j_' prefix); ``process_non_mandatory_tours``
 makes the non-mandatory tours from counts per person (household and origin from the person; canonical ids).
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/tour_frequency.py (BSD-3-Clause).
 """
 
 from __future__ import annotations

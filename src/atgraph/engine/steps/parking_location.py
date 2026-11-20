@@ -21,7 +21,7 @@ tracing, no ``annotate_*`` tables (each refused, not ignored).
    bit for bit ActivitySim's long table).
 6. ``ALT_DEST_COL_NAME`` for every trip, -1 where none (``assign_in_place``, no downcasting).
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -114,6 +114,7 @@ class Result:
     timing: dict = field(default_factory=dict)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/parking_location_choice.py (BSD-3-Clause).
 def wrap_skims(skim_dict, origin, park_zone, destination, period):
     """ActivitySim's ``wrap_skims``: 3-D wrappers on the departure period and 2-D ones."""
     return {

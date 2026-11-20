@@ -24,8 +24,6 @@ population's counts: with ``population_counts`` (the run's synchronised table, h
 ``load_population_counts`` reads it) the two columns are replaced by the same lookup in that table, after checking
 that the table holds exactly this shard's own counts for its households.  Without it (a whole-population run) the
 preprocessor's own counts stand.
-
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations

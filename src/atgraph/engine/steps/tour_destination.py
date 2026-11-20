@@ -23,7 +23,7 @@ Per segment, in the settings' order (choosers: the step's tours whose CHOOSER_SE
 The destinations (and DEST_CHOICE_LOGSUM_COLUMN_NAME) are assigned into the tours table.  All pandas arithmetic stays
 in numpy (``expressions.NUMPY``), as in the ActivitySim reference runs.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -56,6 +56,7 @@ def size_terms_table(configs):
     return pd.read_csv(configs.path("destination_choice_size_terms.csv"), comment="#", index_col="segment")
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/tables/size_terms.py (BSD-3-Clause).
 def tour_destination_size_terms(land_use, size_terms, model_selector):
     """``abm.tables.size_terms.tour_destination_size_terms``: one column per segment of the selector."""
     if not land_use.index.is_monotonic_increasing:
@@ -163,6 +164,7 @@ def _choosers(model, tours, pm):
     return out if out.index.is_monotonic_increasing else out.sort_index()
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/tour_destination.py (BSD-3-Clause).
 def _locals(model, skims):
     d = {"skims": skims, "orig_col_name": skims.orig_key, "dest_col_name": skims.dest_key, "timeframe": "timeless"}
     d.update(model.constants)

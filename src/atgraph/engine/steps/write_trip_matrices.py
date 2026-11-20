@@ -26,6 +26,8 @@ when no trip has an auto mode is logged and changes nothing.  The run's tables a
 ActivitySim's division of a data field by the weight is in place, so a field named twice is divided twice: the values of
 every table are taken in ActivitySim's order first (``_plan``), then the files are written, at once with ``workers`` > 1
 (processes forked from this one; each file's own writes in ActivitySim's order).
+
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -92,6 +94,7 @@ def annotate_trips(model, tables, skim_dict):
     return trips_df
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_matrices.py (BSD-3-Clause).
 def project_parking(trips_df, parking_col, auto_modes):
     trips_df["true_origin"] = trips_df["origin"]
     trips_df["true_destination"] = trips_df["destination"]
@@ -105,6 +108,7 @@ def project_parking(trips_df, parking_col, auto_modes):
     return trips_df
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_matrices.py (BSD-3-Clause).
 def aggregate(trips_df, hh_weight_col):
     aggregate_trips = trips_df.groupby(["origin", "destination"], sort=False).sum(numeric_only=True)
     aggregate_weight = (

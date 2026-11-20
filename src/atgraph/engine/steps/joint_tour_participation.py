@@ -22,7 +22,7 @@ Scope: no estimation, no tracing, MNL only; ``FORCE_PARTICIPATION`` and a step w
    downcasting); ``annotate_persons`` (ARC: ``annotate_persons_jtp``, TABLES joint_tour_participants) with the
    step's locals.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -125,6 +125,7 @@ class Result:
     timing: dict = field(default_factory=dict)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/joint_tour_participation.py (BSD-3-Clause).
 def candidates_table(joint_tours, persons_merged_table):
     """ActivitySim's ``joint_tour_participation_candidates``."""
     pm = persons_merged_table[persons_merged_table.num_hh_joint_tours > 0]
@@ -151,6 +152,7 @@ def candidates_table(joint_tours, persons_merged_table):
     return candidates
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/joint_tour_participation.py (BSD-3-Clause).
 def get_tour_satisfaction(candidates, participate):
     """ActivitySim's ``get_tour_satisfaction``: per tour of ``candidates`` (in their order of appearance)."""
     tour_ids = candidates.tour_id.unique()
@@ -177,6 +179,7 @@ def get_tour_satisfaction(candidates, participate):
     return satisfaction
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/joint_tour_participation.py (BSD-3-Clause).
 def participants_chooser(model, probs, choosers, channel):
     """ActivitySim's ``participants_chooser``: (choices, rands, draws), choices and rands on the choosers' index."""
     if not probs.index.equals(choosers.index):

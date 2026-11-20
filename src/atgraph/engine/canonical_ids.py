@@ -5,7 +5,7 @@ school-escort prefixes and suffixes) in sorted order; ``set_tour_index`` turns e
 position in that list and gives the tour id ``person_id * len(list) + position``.  ActivitySim's functions are kept as
 written, warnings left out; a tour label that is not canonical is an error, as ActivitySim's ``to_numeric`` makes it.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/canonical_ids.py (BSD-3-Clause).
 """
 
 from __future__ import annotations

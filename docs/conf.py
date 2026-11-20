@@ -14,8 +14,8 @@ release = version_file.read_text().split('"')[1]
 version = release
 
 project = "ATGraph"
-author = "the ATGraph authors"
-copyright = "2026, the ATGraph authors"
+author = "Fan Yu"
+copyright = "2026, Fan Yu"
 
 extensions = ["myst_parser"]
 source_suffix = {".md": "markdown"}

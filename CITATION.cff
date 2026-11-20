@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "ATGraph"
+abstract: >-
+  ATGraph runs an ActivitySim model with every choice step as an explicit probability model:
+  simulate it, or switch on an expectation level and get expected trip tables in one run.
+authors:
+  - family-names: "Yu"
+    given-names: "Fan"
+license: BSD-3-Clause
+keywords:
+  - "activity-based travel model"
+  - "travel demand"
+  - "ActivitySim"
+  - "expected demand"
+  - "microsimulation"
+references:
+  - type: software
+    title: "ActivitySim"
+    authors:
+      - name: "Zephyr Foundation"
+    version: "1.5.1"
+    repository-code: "https://github.com/ActivitySim/activitysim"
+    url: "https://activitysim.github.io/activitysim"
+    license: BSD-3-Clause
+  - type: data
+    title: "prototype_arc, prototype_arc_fulton and prototype_arc_full: the ActivitySim examples of the Atlanta Regional Commission's model of the Atlanta region"
+    authors:
+      - name: "Atlanta Regional Commission"
+    repository: "https://github.com/ActivitySim/activitysim_resources"
+    notes: "Published by the ActivitySim project. The configuration is part of ActivitySim 1.5.1; the data of the two larger examples are in the repository given here."

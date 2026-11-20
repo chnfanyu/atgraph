@@ -25,7 +25,7 @@ counts) are not supported: the step is run on states without them.
    categorical over the purposes; the tours table extended as ``State.extend_table`` extends it.
 7. ``annotate_persons`` (ARC: ``annotate_persons_nmtf``, with the extended tours), assigned in place.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -137,6 +137,7 @@ def choosers(model, tables):
     return rows
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/non_mandatory_tour_frequency.py (BSD-3-Clause).
 def extend_tour_counts(persons, tour_counts, alternatives, extension_probs, channel):
     """ActivitySim's ``extend_tour_counts``; returns the counts and the draws (person, purpose, uniform, increment)."""
     if tour_counts.index.name != persons.index.name:

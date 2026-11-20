@@ -81,6 +81,18 @@ planted difference that it must report; a comparison that misses its plant count
 
 [How to run it](user-guide/verifying.md), and [what was verified and what was not](validation/index.md).
 
+## Acknowledgements
+
+ATGraph reads [ActivitySim](https://github.com/ActivitySim/activitysim) model configurations and is
+verified against ActivitySim 1.5.1, its reference implementation. Its engine reimplements ActivitySim's
+model steps and includes functions adapted from ActivitySim's source code (BSD 3-Clause, Copyright (c)
+Zephyr Foundation), listed in the [third-party notices](reference/third-party-notices.md). All examples,
+validation runs and benchmarks use the Atlanta Regional Commission's (ARC) model of the Atlanta region and
+its data, as published in ActivitySim's `prototype_arc` examples.
+
+ATGraph is an independent project and is not affiliated with or endorsed by the ActivitySim consortium,
+the Zephyr Foundation, or ARC.
+
 ```{toctree}
 :hidden:
 

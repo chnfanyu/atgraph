@@ -33,7 +33,7 @@ from the tours given (right when they are the whole chunk).  An order with a ``c
 run made with chunking (``run.sync.pattern_order``'s ``leading``): the tours of each chunk choose by themselves, among
 their chunk's patterns, padded to their chunk's width, as ActivitySim's loop over the chunks does.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -109,6 +109,7 @@ class Result:
 # -------------------------------------------------- ActivitySim's pattern generation (abm.models.util.trip, ...)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/trip.py (BSD-3-Clause).
 def generate_alternative_sizes(max_duration, max_trips):
     """ActivitySim's ``generate_alternative_sizes``."""
 
@@ -126,6 +127,7 @@ def generate_alternative_sizes(max_duration, max_trips):
     return levels[:, : max_duration + 1].astype(int)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/trip.py (BSD-3-Clause).
 def get_time_windows(residual, level):
     """ActivitySim's ``get_time_windows``."""
     ranges = []
@@ -139,6 +141,7 @@ def get_time_windows(residual, level):
     return np.concatenate(ranges, axis=1)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_scheduling_choice.py (BSD-3-Clause).
 def _pattern_index_and_arrays(tour_indexes, durations, one_way=True):
     """ActivitySim's ``get_pattern_index_and_arrays``.  ActivitySim recomputes a duration's windows for every tour;
     within one call they depend only on the duration (the windows array is the call's), so each duration's are computed
@@ -159,6 +162,7 @@ def _pattern_index_and_arrays(tour_indexes, durations, one_way=True):
     return indexes, patterns, pattern_sizes
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_scheduling_choice.py (BSD-3-Clause).
 def generate_schedule_alternatives(tours):
     """ActivitySim's ``generate_schedule_alternatives``: no-stop, one-way and two-way patterns concatenated (columns
     sorted), numbered 1..n in that order; the caller sorts them by tour id (ActivitySim: ``.sort_index()``)."""

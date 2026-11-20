@@ -21,6 +21,8 @@ Besides single cells, the store hands out whole rows (``rows``: M[r, :]) and who
 M[:, c]), the two ways the chooser-by-alternative grid reads a matrix (``grid``).  Columns come from a transposed
 copy of the matrix, built on first use into ``<store>.transposed`` (the exact float32 bits, rearranged; one file per
 matrix and source SHA-256, built under a lock and memory-mapped, so worker processes share it).
+
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -388,6 +390,7 @@ class SkimWrapper:
 class Skim3dWrapper:
     """``skims[key]`` -> float32 Series of M_{key, df[dim3_key]}[df[orig_key], df[dest_key]]."""
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/skim_dictionary.py (BSD-3-Clause).
     def __init__(self, skim_dict, orig_key, dest_key, dim3_key):
         self.skim_dict = skim_dict
         self.orig_key, self.dest_key, self.dim3_key = orig_key, dest_key, dim3_key

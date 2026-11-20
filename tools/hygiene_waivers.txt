@@ -1,0 +1,8 @@
+# Findings waived on purpose, one per line as path:rule:text; text must occur on the reported line.
+# The copyright holder of ATGraph is named in these places, and only in these.
+LICENSE:private:Copyright (c) 2026, Fan Yu
+pyproject.toml:private:authors = [{ name = "Fan Yu" }]
+docs/conf.py:private:author = "Fan Yu"
+docs/conf.py:private:copyright = "2026, Fan Yu"
+README.md:private:Copyright (c) 2026, Fan Yu
+tools/hygiene_waivers.txt:private:Fan Yu

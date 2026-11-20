@@ -13,8 +13,6 @@ For every household:
 4. one uniform per household from the ``households`` channel (step ``auto_ownership_simulate``); the choice
    is the position in the spec's alternatives, int32 as ActivitySim's ``choice_maker`` returns it, assigned as
    ``auto_ownership`` (ARC's input households already carry that column: ActivitySim overwrites it in place).
-
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations

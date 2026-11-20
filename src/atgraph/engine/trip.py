@@ -6,7 +6,7 @@ from the tour's origin to its destination, inbound trips back; ``failed`` False;
 (``canonical_ids.set_trip_index``), on the tour id unless two rows share a tour, leg and trip number (then on
 the tour's position, as ActivitySim does).  ActivitySim's pandas operations are kept as written.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/trip.py (BSD-3-Clause).
 """
 
 from __future__ import annotations

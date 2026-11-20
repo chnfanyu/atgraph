@@ -27,8 +27,6 @@ segment, 'atwork'; no ``do_skims``; the step name of the random numbers is ``atw
 
 ``evaluate`` does 1-4 (3-4 for #23) for any chooser table built like ``choosers``'s, so the expectation
 layers can ask for probabilities at other destinations or periods with the same code.
-
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations

@@ -34,8 +34,6 @@ each with its own available subset.  ActivitySim pads to the largest sample of t
 padding can change the order of the row sums (numpy sums eight lanes over the first multiple of eight columns, then
 the rest in order), so each step pads by a fixed rule: tour destinations to SAMPLE_SIZE, location
 choice to each segment's largest sample, trip destination to each batch's largest sample.
-
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations

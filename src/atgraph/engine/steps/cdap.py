@@ -21,7 +21,7 @@ ignored (ARC sets neither).
 5. ``persons.cdap_activity`` (categorical '', M, N, H); ``annotate_persons``; ``annotate_households`` (TABLES persons,
    the annotated persons).
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -63,6 +63,7 @@ _SETTINGS = {
 }
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/cdap.py (BSD-3-Clause).
 def add_pn(col, pnum):
     """ActivitySim's ``add_pn``: ``M_p1``, ``ptype_p2``; ``household_id`` unchanged."""
     if isinstance(col, str):
@@ -72,6 +73,7 @@ def add_pn(col, pnum):
     raise TypeError("add_pn col not list or str")
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/cdap.py (BSD-3-Clause).
 def preprocess_interaction_coefficients(interaction_coefficients):
     """ActivitySim's ``preprocess_interaction_coefficients``: cardinality, wildcards emptied, slug."""
     coefficients = interaction_coefficients.copy()
@@ -86,6 +88,7 @@ def preprocess_interaction_coefficients(interaction_coefficients):
     return coefficients
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/cdap.py (BSD-3-Clause).
 def build_cdap_spec(interaction_coefficients, hhsize):
     """ActivitySim's ``build_cdap_spec`` (no joint tour alternatives): the interaction spec of a household size."""
     hhsize = min(hhsize, MAX_HHSIZE)
@@ -201,6 +204,7 @@ class Result:
     timing: dict = field(default_factory=dict)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/cdap.py (BSD-3-Clause).
 def assign_cdap_rank(persons, person_type_map, channel):
     """ActivitySim's ``assign_cdap_rank`` (adds ``cdap_rank`` to ``persons``); returns the ranks and the uniforms."""
     RANK_WORKER, RANK_CHILD, RANK_BACKFILL, RANK_UNASSIGNED = 1, 2, 3, 9
@@ -249,6 +253,7 @@ def individual_utilities(model, persons, env):
     return indiv_utils
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/cdap.py (BSD-3-Clause).
 def add_interaction_column(choosers, p_tup):
     """ActivitySim's ``add_interaction_column``: e.g. ``p1_p3``, the two persons' ptypes sorted, as an integer."""
     if p_tup != tuple(sorted(p_tup)):
@@ -260,6 +265,7 @@ def add_interaction_column(choosers, p_tup):
     choosers[dest_col] = choosers[dest_col].apply(lambda x: "".join(sorted(x))).astype(int)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/cdap.py (BSD-3-Clause).
 def hh_choosers(indiv_utils, hhsize):
     """ActivitySim's ``hh_choosers``: one row per household of the size, the ranked persons' ptypes and utilities, the
     interaction columns."""
@@ -319,6 +325,7 @@ def household_activity_choices(model, indiv_utils, hhsize, env, channel, members
     return choices, group
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/cdap.py (BSD-3-Clause).
 def unpack_cdap_indiv_activity_choices(persons, hh_choices):
     """ActivitySim's ``unpack_cdap_indiv_activity_choices``."""
     cdap_indivs = persons["cdap_rank"] <= MAX_HHSIZE
@@ -335,6 +342,7 @@ def unpack_cdap_indiv_activity_choices(persons, hh_choices):
     return indiv_activity["cdap_activity"]
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/simulate.py (BSD-3-Clause).
 def eval_variables(exprs, df, locals_d):
     """ActivitySim's ``simulate.eval_variables``: a frame of expression values, non-numeric results as int8."""
     env = dict(locals_d)

@@ -15,8 +15,6 @@ extends it; at this step it is created).
    categorical with the alternatives' columns then 'univ', 'home', 'escort'.
 4. ``persons.mandatory_tour_frequency``: the choice, '' for the others; then ``annotate_persons`` (ARC:
    ``annotate_persons_mtf`` with the new tours as a helper table).
-
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations

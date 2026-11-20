@@ -18,8 +18,6 @@ hold subtours or an ``atwork_subtour_frequency`` column yet.
    tour number), ``tour_type`` categorical with the alternatives' columns then 'atwork'; the tours table extended
    as ``State.extend_table`` extends it (categories unioned and sorted; '' for the subtours where the column is
    text, or categorical with '').
-
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations

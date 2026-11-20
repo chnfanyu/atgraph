@@ -9,7 +9,7 @@ by kind, int8, 0 where it has none.  A person's own longest run of available per
 float64) and the count of available periods, all or the longest consecutive run, within a window of periods
 (``person_available_periods``).
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/overlap.py (BSD-3-Clause).
 """
 
 from __future__ import annotations

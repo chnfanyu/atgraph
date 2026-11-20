@@ -18,7 +18,7 @@ ActivitySim's steps:
 4. ``purpose``: the three parts concatenated (outbound last trips, inbound last trips, the intermediate trips),
    assigned to the trips by index.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -98,6 +98,7 @@ def make_choices(probs, channel):
     return _logit.make_choices(p, rands), rands
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_purpose.py (BSD-3-Clause).
 def choose_intermediate_trip_purpose(trips, probs_spec, probs_join_cols, use_depart_time, channel):
     """ActivitySim's ``choose_intermediate_trip_purpose`` for one chunk; ``probs_spec`` is normalized in place, as
     ActivitySim's is.  Returns (choices, draws)."""
@@ -152,6 +153,7 @@ def _preprocess(model, trips, tables, skim_dict):
             _expr.assign_in_place(trips, results)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_purpose.py (BSD-3-Clause).
 def run_trip_purpose(model, trips_df, tables, skim_dict, channel):
     """ActivitySim's ``run_trip_purpose``: (purpose, anchors, draws); ``trips_df``'s primary purpose gains ``home``."""
     probs_spec = model.probs_spec.copy()

@@ -5,6 +5,8 @@ A configuration is a stack of directories searched in order (ActivitySim's ``Fil
 search and fills in keys it does not set.  Expression and coefficient files follow
 ``activitysim.core.simulate`` (``read_model_spec``, ``get_segment_coefficients``, ``eval_coefficients``)
 and ``activitysim.core.assign`` (``read_assignment_spec``, ``evaluate_constants``).
+
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ SPEC_EXPRESSION_NAME = "Expression"
 SPEC_LABEL_NAME = "Label"
 
 # activitysim.core.assign.read_assignment_spec: na_values with keep_default_na=False
+# Adapted from ActivitySim 1.5.1: activitysim/core/assign.py (BSD-3-Clause).
 _ASSIGNMENT_NA = [
     "",
     "#N/A",
@@ -91,6 +94,7 @@ class Configs:
         """``constants.yaml`` (``State.get_global_constants``); empty if there is none."""
         return self.settings("constants.yaml", mandatory=False)
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/simulate.py (BSD-3-Clause).
     def model_spec(self, file_name):
         """``activitysim.core.simulate.read_model_spec``: Expression index (uniquified), optional Label level."""
         file_name = str(file_name)
@@ -144,6 +148,7 @@ class Configs:
             raise ConfigError(f"{model_settings[legacy]}: no column {segment!r}")
         return evaluate_constants(omnibus[segment], model_settings.get("CONSTANTS", {}) or {})
 
+    # Adapted from ActivitySim 1.5.1: activitysim/core/simulate.py (BSD-3-Clause).
     def model_alts(self, file_name, set_index=None):
         """``activitysim.core.simulate.read_model_alts``: an alternatives file, optionally indexed."""
         df = pd.read_csv(self.path(file_name), comment="#")
@@ -159,6 +164,7 @@ class Configs:
         return values["value"].to_dict()
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/simulate.py (BSD-3-Clause).
 def _uniquify_spec_index(spec):
     """``activitysim.core.simulate.uniquify_spec_index``: a repeated expression gets ' # (n)'."""
     keys = OrderedDict()
@@ -180,6 +186,7 @@ def _check_coefficients(values, file_name):
         raise ConfigError(f"null coefficients in {file_name}")
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/assign.py (BSD-3-Clause).
 def evaluate_constants(expressions, constants):
     """``activitysim.core.assign.evaluate_constants``: each value may use the ones before it."""
     d = {}
@@ -188,6 +195,7 @@ def evaluate_constants(expressions, constants):
     return d
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/simulate.py (BSD-3-Clause).
 def eval_coefficients(spec, coefficients):
     """``activitysim.core.simulate.eval_coefficients`` with sharrow off and no estimation.
 

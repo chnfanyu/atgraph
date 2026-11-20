@@ -24,6 +24,8 @@ X is), its term +-0.0, and U + +-0.0 is U.
 The sum skips the multiplications that cannot change it: a boolean value adds its coefficient where it is True
 (False times a finite coefficient is +-0.0, and U + -0.0 is U), and a product in float32 is added as it is (the
 add widens it to float64 exactly, as ``astype("float")`` does).
+
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -834,6 +836,7 @@ def utilities(spec, columns, store, locals_d=None, gate=0.75, frame=None, alt_fr
 # Python does.
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/util.py (BSD-3-Clause).
 def grid_reindex(series1, series2):
     """``reindex`` on the grid: series1's values at series2's keys (an array of any shape keeps its shape)."""
     if isinstance(series2, np.ndarray):

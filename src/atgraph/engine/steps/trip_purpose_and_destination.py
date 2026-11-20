@@ -19,7 +19,7 @@ ActivitySim's steps:
 
 ``CLEANUP`` in ARC's settings is read by nothing in 1.5.1 (the cleanup always runs); the step accepts it.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -90,6 +90,7 @@ class Result:
     timing: dict = field(default_factory=dict)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/trip.py (BSD-3-Clause).
 def failed_trip_cohorts(trips, failed):
     """ActivitySim's ``failed_trip_cohorts``: the trips of a leg (tour and direction) with a failed trip."""
     bad_outbound_trips = trips.outbound & (trips.tour_id.isin(trips.tour_id[failed & trips.outbound]))
@@ -97,12 +98,14 @@ def failed_trip_cohorts(trips, failed):
     return bad_outbound_trips | bad_inbound_trips
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/trip.py (BSD-3-Clause).
 def flag_failed_trip_leg_mates(trips_df, col_name):
     """ActivitySim's ``flag_failed_trip_leg_mates``, in place."""
     failed_trip_leg_mates = failed_trip_cohorts(trips_df, trips_df.failed) & ~trips_df.failed
     trips_df.loc[failed_trip_leg_mates, col_name] = True
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/trip.py (BSD-3-Clause).
 def cleanup_failed_trips(trips):
     """ActivitySim's ``cleanup_failed_trips`` (no downcasting)."""
     if trips.failed.any():

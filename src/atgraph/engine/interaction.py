@@ -9,7 +9,7 @@ Sharrow off, no sampling of alternatives, no skims, no estimation and no tracing
   table's), in blocks of ``grid.BLOCK_ELEMENTS`` cells, one row per chooser; ``utils_to_probs``; one uniform per
   chooser from the channel; the chosen alternative's index.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from . import logit as _logit
 _IDENTIFIER = r"[a-zA-Z_][a-zA-Z0-9_]*"
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/util.py (BSD-3-Clause).
 def drop_unused_columns(choosers, spec, locals_d, additional_columns=None):
     names = set(spec.reset_index()["Expression"].apply(lambda x: re.findall(_IDENTIFIER, x)).sum())
     names |= set(additional_columns or [])

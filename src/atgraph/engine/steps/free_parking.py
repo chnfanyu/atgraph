@@ -8,8 +8,6 @@ values with the model constants as locals; utilities; the logit
 (ARC: MNL, alternatives free and pay); one uniform per chooser from the ``persons`` channel (step
 ``free_parking``).  ``free_parking_at_work`` is (choice == FREE_PARKING_ALT), reindexed onto every person,
 missing values filled with 0 and cast to bool: ActivitySim's pandas operations, kept as written.
-
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations

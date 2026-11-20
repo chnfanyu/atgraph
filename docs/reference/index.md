@@ -7,4 +7,5 @@ cli
 python
 run-manifest
 changelog
+third-party-notices
 ```

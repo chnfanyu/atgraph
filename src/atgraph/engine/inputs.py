@@ -14,6 +14,8 @@ process (``_RAW``: path, size, modification time, dtypes) and each call cleans a
 a fresh read: nothing after ``pd.read_csv`` depends on the cache.  A caller that only takes rows of a table asks for
 it ``shared``: the cleaned table itself, kept per process (``_CLEAN``; the raw parse is then let go), which it must
 not change -- a shard takes its households' rows from it instead of cleaning a copy of the whole region's table.
+
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 # activitysim.abm.models.util.canonical_ids.CANONICAL_TABLE_INDEX_NAMES
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/canonical_ids.py (BSD-3-Clause).
 CANONICAL_TABLE_INDEX_NAMES = {
     "households": "household_id",
     "persons": "person_id",
@@ -95,6 +98,7 @@ def _read_csv(path, dtypes):
     return hit.copy()
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/core/input.py (BSD-3-Clause).
 def read_input_table(settings, data_dir, tablename, tables=None, required=True, shared=False):
     """A cleaned input table (see the module docstring), or None for an optional table that is not listed.
     ``shared``: the cleaned table kept per process for the same file, dtypes and table entry (not when columns are

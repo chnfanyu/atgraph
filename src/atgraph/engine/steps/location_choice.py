@@ -33,7 +33,7 @@ All pandas arithmetic stays in numpy (``expressions.NUMPY``), as in the Activity
 are evaluated on grids (``grid``): the sample on the chooser-by-zone grid, the logsums and the choice on the padded
 chooser-by-sample grid.
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -178,6 +178,7 @@ def draws_per_iteration(model, desired, segment):
     return min(model.sample_size, int((desired[segment] > 0).sum())) + 1
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/location_choice.py (BSD-3-Clause).
 def _locals(model, skims, land_use, segment):
     d = {
         "skims": skims,

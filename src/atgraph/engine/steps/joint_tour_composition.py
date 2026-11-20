@@ -14,8 +14,6 @@ not hold a ``composition`` column yet.
    logit (ARC: MNL over adults, children, mixed); one uniform per joint tour from the ``tours`` channel (step
    ``joint_tour_composition``); the choice as the alternative's name, categorical with the alternatives then ''.
 4. ``tours.composition``: the choice, '' for the other tours.
-
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations

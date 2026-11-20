@@ -20,7 +20,7 @@ spec row compares the stop duration with ``outbound_duration`` on both direction
 leg departs at start + outbound duration (the last-trip rule overwrites the first-trip rule); tour-leg ids
 use 10**9 although the step computes a power of ten from the largest tour id (it is never used).
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -40,6 +40,7 @@ from ..random import Channel
 from ..tables import plain, plain_tables, simple_table_join
 
 STEP = "trip_departure_choice"
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_departure_choice.py (BSD-3-Clause).
 MAIN_LEG_DURATION = "main_leg_duration"
 IB_DURATION = "inbound_duration"
 OB_DURATION = "outbound_duration"
@@ -108,12 +109,14 @@ def tour_leg_ids(tour_id, outbound):
     return t + np.where(np.asarray(outbound, dtype=bool), MAX_TOUR_ID, 2 * MAX_TOUR_ID).astype(np.int64)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_departure_choice.py (BSD-3-Clause).
 def get_tour_legs(trips):
     tour_legs = trips.groupby([TOUR_ID, OUTBOUND], as_index=False)[TRIP_NUM].max()
     tour_legs[TOUR_LEG_ID] = tour_leg_ids(tour_legs[TOUR_ID], tour_legs[OUTBOUND])
     return tour_legs.set_index(TOUR_LEG_ID)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/util/trip.py (BSD-3-Clause).
 def get_time_windows(residual, level):
     """``activitysim.abm.models.util.trip.get_time_windows``."""
     ranges = []
@@ -127,6 +130,7 @@ def get_time_windows(residual, level):
     return np.concatenate(ranges, axis=1)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_departure_choice.py (BSD-3-Clause).
 def generate_alternatives(trips, alternative_col_name):
     legs = trips[trips[TRIP_COUNT] > 1]
     leg_alts = None
@@ -147,6 +151,7 @@ def generate_alternatives(trips, alternative_col_name):
     return leg_alts if not legs.empty else single_alts
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_departure_choice.py (BSD-3-Clause).
 def build_patterns(trips, time_windows):
     tours = trips.groupby([TOUR_ID])[[TRIP_DURATION, TRIP_COUNT]].first()
     duration_and_counts = tours[[TRIP_DURATION, TRIP_COUNT]].values
@@ -179,6 +184,7 @@ def build_patterns(trips, time_windows):
     return patterns
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_departure_choice.py (BSD-3-Clause).
 def get_spec_for_segment(omnibus_spec, segment):
     spec = omnibus_spec[[segment]]
     spec = spec[spec.iloc[:, 0] != 0]
@@ -203,6 +209,7 @@ def _long_utilities(spec, trip_segment, alternatives):
     return pd.DataFrame({"utility": U[valid]}, index=alternatives.index)
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_departure_choice.py (BSD-3-Clause).
 def choose_tour_leg_pattern(trip_segment, patterns, spec, channel, legs_out):
     alternatives = generate_alternatives(trip_segment, STOP_TIME_DURATION).sort_index()
     if len(spec.columns) > 1:
@@ -247,6 +254,7 @@ def choose_tour_leg_pattern(trip_segment, patterns, spec, channel, legs_out):
     return choices
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_departure_choice.py (BSD-3-Clause).
 def apply_stage_two_model(omnibus_spec, trips, channel, legs_out, patterns_out):
     if not trips.index.is_monotonic_increasing:
         trips = trips.sort_index()

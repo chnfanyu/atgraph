@@ -17,7 +17,7 @@ Scope: no estimation and no tracing; table annotations in the settings are refus
 5. ``households.joint_tour_frequency``: the choice, and for the other households the first alternative (ActivitySim
    takes the index's first label as the no-tour alternative); ``households.num_hh_joint_tours`` (int8).
 
-Portions adapted from ActivitySim (BSD-3-Clause); see ``THIRD_PARTY_NOTICES.md``.
+Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -120,6 +120,7 @@ def evaluate(model, rows):
     return U, P
 
 
+# Adapted from ActivitySim 1.5.1: activitysim/abm/models/joint_tour_frequency.py (BSD-3-Clause).
 def point_persons(persons):
     """The temporary point person of each household: PNUM 1, else the household's first person by person id."""
     if "PNUM" in persons.columns:

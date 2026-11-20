@@ -138,5 +138,22 @@ is its stated purpose, and the tests hold fingerprints of the outputs to keep it
 
 ## License
 
-BSD 3-Clause; see `LICENSE`. Parts of ATGraph follow ActivitySim's source, which is distributed under
-the same license; see `THIRD_PARTY_NOTICES.md`.
+ATGraph is released under the BSD 3-Clause License. Copyright (c) 2026, Fan Yu. See [LICENSE](LICENSE),
+and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party material and its licenses.
+
+## Citation
+
+If you use ATGraph in your work, please cite it using [CITATION.cff](CITATION.cff), which also gives
+the reference for ActivitySim.
+
+## Acknowledgements
+
+ATGraph reads [ActivitySim](https://github.com/ActivitySim/activitysim) model configurations and is
+verified against ActivitySim 1.5.1, its reference implementation. Its engine reimplements ActivitySim's
+model steps and includes functions adapted from ActivitySim's source code (BSD 3-Clause, Copyright (c)
+Zephyr Foundation), listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). All examples, validation
+runs and benchmarks use the Atlanta Regional Commission's (ARC) model of the Atlanta region and its data,
+as published in ActivitySim's `prototype_arc` examples.
+
+ATGraph is an independent project and is not affiliated with or endorsed by the ActivitySim consortium,
+the Zephyr Foundation, or ARC.
