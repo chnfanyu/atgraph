@@ -19,12 +19,15 @@ from conftest import WORKERS
 
 pytestmark = pytest.mark.e2e
 
+# Every level has its fingerprints: a change to one level must not pass unseen because another is unchanged.
+LEVELS = ["off", "stage1", "stage2", "stage3", "stage4"]
+
 
 def manifest_of(output):
     return json.loads((output / "run_manifest.json").read_text())
 
 
-@pytest.mark.parametrize("level", ["off", "stage3"])
+@pytest.mark.parametrize("level", LEVELS)
 def test_a_run_writes_what_activitysim_writes(run, level):
     output = run(level)
     names = {p.name for p in output.iterdir() if p.is_file()}
@@ -55,7 +58,7 @@ def _content(records):
     }
 
 
-@pytest.mark.parametrize("level", ["off", "stage3"])
+@pytest.mark.parametrize("level", LEVELS)
 def test_the_outputs_have_their_fingerprints(run, level, fingerprints, verified_environment):
     manifest = manifest_of(run(level))
     assert manifest["inputs"] == fingerprints["inputs"]

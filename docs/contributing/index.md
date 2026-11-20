@@ -4,10 +4,10 @@
 
 **A change must not change a result unless that is its stated purpose.**
 
-The end-to-end tests hold the SHA-256 of every output file of the 36-zone example
-(`tests/e2e/arc36_fingerprints.json`). A change that moves one choice, or one bit of one expected matrix cell,
-turns them red. When a result is meant to change, the fingerprints are updated in a commit of their own whose
-message says what changed and why (`tools/make_fingerprints.py`).
+The end-to-end tests hold the SHA-256 of every output file of the 36-zone example, simulated and at every
+expectation level (`tests/e2e/arc36_fingerprints.json`). A change that moves one choice, or one bit of one
+expected matrix cell, turns them red. When a result is meant to change, the fingerprints are updated in a commit
+of their own whose message says what changed and why (`tools/make_fingerprints.py`).
 
 ## Development setup
 
@@ -21,7 +21,7 @@ $ atgraph doctor
 `requirements/py311.txt` pins the verified environment (`py310.txt` for Python 3.10; the continuous integration
 runs both). `atgraph doctor` must end with "a verified environment";
 otherwise the fingerprint tests are skipped, because another version of a numerical library may round differently.
-In the fresh environment `tools/ci.sh` makes they are never skipped: there a skip is a failure.
+In the fresh environment of `tools/ci.sh` they are never skipped: there a skip is a failure.
 
 `pytest` runs the tests with the numerical settings of a run: one thread per process, the same CPU instructions
 on every processor, a fixed hash seed. The test configuration loads `atgraph.testing`, which restarts pytest once

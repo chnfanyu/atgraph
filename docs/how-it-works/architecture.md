@@ -187,6 +187,7 @@ this page, is internal: documented for contributors, free to change between vers
 
 - **Refuse, do not guess.** A setting, a step or a model structure the code does not handle is an error that
   names it. There is no approximate mode.
-- **A result changes only on purpose.** The end-to-end tests hold fingerprints of the 36-zone example's outputs.
+- **A result changes only on purpose.** The end-to-end tests hold fingerprints of the 36-zone example's outputs,
+  simulated and at every expectation level.
 - **One clock.** Run times are measured with the system clock and recorded in the manifest.
 - **One source for a number.** Every measured number in the documentation comes from `docs/numbers.json`.
