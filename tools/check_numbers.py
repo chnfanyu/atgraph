@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NUMBERS = ROOT / "docs" / "numbers.json"
 SUBSTITUTION = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z_0-9]*)\s*\}\}")
 MARKED = re.compile(r"<!--n:([A-Za-z_][A-Za-z_0-9]*)-->(.*?)<!--/n-->", re.S)
-QUOTED = re.compile(r"\"([a-z][a-z_0-9]*)\"")
+QUOTED = re.compile(r"\"([a-z][a-z_0-9]*)\"|\{([a-z][a-z_0-9]*)\}")
 FIGURE_TOOLS = ("make_front_page.py",)
 
 
@@ -57,7 +57,8 @@ def main(argv):
     # the figures' tools read some entries themselves: a name they quote counts as used, and must exist
     for tool in FIGURE_TOOLS:
         source = (ROOT / "tools" / tool).read_text()
-        for name in QUOTED.findall(source):
+        for quoted, placeholder in QUOTED.findall(source):
+            name = quoted or placeholder
             if name in numbers:
                 used.add(name)
     if "--write" in argv[1:] and filled != text:

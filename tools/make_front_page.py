@@ -510,6 +510,157 @@ def levels_svg(numbers):
     return "\n".join(out).replace("HEIGHT", str(height)) + "\n"
 
 
+# ----------------------------------------------------------------------------------------------- the speed figure
+# The same model and inputs, run by ActivitySim and by ATGraph with the same number of processes, every step
+# simulated.  (title, its size, the entry of the processes, ActivitySim's time, ATGraph's time; docs/numbers.json)
+SPEED = [
+    (
+        "Full Atlanta region",
+        "{full_households} households, {full_zones} zones",
+        "speed_region_processes",
+        "speed_region_activitysim_time",
+        "speed_region_atgraph_time",
+    ),
+    (
+        "Fulton County",
+        "{fulton_subset_households} households, {fulton_zones} zones",
+        "speed_small_processes",
+        "fulton_activitysim_time",
+        "speed_fulton_atgraph_time",
+    ),
+    (
+        "36 zones",
+        "{arc36_households} households",
+        "speed_small_processes",
+        "arc36_activitysim_time",
+        "speed_arc36_atgraph_time",
+    ),
+]
+LONGEST = 0.74  # the longer bar of a pair takes this share of its track; its time is printed after it
+TIMES = "&#215;"  # the multiplication sign, as a character reference: the repository's files are ASCII
+WORDS = {1: "one process", 2: "two processes", 4: "four processes", 6: "six processes", 8: "eight processes"}
+
+
+def measured(numbers, name):
+    entry = numbers[name]
+    if entry.get("pending") or "seconds" not in entry:
+        raise SystemExit(f"make_front_page: {name} is still to be measured")
+    return entry["seconds"], entry["text"]
+
+
+def faster_text(ratio):
+    """How many times ActivitySim's time ATGraph's is: one decimal (15.7&#215; faster)."""
+    return f"{ratio:.1f}{TIMES} faster"
+
+
+def speed_pairs(numbers):
+    texts = {name: entry["text"] for name, entry in numbers.items()}
+    pairs = []
+    for title, size, processes, theirs, ours in SPEED:
+        (t_theirs, text_theirs), (t_ours, text_ours) = measured(numbers, theirs), measured(numbers, ours)
+        n = int(numbers[processes]["text"])
+        for name in (theirs, ours):
+            if numbers[name].get("workers", numbers[name].get("processes")) != n:
+                raise SystemExit(f"make_front_page: {name} was not measured with {n} processes")
+        longest = max(t_theirs, t_ours)
+        pairs.append(
+            {
+                "title": title,
+                "size": size.format(**texts),
+                "processes": WORDS.get(n, f"{n} processes") + " each",
+                "faster": faster_text(t_theirs / t_ours),
+                "bars": [
+                    ("ActivitySim 1.5.1", text_theirs, LONGEST * t_theirs / longest, "at-theirs"),
+                    ("ATGraph", text_ours, LONGEST * t_ours / longest, "at-ours"),
+                ],
+            }
+        )
+    return pairs
+
+
+def speed_fragment(numbers):
+    lines = [
+        "<!-- Written by tools/make_front_page.py from docs/numbers.json. Do not edit: run the tool. -->",
+        '<div class="at-speed">',
+    ]
+    for pair in speed_pairs(numbers):
+        lines.append(
+            f'<div class="at-pair"><div class="at-what"><b>{pair["title"]}</b><span>{pair["size"]}</span>'
+            f'<span>{pair["processes"]}</span></div><div class="at-bars">'
+        )
+        for who, text, width, kind in pair["bars"]:
+            tag = f'<b class="at-x">{pair["faster"]}</b>' if kind == "at-ours" else ""
+            lines.append(
+                f'<span class="at-who {kind}">{who}</span><span class="at-bar"><i class="{kind}" '
+                f'style="--at-w:{width:.4f}"></i><span>{text}</span>{tag}</span>'
+            )
+        lines.append("</div></div>")
+    lines.append("</div>")
+    return "\n".join(lines) + "\n"
+
+
+def speed_svg(numbers):
+    """The same figure for the README."""
+    pairs = speed_pairs(numbers)
+    ink, soft, line, paper = "#1b1f24", "#57606a", "#d0d7de", "#ffffff"
+    # the style sheet's --at-context, --at-hero, --at-hero-ink and --at-hero-tint (the tint over white, as one colour)
+    context, hero, hero_ink, tint = "#c7ccd2", "#0d8f5f", "#0b6e4f", "#ddefe9"
+    width, left, who_x, bar_x, track = 760, 20, 300, 425, 250
+    pair_h = 78
+    height = 12 + pair_h * len(pairs) + 8
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
+        'role="img" aria-label="'
+        + "; ".join(
+            f"{p['title']}, {p['processes']}: "
+            + ", ".join(f"{b[0]} {b[1]}" for b in p["bars"])
+            + ", "
+            + p["faster"].replace(TIMES, " times")
+            for p in pairs
+        )
+        + '" font-family="system-ui, -apple-system, Segoe UI, sans-serif">',
+        f'<rect width="{width}" height="{height}" fill="{paper}"/>',
+    ]
+    y = 12
+    for k, pair in enumerate(pairs):
+        out.append(f'<line x1="{left}" x2="{width - left}" y1="{y}" y2="{y}" stroke="{line}"/>')
+        out.append(
+            f'<text x="{left}" y="{y + 24}" font-size="14" font-weight="600" fill="{ink}">{pair["title"]}</text>'
+        )
+        out.append(f'<text x="{left}" y="{y + 42}" font-size="12" fill="{soft}">{pair["size"]}</text>')
+        out.append(f'<text x="{left}" y="{y + 58}" font-size="12" fill="{soft}">{pair["processes"]}</text>')
+        for j, (who, text, share, kind) in enumerate(pair["bars"]):
+            by = y + 16 + 26 * j
+            ours = kind == "at-ours"
+            weight = ' font-weight="600"' if ours else ""
+            out.append(
+                f'<text x="{who_x}" y="{by + 13}" font-size="12.5" fill="{ink if ours else soft}"{weight}>{who}</text>'
+            )
+            w = max(track * share, 4)
+            out.append(
+                f'<path d="M{bar_x} {by}h{w - 4:.1f}a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h{-(w - 4):.1f}z" '
+                f'fill="{hero if ours else context}"/>'
+            )
+            weight = ' font-weight="600"' if ours else ""
+            out.append(
+                f'<text x="{bar_x + w + 8:.1f}" y="{by + 13.5}" font-size="13" fill="{hero_ink if ours else soft}"'
+                f"{weight}>{text}</text>"
+            )
+            if ours:
+                # the tag after the time; widths estimated generously, since the reader's font decides them
+                tag_x = bar_x + w + 8 + 7.4 * len(text) + 10
+                tag_w = 6.9 * len(pair["faster"].replace(TIMES, "x")) + 16
+                out.append(f'<rect x="{tag_x:.1f}" y="{by}" width="{tag_w:.1f}" height="18" rx="9" fill="{tint}"/>')
+                out.append(
+                    f'<text x="{tag_x + tag_w / 2:.1f}" y="{by + 13}" font-size="11.5" font-weight="600" '
+                    f'fill="{hero_ink}" text-anchor="middle">{pair["faster"]}</text>'
+                )
+        y += pair_h
+    out.append(f'<line x1="{left}" x2="{width - left}" y1="{y}" y2="{y}" stroke="{line}"/>')
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main(argv):
     choice = json.loads(SOURCE.read_text())
     numbers = json.loads(NUMBERS.read_text())["numbers"]
@@ -518,6 +669,8 @@ def main(argv):
         DOCS / "_static" / "front-choice.svg": choice_svg(choice),
         DOCS / "_front-levels.md": levels_fragment(numbers),
         DOCS / "_static" / "front-levels.svg": levels_svg(numbers),
+        DOCS / "_front-speed.md": speed_fragment(numbers),
+        DOCS / "_static" / "front-speed.svg": speed_svg(numbers),
     }
     if "--check" in argv[1:]:
         stale = [str(p.relative_to(ROOT)) for p, text in files.items() if not p.is_file() or p.read_text() != text]

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" width="760" height="254" role="img" aria-label="Full Atlanta region, six processes each: ActivitySim 1.5.1 10 h 15 min, ATGraph 39 min 5 s, 15.7 times faster; Fulton County, one process each: ActivitySim 1.5.1 19 min 8 s, ATGraph 3 min 39 s, 5.2 times faster; 36 zones, one process each: ActivitySim 1.5.1 5 min 58 s, ATGraph 1 min 16 s, 4.7 times faster" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<rect width="760" height="254" fill="#ffffff"/>
+<line x1="20" x2="740" y1="12" y2="12" stroke="#d0d7de"/>
+<text x="20" y="36" font-size="14" font-weight="600" fill="#1b1f24">Full Atlanta region</text>
+<text x="20" y="54" font-size="12" fill="#57606a">2,123,743 households, 5,922 zones</text>
+<text x="20" y="70" font-size="12" fill="#57606a">six processes each</text>
+<text x="300" y="41" font-size="12.5" fill="#57606a">ActivitySim 1.5.1</text>
+<path d="M425 28h181.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-181.0z" fill="#c7ccd2"/>
+<text x="618.0" y="41.5" font-size="13" fill="#57606a">10 h 15 min</text>
+<text x="300" y="67" font-size="12.5" fill="#1b1f24" font-weight="600">ATGraph</text>
+<path d="M425 54h7.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-7.8z" fill="#0d8f5f"/>
+<text x="444.8" y="67.5" font-size="13" fill="#0b6e4f" font-weight="600">39 min 5 s</text>
+<rect x="528.8" y="54" width="98.8" height="18" rx="9" fill="#ddefe9"/>
+<text x="578.2" y="67" font-size="11.5" font-weight="600" fill="#0b6e4f" text-anchor="middle">15.7&#215; faster</text>
+<line x1="20" x2="740" y1="90" y2="90" stroke="#d0d7de"/>
+<text x="20" y="114" font-size="14" font-weight="600" fill="#1b1f24">Fulton County</text>
+<text x="20" y="132" font-size="12" fill="#57606a">51,919 households, 1,296 zones</text>
+<text x="20" y="148" font-size="12" fill="#57606a">one process each</text>
+<text x="300" y="119" font-size="12.5" fill="#57606a">ActivitySim 1.5.1</text>
+<path d="M425 106h181.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-181.0z" fill="#c7ccd2"/>
+<text x="618.0" y="119.5" font-size="13" fill="#57606a">19 min 8 s</text>
+<text x="300" y="145" font-size="12.5" fill="#1b1f24" font-weight="600">ATGraph</text>
+<path d="M425 132h31.3a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-31.3z" fill="#0d8f5f"/>
+<text x="468.3" y="145.5" font-size="13" fill="#0b6e4f" font-weight="600">3 min 39 s</text>
+<rect x="552.3" y="132" width="91.9" height="18" rx="9" fill="#ddefe9"/>
+<text x="598.3" y="145" font-size="11.5" font-weight="600" fill="#0b6e4f" text-anchor="middle">5.2&#215; faster</text>
+<line x1="20" x2="740" y1="168" y2="168" stroke="#d0d7de"/>
+<text x="20" y="192" font-size="14" font-weight="600" fill="#1b1f24">36 zones</text>
+<text x="20" y="210" font-size="12" fill="#57606a">24,061 households</text>
+<text x="20" y="226" font-size="12" fill="#57606a">one process each</text>
+<text x="300" y="197" font-size="12.5" fill="#57606a">ActivitySim 1.5.1</text>
+<path d="M425 184h181.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-181.0z" fill="#c7ccd2"/>
+<text x="618.0" y="197.5" font-size="13" fill="#57606a">5 min 58 s</text>
+<text x="300" y="223" font-size="12.5" fill="#1b1f24" font-weight="600">ATGraph</text>
+<path d="M425 210h35.3a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-35.3z" fill="#0d8f5f"/>
+<text x="472.3" y="223.5" font-size="13" fill="#0b6e4f" font-weight="600">1 min 16 s</text>
+<rect x="556.3" y="210" width="91.9" height="18" rx="9" fill="#ddefe9"/>
+<text x="602.3" y="223" font-size="11.5" font-weight="600" fill="#0b6e4f" text-anchor="middle">4.7&#215; faster</text>
+<line x1="20" x2="740" y1="246" y2="246" stroke="#d0d7de"/>
+</svg>

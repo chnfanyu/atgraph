@@ -22,6 +22,24 @@ $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
 
 [Start with the 36-zone example](getting-started/quickstart.md).
 
+## Speed
+
+ARC's model of the Atlanta region at three sizes, each run by ActivitySim and by ATGraph with the same number of
+processes, every step simulated.
+
+```{include} _front-speed.md
+```
+
+:::{container} at-note
+
+Wall-clock runtime per run. All benchmarks were conducted on the same workstation ({{ hardware_cpu }},
+{{ hardware_windows_memory }} RAM). For the full region, ActivitySim ran natively on Windows with chunked processing,
+memory-mapped skims, and default library threading. All other runs used Linux (WSL2, {{ hardware_linux_memory }} RAM)
+with one thread per process. ATGraph read skims from a persistent store built on an earlier run. Outputs are
+compared in [Verify it yourself](#verify-it-yourself).
+
+:::
+
 ## Expectation levels
 
 One switch, `--expect`. The steps in front of a level's boundary are simulated once, exactly as without the

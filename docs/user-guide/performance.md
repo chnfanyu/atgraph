@@ -4,7 +4,9 @@ Every time on this page was measured on one machine, with the system clock, with
 
 > {{ hardware }}
 
-Your times will differ with your processor, your disk and the number of worker processes.
+Your times will differ with your processor, your disk and the number of worker processes. The front page compares
+the simulation with ActivitySim's runs of the same models, with the same number of processes on both sides
+([Speed](../index.md#speed)).
 
 ## Measured run times
 

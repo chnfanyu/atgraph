@@ -78,9 +78,17 @@ in [the validation page](docs/validation/index.md).
 
 ## Performance
 
-The Atlanta region (<!--n:full_households-->2,123,743<!--/n--> households, <!--n:full_zones-->5,922<!--/n--> zones) on one workstation
-(<!--n:hardware-->Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)<!--/n-->), <!--n:full_workers-->16<!--/n--> worker processes,
-wall time by the system clock:
+ARC's model of the Atlanta region at three sizes, each run by ActivitySim and by ATGraph with the same number of
+processes, every step simulated:
+
+![Wall time of the same model run by ActivitySim 1.5.1 and by ATGraph with the same number of processes, on the three examples](docs/_static/front-speed.svg)
+
+<sub>Wall-clock runtime per run. All benchmarks were conducted on the same workstation (<!--n:hardware_cpu-->Intel Core i9-13900KS, 32 logical CPUs<!--/n-->,
+<!--n:hardware_windows_memory-->128 GiB<!--/n--> RAM). For the full region, ActivitySim ran natively on Windows with chunked processing, memory-mapped skims,
+and default library threading. All other runs used Linux (WSL2, <!--n:hardware_linux_memory-->108 GiB<!--/n--> RAM) with one thread per process.
+ATGraph read skims from a persistent store built on an earlier run. Outputs are compared in [Verified](#verified).</sub>
+
+With <!--n:full_workers-->16<!--/n--> worker processes the region takes, by the system clock:
 
 | `--expect` | Wall time |
 |---|---|

@@ -42,6 +42,10 @@ html {
   --at-on-mute: #52514e;
   --at-sim: #8c959f;
   --at-plan: #a9c9ef;
+  --at-hero: #0d8f5f;
+  --at-hero-ink: #0b6e4f;
+  --at-hero-tint: rgba(13, 143, 95, 0.14);
+  --at-context: #c7ccd2;
   --at-line: #d0d7de;
   --at-soft: #57606a;
 }
@@ -59,6 +63,10 @@ html[data-theme="dark"] {
   --at-on-mute: #c3c2b7;
   --at-sim: #6e7681;
   --at-plan: #24486f;
+  --at-hero: #2aa877;
+  --at-hero-ink: #5fcf9f;
+  --at-hero-tint: rgba(42, 168, 119, 0.18);
+  --at-context: #3d434b;
   --at-line: #30363d;
   --at-soft: #9da7b1;
 }
@@ -544,6 +552,126 @@ table.table th {
   .at-adds {
     font-size: 0.7rem;
   }
+}
+
+/* the same model run by ActivitySim and by ATGraph, with the same number of processes */
+.at-speed {
+  margin: 1.25rem 0 0.75rem;
+}
+
+.at-pair {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  column-gap: 1.25rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--at-line);
+}
+
+.at-pair:last-child {
+  border-bottom: 1px solid var(--at-line);
+}
+
+.at-what b {
+  display: block;
+  font-weight: 600;
+}
+
+.at-what span {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--at-soft);
+}
+
+.at-bars {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  row-gap: 0.45rem;
+  align-items: center;
+}
+
+.at-who {
+  font-size: 0.85rem;
+  color: var(--at-soft);
+}
+
+.at-who.at-ours {
+  font-weight: 600;
+  color: var(--pst-color-text-base);
+}
+
+.at-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.at-bar i {
+  flex: none;
+  display: block;
+  width: calc(var(--at-w) * 100%);
+  min-width: 4px;
+  height: 18px;
+  border-radius: 0 4px 4px 0;
+}
+
+/* ActivitySim's bar is the context, in a quiet gray; ATGraph's carries the site's green */
+.at-bar i.at-theirs {
+  background: var(--at-context);
+}
+
+.at-bar i.at-ours {
+  background: var(--at-hero);
+}
+
+.at-bar span {
+  white-space: nowrap;
+  color: var(--at-soft);
+}
+
+.at-bar i.at-ours + span {
+  font-weight: 600;
+  color: var(--at-hero-ink);
+}
+
+/* how many times faster, after ATGraph's time */
+.at-bar b.at-x {
+  margin-left: 0.2rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--at-hero-ink);
+  background: var(--at-hero-tint);
+}
+
+@media (max-width: 720px) {
+  .at-pair {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+
+  .at-bars {
+    grid-template-columns: 6.8rem minmax(0, 1fr);
+  }
+
+  .at-bar i {
+    width: calc(var(--at-w) * 62%);
+  }
+}
+
+/* the conditions of a figure's measurements, in small print */
+.at-note p {
+  margin: 0.25rem 0 2rem;
+  color: var(--at-soft);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.at-note strong {
+  font-weight: 600;
+  color: var(--pst-color-text-base);
 }
 
 /* a policy's effect: the two figures tools/make_policy_figure.py writes */

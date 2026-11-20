@@ -58,11 +58,11 @@ the simulation's states. With `--activitysim` it took {{ arc36_verify_time }} an
 a large model the states are the bulk. Delete `WORK` when you are done, or `WORK/simulation/atgraph/shards` to
 keep the reports and outputs.
 
-ActivitySim's run is part of the second time. It is a single process that holds the whole model: on the 36-zone
-example it took {{ arc36_activitysim_time }} and {{ arc36_activitysim_memory }} of memory at its peak, on the Fulton
-example with every eighth household ({{ fulton_subset_households }} households) {{ fulton_activitysim_time }} and
-{{ fulton_activitysim_memory }}. If the machine cannot give that, the verification says so and keeps everything
-else; run it again without `--activitysim` for the other comparisons.
+ActivitySim's run is part of the second time. It is a single process that holds the whole model: run alone on the
+same machine, it takes {{ arc36_activitysim_time }} and {{ arc36_activitysim_memory }} of memory at its peak on the
+36-zone example, and {{ fulton_activitysim_time }} and {{ fulton_activitysim_memory }} on the Fulton example with
+every eighth household ({{ fulton_subset_households }} households). If the machine cannot give that, the
+verification says so and keeps everything else; run it again without `--activitysim` for the other comparisons.
 
 A working directory belongs to one model, one seed and one plan of shards. To verify something else, use another
 directory.

@@ -287,19 +287,20 @@
    "example": "arc-36"
   },
   "arc36_activitysim_time": {
-   "text": "6 min 16 s",
-   "seconds": 376,
-   "what": "ActivitySim 1.5.1's run of arc-36 inside that verification (a single process), wall time",
+   "text": "5 min 58 s",
+   "seconds": 358.3,
+   "processes": 1,
+   "what": "ActivitySim 1.5.1 on the 36-zone example in one process, as atgraph verify runs it (one thread), alone on the machine: the command from its start to its end",
    "example": "arc-36",
+   "measured_with": "ActivitySim 1.5.1",
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-19",
-   "measured_with": "this package, 0.1.0.dev0"
+   "date": "2026-11-19"
   },
   "arc36_activitysim_memory": {
    "text": "11.4 GiB",
-   "bytes": 12202446848,
-   "what": "peak resident memory of that ActivitySim run, as the verification records it",
+   "bytes": 12205142016,
+   "what": "peak resident memory of that ActivitySim run (the process's maximum resident set)",
    "example": "arc-36"
   },
   "fulton_stage2_diff": {
@@ -396,19 +397,20 @@
    "example": "arc-full"
   },
   "fulton_activitysim_time": {
-   "text": "23 min 24 s",
-   "seconds": 1404,
-   "what": "ActivitySim 1.5.1's run of the Fulton subset inside atgraph verify --activitysim (a single process), wall time; other jobs ran beside it",
+   "text": "19 min 8 s",
+   "seconds": 1148.0,
+   "processes": 1,
+   "what": "ActivitySim 1.5.1 on the Fulton subset in one process, as atgraph verify runs it (one thread), alone on the machine: the command from its start to its end",
    "example": "arc-fulton (every eighth household)",
+   "measured_with": "ActivitySim 1.5.1",
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-19",
-   "measured_with": "this package, 0.1.0.dev0"
+   "date": "2026-11-19"
   },
   "fulton_activitysim_memory": {
-   "text": "32.3 GiB",
-   "bytes": 34724503552,
-   "what": "peak resident memory of that ActivitySim run, as the verification records it",
+   "text": "32.2 GiB",
+   "bytes": 34612269056,
+   "what": "peak resident memory of that ActivitySim run (the process's maximum resident set)",
    "example": "arc-fulton (every eighth household)"
   },
   "full_simulation_phases_memory": {
@@ -1525,6 +1527,72 @@
    ],
    "measured_with": "this package, 0.1.0.dev0",
    "date": "2026-11-20"
+  },
+  "speed_region_processes": {
+   "text": "6",
+   "what": "processes of each program in the region's speed comparison"
+  },
+  "speed_small_processes": {
+   "text": "1",
+   "what": "processes of each program in the speed comparison of the two smaller examples"
+  },
+  "speed_region_activitysim_time": {
+   "text": "10 h 15 min",
+   "seconds": 36916,
+   "processes": 6,
+   "what": "ActivitySim 1.5.1 on the full region, shadow pricing on, every step simulated: its run of 2026-07-21 on this machine under Windows (Python for Windows), 6 processes, chunk size 20 GB, memory-mapped skims, the thread settings of its libraries at their defaults; its log's own count of the time to execute all models (36,916.2 s), from the log's first line (01:10:02) to its last (11:25:19)",
+   "example": "arc-full",
+   "hardware": "the same machine, under Windows",
+   "clock": "its log's timestamps",
+   "date": "2026-07-21",
+   "measured_with": "ActivitySim 1.5.1"
+  },
+  "speed_region_atgraph_time": {
+   "text": "39 min 5 s",
+   "seconds": 2345.3,
+   "processes": 6,
+   "what": "atgraph run --expect off on the full region, shadow pricing on, 6 workers: the command from its start to its end",
+   "example": "arc-full",
+   "measured_with": "this package, 0.1.0.dev0",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19"
+  },
+  "speed_fulton_atgraph_time": {
+   "text": "3 min 39 s",
+   "seconds": 219.2,
+   "processes": 1,
+   "what": "atgraph run --expect off on the Fulton subset, 1 worker: the command from its start to its end",
+   "example": "arc-fulton (every eighth household)",
+   "measured_with": "this package, 0.1.0.dev0",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19"
+  },
+  "speed_arc36_atgraph_time": {
+   "text": "1 min 16 s",
+   "seconds": 76.2,
+   "processes": 1,
+   "what": "atgraph run --expect off on the 36-zone example, 1 worker: the command from its start to its end",
+   "example": "arc-36",
+   "measured_with": "this package, 0.1.0.dev0",
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-19"
+  },
+  "hardware_windows_memory": {
+   "text": "128 GiB",
+   "bytes": 137438953472,
+   "what": "memory installed in the workstation, all of it available to Windows (Win32_PhysicalMemory); Linux under WSL2 is given 108 GiB of it",
+   "date": "2026-11-19"
+  },
+  "hardware_cpu": {
+   "text": "Intel Core i9-13900KS, 32 logical CPUs",
+   "what": "the processor of the machine the run times were measured on"
+  },
+  "hardware_linux_memory": {
+   "text": "108 GiB",
+   "what": "memory Linux (WSL2) is given on that machine"
   }
  }
 }
