@@ -37,7 +37,10 @@ def test_every_level_computes_the_steps_behind_its_boundary():
     assert [label for label, computed in stage1.items() if computed == 1.0] == ["mode", "parking"]
     stage2 = cells_of(by_level["stage2"])
     assert [label for label, computed in stage2.items() if computed == 1.0] == [
-        "scheduling", "departure", "mode", "parking"
+        "scheduling",
+        "departure",
+        "mode",
+        "parking",
     ]
     assert stage2["destination"] == 0.0
 

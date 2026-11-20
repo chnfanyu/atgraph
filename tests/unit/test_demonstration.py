@@ -146,8 +146,12 @@ def test_the_periods_that_count_can_be_chosen(tmp_path):
         for scheme, walk in (("base", 10.0), ("policy", 10.0 + effect)):
             am = np.array([[walk + seed, 0.0], [0.0, 0.0]])
             ev = am + np.array([[0.0, 0.0], [0.0, 5.0]])  # every trip again, and the evening's own
-            np.savez_compressed(tmp_path / f"{scheme}_{level}_seed{seed}.npz", matrices=names,
-                                county_groups=np.array(["A", "B"]), county_flows=np.stack([am, ev]))
+            np.savez_compressed(
+                tmp_path / f"{scheme}_{level}_seed{seed}.npz",
+                matrices=names,
+                county_groups=np.array(["A", "B"]),
+                county_flows=np.stack([am, ev]),
+            )
     report_path = tmp_path / "report.json"
     assert policy_effect.main([str(tmp_path), str(report_path), "--periods", "EV"]) == 0
     once = json.loads(report_path.read_text())

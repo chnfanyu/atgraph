@@ -195,8 +195,12 @@ NEXT = [
 
 # the levels whose destination cell is partly computed: the numbers of stops they integrate (docs/numbers.json)
 STOPS = {"stage3": "arc36_stage3_stops", "stage4": "arc36_stage4_stops"}
-NOISE = {"stage1": "policy36_stage1_left", "stage2": "policy36_stage2_left", "stage3": "policy36_stage3_left",
-         "stage4": "policy36_stage4_left"}
+NOISE = {
+    "stage1": "policy36_stage1_left",
+    "stage2": "policy36_stage2_left",
+    "stage3": "policy36_stage3_left",
+    "stage4": "policy36_stage4_left",
+}
 
 
 def count(numbers, name):
@@ -220,13 +224,13 @@ def levels_model(numbers):
     first_long, first_day, first_trip = (names.index(n) for n in ("school_location", "cdap_simulate", "stop_frequency"))
     last_choice = names.index("parking_location")
     trip_steps = [step for _, steps in TRIP_CELLS for step in steps]
-    if trip_steps != names[first_trip:last_choice + 1]:
+    if trip_steps != names[first_trip : last_choice + 1]:
         raise SystemExit("make_front_page: the steps of stops and trips are not those of TRIP_CELLS; draw them again")
     groups = {
         "tables": names[:first_long],
         "long": names[first_long:first_day],
         "day": names[first_day:first_trip],
-        "outputs": names[last_choice + 1:],
+        "outputs": names[last_choice + 1 :],
     }
     destinations = count(numbers, "arc36_trip_destination_choices")
     rows = []
@@ -248,8 +252,15 @@ def levels_model(numbers):
             raise SystemExit(f"make_front_page: the stops {level} integrates are not those of STOPS")
         noise = 1.0 if level == "off" else share(numbers, NOISE[level])
         noise_text = "100%" if level == "off" else numbers[NOISE[level]]["text"]
-        rows.append({"level": level, "default": level == execution.DEFAULT_LEVEL, "cells": cells, "noise": noise,
-                     "noise_text": noise_text})
+        rows.append(
+            {
+                "level": level,
+                "default": level == execution.DEFAULT_LEVEL,
+                "cells": cells,
+                "noise": noise,
+                "noise_text": noise_text,
+            }
+        )
     return groups, rows
 
 
@@ -260,8 +271,9 @@ def computed_style(computed):
     if computed >= 1:
         return "at-exp", ""
     split = 100 * (1 - computed)
-    return "at-sim", (f' style="background:linear-gradient(90deg,var(--at-sim) 0 {split:.1f}%,'
-                      f'var(--at-s1) {split:.1f}% 100%)"')
+    return "at-sim", (
+        f' style="background:linear-gradient(90deg,var(--at-sim) 0 {split:.1f}%,var(--at-s1) {split:.1f}% 100%)"'
+    )
 
 
 def percent_text(value):
@@ -282,11 +294,12 @@ def levels_fragment(numbers):
         head.append(f'<span class="at-trip{first}">{top}<br>{bottom}</span>')
     head.append('<span class="at-end at-first"></span>')
     lines = [
-        "<!-- Written by tools/make_front_page.py from the engine's steps, the levels' boundaries and docs/numbers.json."
-        " Do not edit: run the tool. -->",
+        "<!-- Written by tools/make_front_page.py from the engine's steps, the levels' boundaries and"
+        " docs/numbers.json. Do not edit: run the tool. -->",
         '<div class="at-levels" role="img" aria-label="The model\'s steps at every expectation level: simulated, or '
-        'computed as probabilities, and how much of the noise in a policy\'s effect each level leaves">',
-        '<div class="at-row at-head"><code></code><small></small><div class="at-strip">' + "".join(head)
+        "computed as probabilities, and how much of the noise in a policy's effect each level leaves\">",
+        '<div class="at-row at-head"><code></code><small></small><div class="at-strip">'
+        + "".join(head)
         + '</div><div class="at-noise">noise left in a<br>policy\'s effect</div></div>',
     ]
 
@@ -294,8 +307,10 @@ def levels_fragment(numbers):
         day_style = ""
         if plan_day:
             split = 100 * (1 - plan_day)
-            day_style = (f' style="background:linear-gradient(90deg,var(--at-sim) 0 {split:.1f}%,transparent '
-                         f'{split:.1f}%),repeating-linear-gradient(135deg,var(--at-s1) 0 4px,var(--at-plan) 4px 8px)"')
+            day_style = (
+                f' style="background:linear-gradient(90deg,var(--at-sim) 0 {split:.1f}%,transparent '
+                f'{split:.1f}%),repeating-linear-gradient(135deg,var(--at-s1) 0 4px,var(--at-plan) 4px 8px)"'
+            )
         tables = '<span class="at-end" title="initializing the tables: no choice"></span>'
         long_ = f'<span class="at-sim at-long" title="long term, {n_long} steps: simulated"></span>'
         what = "simulated" if not plan_day else "in research: the destination, timing and mode of tours"
@@ -321,7 +336,7 @@ def levels_fragment(numbers):
         lines.append(
             f'<div class="at-row"><code>{row["level"]}</code>{default}<div class="at-strip">{"".join(cells)}</div>'
             f'<div class="at-noise"><span class="at-track"><i style="width:{width}%"></i></span>'
-            f'{row["noise_text"]}</div></div>'
+            f"{row['noise_text']}</div></div>"
         )
     lines.append('<div class="at-next"><p>What comes next (not in this version)</p>')
     for name, status, adds, plan_day, plan_cells in NEXT:
@@ -370,7 +385,7 @@ def levels_svg(numbers):
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} HEIGHT" width="{width}" height="HEIGHT" '
         'role="img" aria-label="The model\'s steps at every expectation level: simulated, or computed as probabilities,'
-        ' and how much of the noise in a policy\'s effect each level leaves" '
+        " and how much of the noise in a policy's effect each level leaves\" "
         'font-family="system-ui, -apple-system, Segoe UI, sans-serif">',
         '<defs><pattern id="plan" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         f'<rect width="8" height="8" fill="{plan}"/><rect width="4" height="8" fill="{exp}"/></pattern></defs>',
@@ -379,8 +394,9 @@ def levels_svg(numbers):
 
     def text(words, x, y, size=11.5, fill=soft, anchor="start", weight="", family=""):
         extra = (f' font-weight="{weight}"' if weight else "") + (f' font-family="{family}"' if family else "")
-        out.append(f'<text x="{x:.1f}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}"{extra}>'
-                   f"{words}</text>")
+        out.append(
+            f'<text x="{x:.1f}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}"{extra}>{words}</text>'
+        )
 
     def centre(key):
         x, w = xs[key]
@@ -399,19 +415,25 @@ def levels_svg(numbers):
     def cell(key, y, fill, outline=False):
         x, w = xs[key]
         extra = f' stroke="{line}"' if outline else ""
-        out.append(f'<rect x="{x + (0.5 if outline else 0):.1f}" y="{y + (0.5 if outline else 0)}" '
-                   f'width="{w - (1 if outline else 0):.1f}" height="{cell_h - (1 if outline else 0)}" rx="3" '
-                   f'fill="{fill}"{extra}/>')
+        out.append(
+            f'<rect x="{x + (0.5 if outline else 0):.1f}" y="{y + (0.5 if outline else 0)}" '
+            f'width="{w - (1 if outline else 0):.1f}" height="{cell_h - (1 if outline else 0)}" rx="3" '
+            f'fill="{fill}"{extra}/>'
+        )
 
     def split(key, y, right_share, right_fill):
         x, w = xs[key]
         cut = w * (1 - right_share)
         out.append(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{cell_h}" rx="3" fill="{right_fill}"/>')
-        out.append(f'<path d="M{x + 3:.1f} {y}h{cut - 3:.1f}v{cell_h}h{-(cut - 3):.1f}a3 3 0 0 1 -3 -3v{-(cell_h - 6)}'
-                   f'a3 3 0 0 1 3 -3z" fill="{sim}"/>')
+        out.append(
+            f'<path d="M{x + 3:.1f} {y}h{cut - 3:.1f}v{cell_h}h{-(cut - 3):.1f}a3 3 0 0 1 -3 -3v{-(cell_h - 6)}'
+            f'a3 3 0 0 1 3 -3z" fill="{sim}"/>'
+        )
 
     def name(level, y, small):
-        text(level, 20, y + 15, size=13, fill=ink, weight="600", family="ui-monospace, SFMono-Regular, Menlo, monospace")
+        text(
+            level, 20, y + 15, size=13, fill=ink, weight="600", family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        )
         if small:
             text(small, 72, y + 15, size=11)
 
@@ -428,8 +450,9 @@ def levels_svg(numbers):
                 cell(label, y, exp if computed >= 1 else sim)
         cell("outputs", y, paper, True)
         out.append(f'<rect x="{noise_x}" y="{y + 6}" width="56" height="8" rx="4" fill="{track}"/>')
-        out.append(f'<rect x="{noise_x}" y="{y + 6}" width="{max(56 * row["noise"], 8):.1f}" height="8" rx="4" '
-                   f'fill="{ink}"/>')
+        out.append(
+            f'<rect x="{noise_x}" y="{y + 6}" width="{max(56 * row["noise"], 8):.1f}" height="8" rx="4" fill="{ink}"/>'
+        )
         text(row["noise_text"], noise_x + 64, y + 15, size=12.5, fill=ink)
         y += row_h
     out.append(f'<line x1="20" x2="{width - 20}" y1="{y + 2}" y2="{y + 2}" stroke="{line}" stroke-dasharray="3 3"/>')
@@ -455,17 +478,24 @@ def levels_svg(numbers):
         y += row_h
     y += 10
     x = 20
-    for words, fill, outline in (("simulated", sim, False), ("computed as probabilities", exp, False),
-                                 ("planned or in research", "url(#plan)", False),
-                                 ("no choice: tables and outputs", paper, True)):
+    for words, fill, outline in (
+        ("simulated", sim, False),
+        ("computed as probabilities", exp, False),
+        ("planned or in research", "url(#plan)", False),
+        ("no choice: tables and outputs", paper, True),
+    ):
         extra = f' stroke="{line}"' if outline else ""
         out.append(f'<rect x="{x + 0.5}" y="{y + 0.5}" width="11" height="11" rx="3" fill="{fill}"{extra}/>')
         text(words, x + 18, y + 10.5, size=12)
         x += 18 + 6.1 * len(words) + 16
     y += 32
     seeds = numbers["policy_seeds"]["text"]
-    text("Noise left: the variance between seeds of a policy's effect on the flows between zones, as a share of the",
-         20, y, size=11)
+    text(
+        "Noise left: the variance between seeds of a policy's effect on the flows between zones, as a share of the",
+        20,
+        y,
+        size=11,
+    )
     text(f"simulation's (36-zone example, {seeds} seeds).", 20, y + 15, size=11)
     height = y + 26
     out.append("</svg>")
