@@ -16,7 +16,7 @@ options:
                         interrupted verification continues there)
   --levels LIST         the expectation levels to verify (default: all four)
   --activitysim         also run ActivitySim 1.5.1 on the model and compare the simulation with it
-                        (needs: pip install 'atgraph[verify]'; takes ActivitySim's run time)
+                        (needs: pip install activitysim==1.5.1; takes ActivitySim's run time)
   --reference DIR       compare the simulation with this ActivitySim output directory instead of
                         running ActivitySim
   --skip-boundary       skip the check of the boundary's placeholders on one shard

@@ -45,7 +45,7 @@ def add_parser(commands):
         "--activitysim",
         action="store_true",
         help="also run ActivitySim 1.5.1 on the model and compare the simulation with it "
-        "(needs: pip install 'atgraph[verify]'; takes ActivitySim's run time)",
+        "(needs: pip install activitysim==1.5.1; takes ActivitySim's run time)",
     )
     reference.add_argument(
         "--reference",

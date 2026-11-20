@@ -1,11 +1,12 @@
 # Installation
 
-ATGraph runs on Linux x86-64 (including WSL2 on Windows) with Python 3.11 or 3.10.
+ATGraph runs on Linux x86-64 (including WSL2 on Windows) with Python 3.11 or 3.10. It is installed from a copy of
+its repository; in the repository's directory:
 
 ```text
 $ python3.11 -m venv atgraph-env && . atgraph-env/bin/activate
 $ pip install -r requirements/py311.txt
-$ pip install --no-deps atgraph
+$ pip install --no-deps .
 $ atgraph doctor
 ```
 
@@ -13,19 +14,21 @@ $ atgraph doctor
 `requirements/py310.txt` has the same versions for Python 3.10. `atgraph doctor` reports the environment and ends
 with "a verified environment" when it is one of them.
 
-A plain `pip install atgraph` works too and takes the newest patch versions of the same libraries. Runs work in
-such an environment; in rare cases a choice can differ from a verified environment's, where a random number lies
+A plain `pip install .` works too and takes the newest patch versions of the same libraries. Runs work in such
+an environment; in rare cases a choice can differ from a verified environment's, where a random number lies
 within floating-point rounding of a decision boundary. `atgraph doctor` says which case you are in.
 
 ## To compare with ActivitySim
 
 ```text
-$ pip install 'atgraph[verify]'
+$ pip install -r requirements/py311-activitysim.txt
+$ pip install --no-deps .
 ```
 
-installs ActivitySim 1.5.1 beside ATGraph, for `atgraph verify --activitysim`. ATGraph itself never imports it.
-`requirements/py311-activitysim.txt` and `requirements/py310-activitysim.txt` pin the environments the
-comparisons on [the validation page](../validation/index.md) were made in, ActivitySim's own libraries included.
+installs ActivitySim 1.5.1 beside ATGraph, for `atgraph verify --activitysim`, in the environment the comparisons on
+[the validation page](../validation/index.md) were made in, ActivitySim's own libraries included
+(`requirements/py310-activitysim.txt` for Python 3.10). ATGraph itself never imports it; `pip install activitysim==1.5.1`
+installs it without the pins.
 
 ## What ATGraph sets for you
 

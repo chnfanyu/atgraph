@@ -23,5 +23,5 @@ atgraph explain out --household 45921
 atgraph explain out --household 45921 --step tour_mode_choice_simulate
 
 # The verification: the simulation, the four levels, the second computation, every comparison with its control.
-# Add --activitysim to compare the simulation with ActivitySim 1.5.1 itself (pip install 'atgraph[verify]').
+# Add --activitysim to compare the simulation with ActivitySim 1.5.1 itself (pip install activitysim==1.5.1).
 atgraph verify $MODEL -w work

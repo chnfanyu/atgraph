@@ -15,7 +15,7 @@ report (a control). A comparison that passes its own control and the real data i
 
 ```text
 $ atgraph example fetch arc-36 arc36
-$ pip install 'atgraph[verify]'
+$ pip install activitysim==1.5.1
 $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work --activitysim
 ```
 
@@ -148,6 +148,8 @@ manifest.
   model structure it does not have. `atgraph doctor -c CONFIGS` says what of a given model it runs.
 - **Shadow pricing on, at the scale of the full region, against ActivitySim.** It was compared on arc-36.
 - **Other platforms and newer library versions.** macOS, Windows without WSL, Python 3.12 and later, NumPy 2.
-- **Statistical properties of a level.** The comparisons above are exact identities between two computations of
-  the same expectation. That the expectation is the mean of many simulations follows from them; it is not
-  measured by sampling here.
+- **Statistical properties of a level, beyond the policy comparisons.** The comparisons above are exact identities
+  between two computations of the same expectation; that the expectation is the mean of many simulations follows
+  from them. By sampling it is measured only where a policy is compared with the base model: over the seeds, the
+  mean of a level's effect equals the simulations' mean within its scatter
+  ([Comparing a policy](../user-guide/comparing-a-policy.md)).

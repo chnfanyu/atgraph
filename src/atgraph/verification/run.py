@@ -148,7 +148,7 @@ def verify(
     if activitysim and _reference.available() != _reference.VERSION:
         raise VerifyError(
             f"the comparison with ActivitySim needs ActivitySim {_reference.VERSION} installed "
-            f"(found: {_reference.available() or 'none'}); install it with: pip install 'atgraph[verify]'"
+            f"(found: {_reference.available() or 'none'}); install it with: pip install activitysim==1.5.1"
         )
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
