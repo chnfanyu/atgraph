@@ -10,8 +10,8 @@ switch on an expectation level and get expected trip tables in one run.
 ```{include} _front-choice.md
 ```
 
-It takes the configuration directories, input tables and skims of an ActivitySim model as they are, and writes
-the tables and trip matrices that ActivitySim writes, under the same names.
+It takes the model's configuration directories, input tables and skims as they are, and writes its output
+tables and trip matrices under their usual names.
 
 ```text
 $ atgraph example fetch arc-36 arc36
@@ -104,7 +104,7 @@ planted difference that it must report; a comparison that misses its plant count
 
 ATGraph reads [ActivitySim](https://github.com/ActivitySim/activitysim) model configurations and is
 verified against ActivitySim 1.5.1, its reference implementation. Its engine reimplements ActivitySim's
-model steps and includes functions adapted from ActivitySim's source code (BSD 3-Clause, Copyright (c)
+model steps and includes functions adapted from its source code (BSD 3-Clause, Copyright (c)
 Zephyr Foundation), listed in the [third-party notices](reference/third-party-notices.md). All examples,
 validation runs and benchmarks use the Atlanta Regional Commission's (ARC) model of the Atlanta region and
 its data, as published in ActivitySim's `prototype_arc` examples.

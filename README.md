@@ -10,12 +10,12 @@ $ atgraph explain out --household 45921
 $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
 ```
 
-It takes the configuration directories, input tables and skims of an ActivitySim model as they are,
-and writes the tables and trip matrices that ActivitySim writes, under the same names.
+It takes the model's configuration directories, input tables and skims as they are, and writes its
+output tables and trip matrices under their usual names.
 
 ![One trip of the 36-zone example, counted two ways: simulated, the random number falls on one mode; expected, the trip is counted in every mode by its probability](docs/_static/front-choice.svg)
 
-> **Status: pre-release.** Version 0.1 runs the 35 steps of ActivitySim 1.5.1's prototype_arc model.
+> **Status: pre-release.** Version 0.1 runs the 35 steps of the prototype_arc model.
 > The command line and the file formats may still change.
 
 ## Three things you can see
@@ -104,7 +104,7 @@ At its peak the simulation had <!--n:full_simulation_memory-->41 GiB<!--/n--> of
 
 Every step of the model is a module that returns what it computed: for each chooser the utilities and
 probabilities of its alternatives, the random number it drew, and its choice. Simulation draws from
-the probabilities, exactly as ActivitySim does, with ActivitySim's random numbers. An expectation
+these probabilities with the same random numbers as the reference implementation. An expectation
 level uses the same probabilities without drawing. `explain` prints them. The households are run in
 shards by worker processes; a household's choices do not depend on its shard.
 
@@ -113,9 +113,9 @@ code.
 
 ## Scope
 
-ATGraph 0.1 has the steps and settings the prototype_arc model uses, for one-zone systems, and gives
-ActivitySim 1.5.1's results. A step, a setting or a model structure it does not have is refused by
-name; nothing is skipped or approximated. `atgraph doctor -c CONFIGS` says what of your model it runs.
+ATGraph 0.1 has the steps and settings the prototype_arc model uses, for one-zone systems. A step, a
+setting or a model structure it does not have is refused by name; nothing is skipped or approximated.
+`atgraph doctor -c CONFIGS` says what of your model it runs.
 See [Compatibility](docs/user-guide/compatibility.md).
 
 ## Install
@@ -152,14 +152,13 @@ and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party material an
 
 ## Citation
 
-If you use ATGraph in your work, please cite it using [CITATION.cff](CITATION.cff), which also gives
-the reference for ActivitySim.
+If you use ATGraph in your work, please cite it using [CITATION.cff](CITATION.cff).
 
 ## Acknowledgements
 
 ATGraph reads [ActivitySim](https://github.com/ActivitySim/activitysim) model configurations and is
 verified against ActivitySim 1.5.1, its reference implementation. Its engine reimplements ActivitySim's
-model steps and includes functions adapted from ActivitySim's source code (BSD 3-Clause, Copyright (c)
+model steps and includes functions adapted from its source code (BSD 3-Clause, Copyright (c)
 Zephyr Foundation), listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). All examples, validation
 runs and benchmarks use the Atlanta Regional Commission's (ARC) model of the Atlanta region and its data,
 as published in ActivitySim's `prototype_arc` examples.
