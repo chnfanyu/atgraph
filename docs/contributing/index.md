@@ -14,7 +14,8 @@ of their own whose message says what changed and why (`tools/make_fingerprints.p
 ```text
 $ python3.11 -m venv .venv && . .venv/bin/activate
 $ pip install -r requirements/py311.txt
-$ pip install -e '.[dev]'
+$ pip install -e . --group dev
+$ pre-commit install
 $ atgraph doctor
 ```
 
@@ -22,6 +23,9 @@ $ atgraph doctor
 runs both). `atgraph doctor` must end with "a verified environment";
 otherwise the fingerprint tests are skipped, because another version of a numerical library may round differently.
 In the fresh environment of `tools/ci.sh` they are never skipped: there a skip is a failure.
+
+`--group dev` (pip 25.1 or later) installs the development tools at the versions the continuous integration uses.
+`pre-commit install` runs the quick checks at each commit.
 
 `pytest` runs the tests with the numerical settings of a run: one thread per process, the same CPU instructions
 on every processor, a fixed hash seed. The test configuration loads `atgraph.testing`, which restarts pytest once
@@ -34,7 +38,7 @@ To compare with ActivitySim, install it into the same environment: `pip install 
 ## The checks
 
 ```text
-$ tools/ci.sh quick     # hygiene, lint, format, unit tests: seconds
+$ tools/ci.sh quick     # hygiene, lint, format, commit hooks, unit tests: a minute
 $ tools/ci.sh           # and: build the wheel, install it into a fresh environment,
                         #      run the contract and end-to-end tests from another directory
 ```

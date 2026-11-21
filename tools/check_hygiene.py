@@ -15,8 +15,9 @@ Rules, each reported as ``path:line:column: rule: what``:
     worklog    no reference to a private work log (numbered decisions and the like).
     private    none of the private names listed in the file that the environment variable
                ATGRAPH_PRIVATE_NAMES points to.  The list is private and is not part of the repository.
-               Without it the rule is skipped and the summary says so; ``--require-private-list``
-               makes a missing list an error.  A match is reported by the list's line number only.
+               Without it, or with a list that has no entry, the rule is skipped and the summary says so;
+               ``--require-private-list`` makes that an error.  A match is reported by the list's line number
+               only.
     data       no data file above a small size: model inputs and outputs do not belong here.
     notebook   no notebook with stored outputs.
     binary     no binary file other than a small image or a small web font of the documentation.
@@ -238,13 +239,16 @@ def apply_waivers(findings, waivers, root):
 
 
 def private_list(require):
-    """(patterns, note): the private names when the list is available."""
+    """(patterns, note): the private names when the list is available.  A list without a single entry counts as
+    no list: it would let every file pass."""
     location = os.environ.get("ATGRAPH_PRIVATE_NAMES", "")
-    if location and Path(location).is_file():
-        return load_private_names(location), ""
+    names = load_private_names(location) if location and Path(location).is_file() else []
+    if names:
+        return names, ""
+    why = "names an empty list" if location and Path(location).is_file() else "does not name a readable list"
     if require:
-        raise SystemExit("check_hygiene: ATGRAPH_PRIVATE_NAMES does not name a readable list")
-    return [], "private: SKIPPED (ATGRAPH_PRIVATE_NAMES is not set)"
+        raise SystemExit(f"check_hygiene: ATGRAPH_PRIVATE_NAMES {why}")
+    return [], f"private: SKIPPED (ATGRAPH_PRIVATE_NAMES {why})"
 
 
 def report(findings, note, what):
@@ -319,11 +323,29 @@ def self_test():
         check_text("message", without_trailers(body_mail), private_names, caught)
         if [finding.rule for finding in caught] != ["email"]:
             failures.append("commit message: an address in the body was not caught")
+        empty = tmp / "empty.txt"
+        empty.write_text("# only a comment\n\n", encoding="utf-8")
+        before = os.environ.get("ATGRAPH_PRIVATE_NAMES")
+        os.environ["ATGRAPH_PRIVATE_NAMES"] = str(empty)
+        try:
+            names, note = private_list(require=False)
+            if names or "SKIPPED" not in note:
+                failures.append("private list: an empty list was taken for a list")
+            try:
+                private_list(require=True)
+                failures.append("private list: an empty list passed --require-private-list")
+            except SystemExit:
+                pass
+        finally:
+            if before is None:
+                del os.environ["ATGRAPH_PRIVATE_NAMES"]
+            else:
+                os.environ["ATGRAPH_PRIVATE_NAMES"] = before
     for failure in failures:
         print("self-test FAILED:", failure)
     if failures:
         return 1
-    print(f"check_hygiene: self-test passed ({len(cases)} planted files and three commit messages)")
+    print(f"check_hygiene: self-test passed ({len(cases)} planted files, three commit messages, an empty list)")
     return 0
 
 

@@ -17,11 +17,14 @@ change, update the fingerprints in a commit of their own and say why in its mess
 python3.11 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements/py311.txt
-pip install -e ".[dev]"
+pip install -e . --group dev
+pre-commit install
 ```
 
 The verified environments are pinned in `requirements/`. Results are checked bit for bit in those
-environments; other versions of the numerical libraries may round differently.
+environments; other versions of the numerical libraries may round differently. `--group dev` (pip 25.1 or
+later) installs the development tools at the versions the continuous integration uses, and `pre-commit install`
+runs the quick checks at each commit.
 
 ## Before you open a pull request
 
@@ -30,8 +33,8 @@ tools/ci.sh
 ```
 
 runs what the continuous integration runs: the hygiene check, the linter and the formatter check,
-the unit tests, a build of the wheel, and the contract and end-to-end tests against the installed
-wheel from another directory.
+the commit hooks on every file, the unit tests, a build of the wheel, and the contract and end-to-end
+tests against the installed wheel from another directory.
 
 ## Conventions
 

@@ -17,10 +17,10 @@ atgraph example fetch arc-full arc_full
 mkdir -p arc_full/overlay_shadow_pricing
 printf 'inherit_settings: True\nuse_shadow_pricing: True\n' > arc_full/overlay_shadow_pricing/settings.yaml
 
-MODEL="-c arc_full/overlay_shadow_pricing -c arc_full/overlay -c arc_full/configs -d arc_full/data"
+MODEL=(-c arc_full/overlay_shadow_pricing -c arc_full/overlay -c arc_full/configs -d arc_full/data)
 
 # Every step simulated.
-atgraph run $MODEL -o out_off --expect off --workers "$WORKERS"
+atgraph run "${MODEL[@]}" -o out_off --expect off --workers "$WORKERS"
 
 # The default level: expected trip matrices.
-atgraph run $MODEL -o out_stage3 --workers "$WORKERS"
+atgraph run "${MODEL[@]}" -o out_stage3 --workers "$WORKERS"

@@ -1,0 +1,13 @@
+# Line endings: LF in every checkout, also on Windows (the shell scripts need it).
+* text=auto eol=lf
+
+# The web fonts of the documentation.
+*.woff2 binary
+
+# Written by the scripts in tools/ from the source (tools/ci.sh checks that they are current): folded in reviews.
+THIRD_PARTY_NOTICES.md linguist-generated=true
+docs/_front-*.md linguist-generated=true
+docs/_policy-*.md linguist-generated=true
+docs/_static/*.svg linguist-generated=true
+docs/reference/cli-help/*.txt linguist-generated=true
+docs/user-guide/_compatibility-tables.md linguist-generated=true

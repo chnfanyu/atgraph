@@ -1,0 +1,64 @@
+# The quick checks at each commit: pip install --group dev, then pre-commit install.
+# tools/ci.sh runs the same hooks on every file (pre-commit run --all-files).  The hooks run on the Python that
+# runs pre-commit, so each is pinned to its newest release that supports Python 3.10.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: check-merge-conflict
+      - id: check-shebang-scripts-are-executable
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+        exclude: ^docs/_static/fonts/OFL\.txt$  # the font's licence, verbatim
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix, --show-fixes]
+      - id: ruff-format
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+        additional_dependencies: ["tomli==2.5.0; python_version < '3.11'"]
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/abravalheri/validate-pyproject
+    rev: v0.27
+    hooks:
+      - id: validate-pyproject
+        additional_dependencies: ["validate-pyproject-schema-store[all]==2026.11.20"]
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.38.2
+    hooks:
+      - id: check-github-workflows
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.30.1
+    hooks:
+      - id: zizmor
+        args: [--offline]
+
+  - repo: local
+    hooks:
+      # Commit messages are checked by the workflow on pull requests (check_hygiene.py --git-log).
+      - id: hygiene
+        name: repository hygiene
+        entry: python tools/check_hygiene.py
+        language: python
+        types: [file]
+        stages: [pre-commit, pre-push, manual]

@@ -8,6 +8,7 @@ abstract: >-
 authors:
   - family-names: "Yu"
     given-names: "Fan"
+repository-code: "https://github.com/chnfanyu/atgraph"
 license: BSD-3-Clause
 keywords:
   - "activity-based travel model"

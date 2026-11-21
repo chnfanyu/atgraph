@@ -3,12 +3,13 @@
 #
 #     tools/ci.sh           everything
 #     tools/ci.sh quick     the checks that need no example data: hygiene, the files written from the source,
-#                           lint, format, unit tests
+#                           lint, format, the commit hooks, unit tests
 #
-# PYTHON names the interpreter (default: python).  The end-to-end part builds the wheel, installs it into
-# a fresh environment with the pinned requirements of this Python version, and runs the contract and
-# end-to-end tests from another directory, so nothing is imported from the source tree.  The documentation
-# is built with warnings as errors when Sphinx is installed (pip install '.[docs]').
+# PYTHON names the interpreter (default: python); the development tools are those of `pip install --group dev`.
+# The end-to-end part builds the wheel, installs it into a fresh environment with the pinned requirements of this
+# Python version, and runs the contract and end-to-end tests from another directory, so nothing is imported from
+# the source tree.  The commit hooks run when pre-commit is installed, and the documentation is built with
+# warnings as errors when Sphinx is installed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PYTHON:-python}
@@ -29,6 +30,13 @@ echo "== lint and format"
 "$PY" -m ruff check .
 "$PY" -m ruff format --check .
 
+if "$PY" -m pre_commit --version > /dev/null 2>&1; then
+  echo "== commit hooks on every file"
+  "$PY" -m pre_commit run --all-files --show-diff-on-failure
+else
+  echo "== commit hooks: skipped (pre-commit is not installed)"
+fi
+
 echo "== unit tests"
 "$PY" -m pytest tests/unit -q
 
@@ -46,9 +54,10 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 VERSION=$("$PY" -c 'import sys; print(f"py{sys.version_info[0]}{sys.version_info[1]}")')
 "$PY" -m venv "$WORK/venv"
+"$WORK/venv/bin/python" -m pip install --quiet --upgrade pip
 "$WORK/venv/bin/python" -m pip install --quiet -r "requirements/$VERSION.txt"
 "$WORK/venv/bin/python" -m pip install --quiet --no-deps "$WHEEL"
-"$WORK/venv/bin/python" -m pip install --quiet pytest
+"$WORK/venv/bin/python" -m pip install --quiet --group test
 cp -r tests "$WORK/tests"
 cp pyproject.toml "$WORK/pyproject.toml"
 mkdir "$WORK/docs" && cp docs/front_page.json "$WORK/docs/"  # the front page's choice, checked against the software

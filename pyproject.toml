@@ -38,8 +38,27 @@ dependencies = [
 [project.optional-dependencies]
 # The reference that `atgraph verify --activitysim` runs.
 verify = ["activitysim==1.5.1"]
-dev = ["pytest>=8", "ruff>=0.6", "build>=1.2", "coverage>=7"]
+# What builds the documentation.
 docs = ["sphinx>=7", "myst-parser>=3", "pydata-sphinx-theme>=0.15"]
+
+[project.urls]
+Source = "https://github.com/chnfanyu/atgraph"
+Issues = "https://github.com/chnfanyu/atgraph/issues"
+Changelog = "https://github.com/chnfanyu/atgraph/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+# The development tools at the versions the continuous integration uses: pip install --group dev
+# (pip 25.1 or later).  Each was the newest release that supports Python 3.10 when it was pinned.
+test = ["pytest==9.2.0"]
+dev = [
+    { include-group = "test" },
+    "ruff==0.17.6",
+    "pre-commit==4.6.2",
+    "build==1.6.1",
+    "sphinx==8.1.3",
+    "myst-parser==4.0.1",
+    "pydata-sphinx-theme==0.19.0",
+]
 
 [project.scripts]
 atgraph = "atgraph.cli:main"
@@ -60,15 +79,20 @@ include = [
     "/requirements",
     "/README.md",
     "/LICENSE",
+    "/CITATION.cff",
+    "/.pre-commit-config.yaml",
     "/THIRD_PARTY_NOTICES.md",
     "/CHANGELOG.md",
     "/CONTRIBUTING.md",
 ]
 
 [tool.pytest.ini_options]
+minversion = "8.0"
 testpaths = ["tests"]
 # atgraph.testing gives the test session the numerical settings of a run (it restarts pytest once with them).
-addopts = "-ra --strict-markers -p atgraph.testing"
+addopts = "-ra --strict-config --strict-markers -p atgraph.testing"
+xfail_strict = true
+log_level = "INFO"
 markers = [
     "e2e: runs the 36-zone example end to end (minutes)",
     "activitysim: needs ActivitySim 1.5.1 installed (the `verify` extra)",
@@ -90,4 +114,25 @@ select = [
 ignore = [
     "E731",  # the numerical code names small local functions with lambda assignments
     "B905",  # zip() pairs arrays of one length by construction; strict= is not written out
+]
+
+[tool.codespell]
+# Short names in the code that are not misspellings.
+ignore-words-list = "ot,mis,whats"
+skip = "*.svg,*.json,*.woff2,docs/_static/fonts/*,requirements/*"
+
+[tool.repo-review]
+# The checks of the Scientific Python development guide (sp-repo-review) that this repository answers otherwise.
+ignore = [
+    "PP004",  # Python is capped below 3.12: the pinned numerical libraries of the verified environments stop there
+    "PY007",  # tools/ci.sh is the one command that runs every check
+    "PP309",  # warnings are listed in the test summary, not turned into errors (the run settings make NumPy warn)
+    "GH200",  # the versions of the GitHub Actions are pinned and updated by hand
+    "MY100",  # the code is not annotated for a static type checker
+    "PC140",  # as MY100
+    "PC170",  # there is no reStructuredText in the repository
+    "PC180",  # the Markdown is written by hand: a formatter would rewrap the pages
+    "PC901",  # pre-commit.ci is not used: tools/ci.sh runs the hooks
+    "PC902",  # as PC901
+    "PC903",  # as PC901
 ]
