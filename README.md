@@ -69,8 +69,8 @@ Against ActivitySim 1.5.1 itself, on its three public prototype_arc examples:
 | Example | Households | Result |
 |---|---|---|
 | 36 zones | <!--n:arc36_households-->24,061<!--/n--> | every choice equal; <!--n:arc36_float_cells-->221<!--/n--> reported logsums differ in their last bits (at most <!--n:arc36_float_max-->5.3e-15<!--/n-->); all <!--n:matrices-->70<!--/n--> trip matrices identical |
-| Fulton County, every eighth household | <!--n:fulton_subset_households-->51,919<!--/n--> | every table and all <!--n:matrices-->70<!--/n--> trip matrices identical |
-| The Atlanta region | <!--n:full_households-->2,123,743<!--/n--> | every choice of <!--n:full_tours-->6,592,528<!--/n--> tours and <!--n:full_trips-->18,718,825<!--/n--> trips equal; reported logsums differ in their last bits (at most <!--n:full_float_max-->7.1e-15<!--/n-->); all <!--n:matrices-->70<!--/n--> trip matrices identical |
+| Fulton County | <!--n:fulton_subset_households-->51,919<!--/n--> | every table and all <!--n:matrices-->70<!--/n--> trip matrices identical |
+| Full Atlanta region | <!--n:full_households-->2,123,743<!--/n--> | every choice of <!--n:full_tours-->6,592,528<!--/n--> tours and <!--n:full_trips-->18,718,825<!--/n--> trips equal; reported logsums differ in their last bits (at most <!--n:full_float_max-->7.1e-15<!--/n-->); all <!--n:matrices-->70<!--/n--> trip matrices identical |
 
 Each expectation level is verified against a second, independent computation of the same expected
 tables: every cell agrees to about fifteen digits. What was compared, how, and what was not verified is

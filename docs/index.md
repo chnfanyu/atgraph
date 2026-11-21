@@ -95,8 +95,8 @@ planted difference that it must report; a comparison that misses its plant count
 | Against ActivitySim 1.5.1, on its public examples | Households | Result |
 |---|---|---|
 | 36 zones | {{ arc36_households }} | every choice equal; all {{ matrices }} trip matrices identical |
-| Fulton County, every eighth household | {{ fulton_subset_households }} | every table and all {{ matrices }} trip matrices identical |
-| The Atlanta region | {{ full_households }} | every choice of {{ full_tours }} tours and {{ full_trips }} trips equal; all {{ matrices }} trip matrices identical |
+| Fulton County | {{ fulton_subset_households }} | every table and all {{ matrices }} trip matrices identical |
+| Full Atlanta region | {{ full_households }} | every choice of {{ full_tours }} tours and {{ full_trips }} trips equal; all {{ matrices }} trip matrices identical |
 
 [How to run it](user-guide/verifying.md), and [what was verified and what was not](validation/index.md).
 
