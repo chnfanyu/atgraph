@@ -34,8 +34,9 @@ trips: the mean of what simulating those steps would give, without their noise.
 The two blocks hold the steps in front of the stops; each square after them is one step of the stops and trips,
 where half of a run's choices are made ({{ arc36_trip_level_share }} of the {{ arc36_choices }} choices of a run of the
 36-zone example). `stage3` computes {{ arc36_stage3_computed_share }} of all of them as probabilities instead of drawing
-them. The right column is how much of the variance between seeds a policy's effect on the flows between zones keeps
-at each level ({{ policy_seeds }} seeds, the same example). Point at a block for its steps.
+them. The right column is how much of the variance between seeds a policy's effect on the trips that start and that
+end in each zone keeps at each level, measured on the Fulton subset of the Atlanta region ({{ fulton_policy_seeds }}
+seeds). Point at a block for its steps.
 [More about the levels](user-guide/expectation-levels.md).
 
 What that buys shows when a policy is compared with the base model. Simulated, the comparison is a count of the
@@ -44,8 +45,8 @@ trips that happened to change; at a level it is a difference of probabilities, w
 ```{include} _policy-cells.md
 ```
 
-Simulated, one pair of runs is off the best estimate by {{ policy36_cells_sim_rms }} walk trips between two zones,
-root mean square; at `stage3`, by {{ policy36_cells_stage3_rms }}.
+Simulated, one pair of runs is off the best estimate by {{ policy_region_cells_sim_rms }} walk trips starting in a
+zone, root mean square; at `stage3`, by {{ policy_region_cells_stage3_rms }}.
 [Comparing a policy with the base model](user-guide/comparing-a-policy.md) has the measurements and the scripts.
 
 ## Explain a household

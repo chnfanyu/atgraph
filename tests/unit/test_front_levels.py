@@ -62,7 +62,7 @@ def test_the_noise_column_shows_the_file_s_texts():
     shown = {row["level"]: row["noise_text"] for row in rows}
     assert shown["off"] == "100%"
     for level in ("stage1", "stage2", "stage3", "stage4"):
-        assert shown[level] == n[f"policy36_{level}_left"]["text"]
+        assert shown[level] == n[f"fulton_policy_{level}_left"]["text"]
     fragment = make.levels_fragment(n)
     for text in shown.values():
         assert f"{text}</div></div>" in fragment

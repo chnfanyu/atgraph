@@ -195,11 +195,13 @@ NEXT = [
 
 # the levels whose destination cell is partly computed: the numbers of stops they integrate (docs/numbers.json)
 STOPS = {"stage3": "arc36_stage3_stops", "stage4": "arc36_stage4_stops"}
+# the noise each level leaves: the Fulton subset's comparison, by the measure the policy page uses on the full
+# region (the trips that start and that end in each zone)
 NOISE = {
-    "stage1": "policy36_stage1_left",
-    "stage2": "policy36_stage2_left",
-    "stage3": "policy36_stage3_left",
-    "stage4": "policy36_stage4_left",
+    "stage1": "fulton_policy_stage1_left",
+    "stage2": "fulton_policy_stage2_left",
+    "stage3": "fulton_policy_stage3_left",
+    "stage4": "fulton_policy_stage4_left",
 }
 
 
@@ -489,14 +491,20 @@ def levels_svg(numbers):
         text(words, x + 18, y + 10.5, size=12)
         x += 18 + 6.1 * len(words) + 16
     y += 32
-    seeds = numbers["policy_seeds"]["text"]
+    seeds = numbers["fulton_policy_seeds"]["text"]
     text(
-        "Noise left: the variance between seeds of a policy's effect on the flows between zones, as a share of the",
+        "Noise left: the variance between seeds of a policy's effect on the trips that start and that end in each "
+        "zone,",
         20,
         y,
         size=11,
     )
-    text(f"simulation's (36-zone example, {seeds} seeds).", 20, y + 15, size=11)
+    text(
+        f"by group of modes, as a share of the simulation's (the Fulton subset of the Atlanta region, {seeds} seeds).",
+        20,
+        y + 15,
+        size=11,
+    )
     height = y + 26
     out.append("</svg>")
     return "\n".join(out).replace("HEIGHT", str(height)) + "\n"

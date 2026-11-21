@@ -24,7 +24,7 @@ and writes the tables and trip matrices that ActivitySim writes, under the same 
 simulated once; the steps behind it are computed as probabilities instead of drawn, and the trip
 matrices hold expected trips: the mean of what simulating those steps would give, without their noise.
 
-![The model's steps at every expectation level, simulated or computed as probabilities: the long-term and day-pattern steps are simulated at every level; stage1 computes trip mode and parking, stage2 adds trip scheduling and departure, stage3 (the default) the last stop of each tour leg, stage4 the first stop of each leg with two stops; the right column shows how much of the noise in a policy's effect each level leaves](docs/_static/front-levels.svg)
+![The model's steps at every expectation level, simulated or computed as probabilities: the long-term and day-pattern steps are simulated at every level; stage1 computes trip mode and parking, stage2 adds trip scheduling and departure, stage3 (the default) the last stop of each tour leg, stage4 the first stop of each leg with two stops; the right column shows how much of the noise in a policy's effect each level leaves, on the Fulton subset of the Atlanta region](docs/_static/front-levels.svg)
 
 Half of a run's choices are made in the steps of stops and trips (<!--n:arc36_trip_level_share-->49%<!--/n--> on the 36-zone example);
 `stage3` computes <!--n:arc36_stage3_computed_share-->33%<!--/n--> of all of them as probabilities instead of drawing them.
@@ -33,10 +33,11 @@ What that buys shows when a policy is compared with the base model, both run wit
 the comparison is a count of the trips that happened to change; at a level it is a difference of probabilities,
 with the same mean.
 
-![A policy's effect on the walk trips between every pair of zones of the 36-zone example, as one pair of runs shows it, against the best estimate: simulated, the dots scatter widely; at stage3 they lie close to the diagonal](docs/_static/policy-cells.svg)
+![A policy's effect on the walk trips that start in each zone of the Atlanta region, as one pair of runs shows it, against the best estimate: simulated, the dots scatter widely; at stage3 they lie close to the diagonal](docs/_static/policy-cells.svg)
 
-Each dot is a pair of zones. Simulated, one pair of runs is off the best estimate by <!--n:policy36_cells_sim_rms-->1.7<!--/n--> walk trips, root
-mean square; at `stage3`, by <!--n:policy36_cells_stage3_rms-->0.7<!--/n-->. [Comparing a policy with the base model](docs/user-guide/comparing-a-policy.md)
+Each dot is a zone of the Atlanta region. Simulated, one pair of runs is off the best estimate by
+<!--n:policy_region_cells_sim_rms-->3.5<!--/n--> walk trips starting in a zone, root mean square; at `stage3`, by
+<!--n:policy_region_cells_stage3_rms-->1.7<!--/n-->. [Comparing a policy with the base model](docs/user-guide/comparing-a-policy.md)
 has the measurements and the scripts to compute them again.
 
 **Explain a household.** For any household of a finished run, every choice it made: the alternatives,

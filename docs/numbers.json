@@ -497,78 +497,6 @@
    "measured_with": "this package, 0.1.0.dev0",
    "date": "2026-11-19"
   },
-  "policy36_walk_sim_low": {
-   "text": "298",
-   "what": "smallest simulated effect on all walk trips among the seeds",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_walk_sim_high": {
-   "text": "368",
-   "what": "largest simulated effect on all walk trips among the seeds",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_walk_stage3_low": {
-   "text": "338",
-   "what": "smallest stage3 effect on all walk trips among the seeds",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_walk_stage3_high": {
-   "text": "346",
-   "what": "largest stage3 effect on all walk trips among the seeds",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
   "policy36_walk_sim_sd": {
    "text": "23",
    "what": "standard deviation between seeds of the simulated effect on all walk trips",
@@ -605,96 +533,6 @@
    "measured_with": "this package, 0.1.0.dev0",
    "date": "2026-11-19"
   },
-  "policy36_transit_effect": {
-   "text": "2.1",
-   "what": "the policy's effect on all walk-to-transit trips: mean of the stage3 pairs",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_transit_sim_low": {
-   "text": "-5",
-   "what": "smallest simulated effect on walk-to-transit trips among the seeds",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_transit_sim_high": {
-   "text": "+6",
-   "what": "largest simulated effect on walk-to-transit trips among the seeds",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_transit_stage3_low": {
-   "text": "+0.8",
-   "what": "smallest stage3 effect on walk-to-transit trips among the seeds",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_transit_stage3_high": {
-   "text": "+3.2",
-   "what": "largest stage3 effect on walk-to-transit trips among the seeds",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
   "policy36_stage3_left_flows": {
    "text": "12%",
    "what": "variance between seeds of the policy's effect at stage3, as a share of the simulation's: summed over the flows between zones, by mode group",
@@ -714,82 +552,9 @@
    "measured_with": "this package, 0.1.0.dev0",
    "date": "2026-11-19"
   },
-  "policy36_stage3_left_ends": {
-   "text": "12%",
-   "what": "the same share, summed over the trip ends by zone, by mode group",
-   "example": "arc-36",
-   "cells": 388,
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_flow_cells": {
-   "text": "4,739",
-   "what": "flows between zones, by mode group, that the policy changes in some run",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
   "policy36_stage3_left_totals": {
    "text": "1.6%",
    "what": "the same share for the totals of drive alone, shared ride and walk (their mean)",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_means_ratio": {
-   "text": "0.99",
-   "what": "squared gaps between the stage3 mean and the simulated mean, summed over the flows, over what equal means give",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_means_t": {
-   "text": "1.1",
-   "what": "largest gap of a mode total between the two means, in its standard errors",
    "example": "arc-36",
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
@@ -895,66 +660,6 @@
     11,
     12
    ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_stage3_pairs_flows": {
-   "text": "8",
-   "what": "simulated pairs whose mean has the variance between seeds of one stage3 pair: one over the share left, flows between zones",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_stage3_pairs_totals": {
-   "text": "63",
-   "what": "the same for the totals of drive alone, shared ride and walk",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_cells": {
-   "text": "337",
-   "what": "pairs of zones with walk trips the policy changes, in the figure",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_cells_sim_rms": {
-   "text": "1.7",
-   "what": "root mean square distance of the simulated pair of runs at seed 1 from the mean of the other stage3 pairs, over the pairs of zones, walk trips",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_cells_stage3_rms": {
-   "text": "0.7",
-   "what": "the same for the stage3 pair at seed 1",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "measured_with": "this package, 0.1.0.dev0",
    "date": "2026-11-19"
   },
@@ -1090,78 +795,6 @@
    "bytes": 443547648,
    "what": "size of the working directory of that verification (du: 423 MiB)",
    "example": "arc-36"
-  },
-  "policy36_stage1_left": {
-   "text": "45%",
-   "what": "variance between seeds of the policy's effect at stage1, as a share of the simulation's: flows between zones, by mode group",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_stage2_left": {
-   "text": "45%",
-   "what": "variance between seeds of the policy's effect at stage2, as a share of the simulation's: flows between zones, by mode group",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_stage3_left": {
-   "text": "12%",
-   "what": "variance between seeds of the policy's effect at stage3, as a share of the simulation's: flows between zones, by mode group",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
-  },
-  "policy36_stage4_left": {
-   "text": "7.3%",
-   "what": "variance between seeds of the policy's effect at stage4, as a share of the simulation's: flows between zones, by mode group",
-   "example": "arc-36",
-   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
-   "seeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
   },
   "arc36_choices": {
    "text": "932,278",
@@ -1476,6 +1109,422 @@
    ],
    "measured_with": "this package, 0.1.0.dev0",
    "date": "2026-11-19"
+  },
+  "policy_region_seeds": {
+   "text": "8",
+   "what": "seeds of the region's comparison",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_walk_effect": {
+   "text": "15,721",
+   "what": "the policy's effect on all walk trips: mean of the stage3 pairs",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_walk_sim_low": {
+   "text": "15,300",
+   "what": "smallest simulated effect on all walk trips among the seeds",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_walk_sim_high": {
+   "text": "15,939",
+   "what": "largest simulated effect on all walk trips among the seeds",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_walk_stage3_low": {
+   "text": "15,674",
+   "what": "smallest stage3 effect on all walk trips",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_walk_stage3_high": {
+   "text": "15,749",
+   "what": "largest stage3 effect on all walk trips",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_walk_sim_sd": {
+   "text": "210",
+   "what": "standard deviation between seeds of the simulated effect on all walk trips",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_walk_stage3_sd": {
+   "text": "29",
+   "what": "the same at stage3",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_transit_effect": {
+   "text": "1,153",
+   "what": "the policy's effect on all walk-to-transit trips: mean of the stage3 pairs",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_transit_sim_low": {
+   "text": "+908",
+   "what": "smallest simulated effect on walk-to-transit trips",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_transit_sim_high": {
+   "text": "+1,298",
+   "what": "largest simulated effect on walk-to-transit trips",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_transit_stage3_low": {
+   "text": "+1,117",
+   "what": "smallest stage3 effect on walk-to-transit trips",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_transit_stage3_high": {
+   "text": "+1,188",
+   "what": "largest stage3 effect on walk-to-transit trips",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_left_ends": {
+   "text": "19%",
+   "what": "variance between seeds of the policy's effect at stage3, as a share of the simulation's: the trips that start and that end in each zone, by mode group, each trip once",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20",
+   "cells": 57720
+  },
+  "policy_region_left_county": {
+   "text": "5.4%",
+   "what": "the same over the flows between counties",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20",
+   "cells": 1298
+  },
+  "policy_region_end_cells": {
+   "text": "57,720",
+   "what": "trip ends by zone and mode group the policy changes in some run",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_left_totals": {
+   "text": "2.5%",
+   "what": "the same share for the totals of drive alone, shared ride and walk (their mean)",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_pairs_ends": {
+   "text": "5",
+   "what": "simulated pairs whose mean has the variance between seeds of one stage3 pair: one over the share left, trip ends by zone",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_means_ratio": {
+   "text": "0.99",
+   "what": "squared gaps between the stage3 mean and the simulated mean, summed over the trip ends, over what equal means give",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_means_t": {
+   "text": "2.1",
+   "what": "largest gap of a mode total between the two means, in its standard errors",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_cells": {
+   "text": "5,905",
+   "what": "zones with walk trips starting in them that the policy changes, in the figure",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_cells_sim_rms": {
+   "text": "3.5",
+   "what": "root mean square distance of the simulated pair at seed 1 from the mean of the other stage3 pairs, over the zones, walk trips starting there",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
+  },
+  "policy_region_cells_stage3_rms": {
+   "text": "1.7",
+   "what": "the same for the stage3 pair at seed 1",
+   "example": "arc-full",
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-11-20"
   }
  }
 }
