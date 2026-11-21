@@ -19,7 +19,7 @@ The full region: {{ full_households }} households, {{ full_zones }} zones, {{ fu
 | `stage1` | {{ full_stage1_time }} | expected trips: mode and parking integrated |
 | `stage2` | {{ full_stage2_time }} | and trip timing |
 | `stage3` | {{ full_stage3_time }} | and the last stop of each tour leg |
-| `stage4` | {{ full_stage4_time }} | and the first stop of each leg with two stops |
+| `stage4` | {{ full_stage4_time }}, with {{ full_stage4_workers }} worker processes | and the first stop of each leg with two stops |
 
 Fulton County, every eighth household: {{ fulton_subset_households }} households, {{ fulton_zones }} zones,
 8 shards, 8 worker processes, shadow pricing on.
@@ -61,7 +61,7 @@ Measured on the full region, as the memory in use by the system's own count (GiB
 | `stage1` | {{ full_workers }} | {{ full_stage1_phases_memory }} | {{ full_stage1_memory }} |
 | `stage2` | {{ full_workers }} | {{ full_stage2_phases_memory }} | {{ full_stage2_memory }} |
 | `stage3` | {{ full_workers }} | {{ full_stage3_phases_memory }} | {{ full_stage3_memory }} |
-| `stage4` | {{ full_stage4_workers }} | {{ full_stage4_phases_memory }} | |
+| `stage4` | {{ full_stage4_workers }} | {{ full_stage4_phases_memory }} | {{ full_stage4_memory }} |
 
 While the outputs are written the workers are gone, and the parent process alone holds every household's tables.
 

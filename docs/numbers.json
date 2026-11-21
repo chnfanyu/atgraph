@@ -254,10 +254,15 @@
    "measured_with": "this package, 0.1.0.dev0"
   },
   "full_stage4_time": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "atgraph run --expect stage4, shadow pricing on",
-   "example": "arc-full"
+   "text": "2 h 53 min",
+   "seconds": 10394,
+   "what": "atgraph run --expect stage4, shadow pricing on: the command from its start to its end",
+   "example": "arc-full",
+   "workers": 8,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-20",
+   "measured_with": "this package, 0.1.0.dev0"
   },
   "full_workers": {
    "text": "16",
@@ -385,8 +390,7 @@
    "example": "arc-full"
   },
   "full_stage4_workers": {
-   "text": "(to be measured)",
-   "pending": true,
+   "text": "8",
    "what": "worker processes of the stage4 run on the full region",
    "example": "arc-full"
   },
@@ -420,15 +424,15 @@
    "example": "arc-full"
   },
   "full_stage3_phases_memory": {
-   "text": "48 GiB",
+   "text": "47 GiB",
    "kilobytes": 49803932,
    "what": "atgraph run --expect stage3 on the full region, 16 workers, while the phases run: memory in use by the system's own count (what it reports as available when idle, less the least it reported in that part of the run), sampled every 10 s",
    "example": "arc-full"
   },
   "full_stage4_phases_memory": {
-   "text": "(to be measured)",
-   "pending": true,
-   "what": "the same for --expect stage4 with the workers of that run, while the phases run",
+   "text": "71 GiB",
+   "kilobytes": 74387384,
+   "what": "atgraph run --expect stage4 on the full region, 8 workers, while the phases run: memory in use by the system's own count (what it reported as available just before the run, 111,781,028 kB, less the least it reported in that part of the run), sampled every 10 s",
    "example": "arc-full"
   },
   "fulton_simulation_memory": {
@@ -1593,6 +1597,12 @@
   "hardware_linux_memory": {
    "text": "108 GiB",
    "what": "memory Linux (WSL2) is given on that machine"
+  },
+  "full_stage4_memory": {
+   "text": "14 GiB",
+   "kilobytes": 15078440,
+   "what": "the same run while the outputs are written (the parent process alone): memory in use by the system's own count (what it reported as available just before the run, 111,781,028 kB, less the least it reported in that part of the run), sampled every 10 s",
+   "example": "arc-full"
   }
  }
 }

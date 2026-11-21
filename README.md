@@ -97,7 +97,7 @@ With <!--n:full_workers-->16<!--/n--> worker processes the region takes, by the 
 | `stage2` | <!--n:full_stage2_time-->34 min 33 s<!--/n--> |
 | `stage3` | <!--n:full_stage3_time-->53 min 14 s<!--/n--> |
 
-At its peak the simulation had <!--n:full_simulation_memory-->41 GiB<!--/n--> of memory in use and the `stage3` run <!--n:full_stage3_phases_memory-->48 GiB<!--/n-->.
+At its peak the simulation had <!--n:full_simulation_memory-->41 GiB<!--/n--> of memory in use and the `stage3` run <!--n:full_stage3_phases_memory-->47 GiB<!--/n-->.
 [Performance and hardware](docs/user-guide/performance.md) has the rest: memory by phase, disk, `stage4`.
 
 ## How it works
