@@ -321,7 +321,7 @@ def levels_fragment(numbers):
 
     for row in rows:
         cells = front(row["level"])
-        for k, (label, steps, computed) in enumerate(row["cells"]):
+        for k, (_label, steps, computed) in enumerate(row["cells"]):
             kind, style = computed_style(computed)
             if computed <= 0:
                 what = "simulated"
@@ -622,7 +622,7 @@ def speed_svg(numbers):
         f'<rect width="{width}" height="{height}" fill="{paper}"/>',
     ]
     y = 12
-    for k, pair in enumerate(pairs):
+    for pair in pairs:
         out.append(f'<line x1="{left}" x2="{width - left}" y1="{y}" y2="{y}" stroke="{line}"/>')
         out.append(
             f'<text x="{left}" y="{y + 24}" font-size="14" font-weight="600" fill="{ink}">{pair["title"]}</text>'

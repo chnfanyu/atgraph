@@ -41,12 +41,12 @@ from pathlib import Path
 
 import numpy as np
 
+from ..engine.run.workers import Workers
 from . import base as B
 from . import cells as C
 from . import dp as DP
 from . import laststop as L
 from . import twostop as TS
-from ..engine.run.workers import Workers
 
 LEVELS = ("stage1", "stage2", "stage3", "stage4")
 ONE_HOT = "drawn"  # the run's own draw as point masses: the tables the simulation's matrices must equal

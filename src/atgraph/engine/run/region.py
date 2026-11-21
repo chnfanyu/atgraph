@@ -45,9 +45,9 @@ its states go to ``c_to_<step>``, so a state that ends early is never taken for 
 from __future__ import annotations
 
 import json
-from concurrent.futures import ThreadPoolExecutor
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np

@@ -724,7 +724,7 @@ def tour_expansion_fast(s3, d29, t, pos, mutation=None, cache=None):
                 # predecessor the (fixed) outbound trip of a leg without stops: the point per alternative, mixed
                 qq = Q2[:, idx] if not is_ob else Q1[:, idx]
                 pair = np.zeros((K, K))
-                for x, (rr, w) in enumerate(zip(R, W)):
+                for x, (_rr, w) in enumerate(zip(R, W)):
                     pp = np.zeros((K, K))
                     np.add.at(pp, (cross[:, 0], cross[:, 1]), qq[x])
                     pair = pair + w * pp

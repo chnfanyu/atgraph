@@ -108,7 +108,7 @@ class Leaf:
         mode_of, dep_of, part_of = (np.array([r[i] for r in rows]) for i in range(3))
         consts = {k: v for k, v in model.constants.items() if isinstance(v, (int, float))}
         occ, flags, matrix_modes = {}, {}, []
-        for name, (mode, per, field) in by_name.items():
+        for _name, (mode, per, field) in by_name.items():
             v = df[field].to_numpy(dtype=np.float64)
             if (v[mode_of != mode] != 0).any():
                 raise ValueError(f"#34 field {field} counts trips of other modes")

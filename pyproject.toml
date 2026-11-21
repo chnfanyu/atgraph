@@ -76,10 +76,18 @@ markers = [
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
 src = ["src", "tests", "tools"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W"]
-# E731: the numerical code names small local functions with lambda assignments
-ignore = ["E731"]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "W",    # pycodestyle warnings
+    "B",    # flake8-bugbear
+    "I",    # isort
+    "EXE",  # flake8-executable
+]
+ignore = [
+    "E731",  # the numerical code names small local functions with lambda assignments
+    "B905",  # zip() pairs arrays of one length by construction; strict= is not written out
+]

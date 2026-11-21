@@ -172,7 +172,9 @@ def mark_stops(trips, into):
     try:
         a, b = trips.loc[into], trips.loc[out_of]
     except KeyError:
-        raise ValueError("a stop the level integrates over has no trip into it or out of it in the trips table")
+        raise ValueError(
+            "a stop the level integrates over has no trip into it or out of it in the trips table"
+        ) from None
     if not (
         np.array_equal(a["tour_id"].to_numpy(), b["tour_id"].to_numpy())
         and np.array_equal(a["outbound"].to_numpy(bool), b["outbound"].to_numpy(bool))

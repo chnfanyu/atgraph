@@ -14,7 +14,6 @@ import time
 from pathlib import Path
 
 import pytest
-
 from conftest import WORKERS
 
 pytestmark = pytest.mark.e2e

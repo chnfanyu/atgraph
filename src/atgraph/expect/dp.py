@@ -133,7 +133,7 @@ def tour_marginals(law, tour_id, start, end, n_o, n_i, mutation=None, all_pairs=
     pair = np.zeros((n, NPER, NPER))
     joint = np.zeros((n, n, NPER, NPER)) if all_pairs else None
     one = np.ones(1)
-    for d_ob, main, d_ib, p in law.alternatives(tour_id, start, end):
+    for d_ob, _main, d_ib, p in law.alternatives(tour_id, start, end):
         So, Wo = law.leg(tour_id, True, d_ob, d_ob) if n_o > 2 else (None, one)
         Si, Wi = law.leg(tour_id, False, d_ob, d_ib) if n_i > 2 else (None, one)
         last_ob = start + d_ob if n_o > 1 else start
