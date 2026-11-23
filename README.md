@@ -1,7 +1,10 @@
-# ATGraph
+# ![ATGraph](docs/_static/atgraph-studio/cover.png)
 
-ATGraph runs an ActivitySim model with every choice step as an explicit probability model: simulate
-it, or switch on an expectation level and get expected trip tables in one run.
+ATGraph represents each choice step in an activity-based travel model as an explicit probability model.
+Simulate choices from the model's own probabilities, or select an expectation level to compute
+expected trip tables in one run.
+
+[Install](#install) &middot; [How it works](#how-it-works) &middot; [Speed comparison](#speed-comparison) &middot; [Documentation](#documentation)
 
 ```text
 $ atgraph example fetch arc-36 arc36
@@ -13,35 +16,87 @@ $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
 It takes the model's configuration directories, input tables and skims as they are, and writes its
 output tables and trip matrices under their usual names.
 
-![One trip of the 36-zone example, counted two ways: simulated, the random number falls on one mode; expected, the trip is counted in every mode by its probability](docs/_static/front-choice.svg)
+> **Status: pre-release.** Version 0.1 runs the 35 steps of [ActivitySim's `prototype_arc`](https://github.com/ActivitySim/activitysim/tree/v1.5.1/activitysim/examples/prototype_arc) model.
+> Commands and file formats may evolve before release.
 
-> **Status: pre-release.** Version 0.1 runs the 35 steps of the prototype_arc model.
-> The command line and the file formats may still change.
+## Speed comparison
 
-## Three things you can see
+ARC's model of the Atlanta region at three sizes, each run by ActivitySim and by ATGraph with the same number of
+processes, every step simulated:
 
-**Expectation levels.** One switch, `--expect`. The steps in front of the level's boundary are
-simulated once; the steps behind it are computed as probabilities instead of drawn, and the trip
-matrices hold expected trips: the mean of what simulating those steps would give, without their noise.
+![Full Atlanta region, six processes each: ActivitySim 1.5.1 10 h 15 min, ATGraph 39 min 5 s, 15.7 times faster; Fulton County, one process each: ActivitySim 1.5.1 19 min 8 s, ATGraph 3 min 39 s, 5.2 times faster; 36 zones, one process each: ActivitySim 1.5.1 5 min 58 s, ATGraph 1 min 16 s, 4.7 times faster](docs/_static/atgraph-studio/speed-comparison.svg)
 
-![The model's steps at every expectation level, simulated or computed as probabilities: the long-term and day-pattern steps are simulated at every level; stage1 computes trip mode and parking, stage2 adds trip scheduling and departure, stage3 (the default) the last stop of each tour leg, stage4 the first stop of each leg with two stops; the right column shows how much of the noise in a policy's effect each level leaves, on the Fulton subset of the Atlanta region](docs/_static/front-levels.svg)
+<sub>Wall-clock runtime per run. All benchmarks were conducted on the same workstation
+(<!--n:hardware_cpu-->Intel Core i9-13900KS, 32 logical CPUs<!--/n-->, <!--n:hardware_windows_memory-->128 GiB<!--/n--> RAM).
+For the full region, ActivitySim ran natively on Windows with Sharrow disabled, using chunked processing, memory-mapped skims,
+and default library threading. All other runs used Linux (WSL2, <!--n:hardware_linux_memory-->108 GiB<!--/n--> RAM) with one thread per process.
+ATGraph read skims from a persistent store built on an earlier run. Outputs are compared in <a href="#verifying-the-results">Verifying the results</a>.</sub>
 
-Half of a run's choices are made in the steps of stops and trips (<!--n:arc36_trip_level_share-->49%<!--/n--> on the 36-zone example);
-`stage3` computes <!--n:arc36_stage3_computed_share-->33%<!--/n--> of all of them as probabilities instead of drawing them.
+## One trip, counted two ways
 
-What that buys shows when a policy is compared with the base model, both run with the same seed. Simulated,
-the comparison is a count of the trips that happened to change; at a level it is a difference of probabilities,
-with the same mean.
+ATGraph uses the model's mode choice probabilities to compute each trip's expected contribution to regional trip tables, eliminating noise from the mode choice draw.
 
-![A policy's effect on the walk trips that start in each zone of the Atlanta region, as one pair of runs shows it, against the best estimate: simulated, the dots scatter widely; at stage3 they lie close to the diagonal](docs/_static/policy-cells.svg)
+![Draw one mode. Count the whole trip in that mode. Draw 0.774 selects SHARED3FREE. Split the trip count across modes according to their probabilities.](docs/_static/atgraph-studio/one-trip.svg)
 
-Each dot is a zone of the Atlanta region. Simulated, one pair of runs is off the best estimate by
-<!--n:policy_region_cells_sim_rms-->3.5<!--/n--> walk trips starting in a zone, root mean square; at `stage3`, by
-<!--n:policy_region_cells_stage3_rms-->1.7<!--/n-->. [Comparing a policy with the base model](docs/user-guide/comparing-a-policy.md)
-has the measurements and the scripts to compute them again.
+## Expectation level design
 
-**Explain a household.** For any household of a finished run, every choice it made: the alternatives,
-their probabilities, the random number drawn and the alternative it selects.
+Use `--expect` to select an expectation level. ATGraph simulates the steps up to that level&rsquo;s
+boundary once, then computes expected trip counts from the probabilities of the remaining choices.
+Each matrix cell holds the mean count you would get by repeatedly simulating those later choices,
+without their sampling noise.
+
+![The model's steps at every expectation level: simulated, or computed as probabilities, and how much of the noise in a policy's effect each level leaves](docs/_static/atgraph-studio/expectation-levels.svg)
+
+In the 36-zone example, `stage3` computes expected trip counts directly from choice probabilities,
+so <!--n:arc36_stage3_computed_share-->33%<!--/n--> of all model choices require no random draw.
+
+Each ATGraph run below uses <!--n:full_workers-->16<!--/n--> worker processes for the full Atlanta region.
+
+| `--expect` | Wall time |
+| --- | --- |
+| `off` | <!--n:full_simulation_time-->26 min 1 s<!--/n--> |
+| `stage1` | <!--n:full_stage1_time-->26 min 27 s<!--/n--> |
+| `stage2` | <!--n:full_stage2_time-->34 min 33 s<!--/n--> |
+| `stage3` | <!--n:full_stage3_time-->53 min 14 s<!--/n--> |
+
+At its peak the simulation had <!--n:full_simulation_memory-->41 GiB<!--/n--> of memory in use and the `stage3` run <!--n:full_stage3_phases_memory-->47 GiB<!--/n-->.
+[Performance and hardware](docs/user-guide/performance.md) has the rest: memory by phase, disk, `stage4`.
+
+## Computing expected trip counts with dynamic programming
+
+By merging paths that reach the same timing state, ATGraph computes exact expected trip counts
+without enumerating every combination of choices on a tour.
+
+![One tour of four trips: simulated, the run follows one path through the periods its trips depart in; expected, every path is summed, through the states they share](docs/_static/atgraph-studio/trip-timing.svg)
+
+Consider a tour with several stops. Choice models describe how the traveler divides time across
+the tour, how long each stop lasts, which mode they use for each trip, and where they park if they drive.
+The combinations multiply with each trip. Exhaustive enumeration would evaluate them all.
+
+ATGraph avoids exhaustive enumeration. When different schedules give the remaining steps the same inputs,
+it computes their shared contribution once and weights it by their combined probability.
+The expected trip counts remain exact.
+[How it is computed](docs/how-it-works/boundary-and-levels.md#how-the-expectation-is-computed).
+
+<a name="utility-evaluations"></a>
+
+<picture>
+  <source media="(max-width: 650px)" srcset="docs/_static/atgraph-studio/utility-evaluations-mobile.svg">
+  <img src="docs/_static/atgraph-studio/utility-evaluations.svg" alt="Median utility evaluations by number of trips. At 7 trips per tour, exhaustive enumeration requires 5,935,000,000 and dynamic programming requires 4,298. Both series use the same logarithmic axis.">
+</picture>
+
+## Policy effects with less simulation noise
+
+Suppose a new policy gives walking time less weight in trip mode choice. Each dot represents one zone. The y-axis shows the change in walk trips starting there for a pair of base and policy runs with the same seed. The x-axis shows the average change across other seeds.
+
+![The policy's effect on the walk trips that start in each zone, as one pair of runs shows it, against the mean of the other stage3 pairs. Simulated, the dots scatter widely around the diagonal; at stage3 they lie close to it.](docs/_static/atgraph-studio/policy-comparison.svg)
+
+Across zones, the root mean square error is <!--n:policy_region_cells_sim_rms-->3.5<!--/n--> walk trips for one simulated pair of runs and <!--n:policy_region_cells_stage3_rms-->1.7<!--/n--> for one `stage3` pair. [Policy comparison and measurements](docs/user-guide/comparing-a-policy.md)
+
+## Tracing a household's choices
+
+`atgraph explain` reports the alternatives, probabilities, random draw and selected alternative
+for a simulated household choice. This example traces the mode choice for a school tour.
 
 ```text
 $ atgraph explain out --household 45921 --step tour_mode_choice_simulate --top 4
@@ -58,16 +113,16 @@ tour_mode_choice_simulate   tour 5030485 (school)
   ... 11 more alternatives (use --top 0 for all)
 ```
 
-**Verify it yourself.** One command reruns the comparisons on your machine and prints PASS or FAIL.
+## Verifying the results
+
+`atgraph verify` reruns the comparisons on your machine and prints PASS or FAIL.
 Every comparison is also given a planted difference that it must report; a comparison that misses
 its plant counts as no evidence.
-
-## Verified
 
 Against ActivitySim 1.5.1 itself, on its three public prototype_arc examples:
 
 | Example | Households | Result |
-|---|---|---|
+| --- | --- | --- |
 | 36 zones | <!--n:arc36_households-->24,061<!--/n--> | every choice equal; <!--n:arc36_float_cells-->221<!--/n--> reported logsums differ in their last bits (at most <!--n:arc36_float_max-->5.3e-15<!--/n-->); all <!--n:matrices-->70<!--/n--> trip matrices identical |
 | Fulton County | <!--n:fulton_subset_households-->51,919<!--/n--> | every table and all <!--n:matrices-->70<!--/n--> trip matrices identical |
 | Full Atlanta region | <!--n:full_households-->2,123,743<!--/n--> | every choice of <!--n:full_tours-->6,592,528<!--/n--> tours and <!--n:full_trips-->18,718,825<!--/n--> trips equal; reported logsums differ in their last bits (at most <!--n:full_float_max-->7.1e-15<!--/n-->); all <!--n:matrices-->70<!--/n--> trip matrices identical |
@@ -75,30 +130,6 @@ Against ActivitySim 1.5.1 itself, on its three public prototype_arc examples:
 Each expectation level is verified against a second, independent computation of the same expected
 tables: every cell agrees to about fifteen digits. What was compared, how, and what was not verified is
 in [the validation page](docs/validation/index.md).
-
-## Performance
-
-ARC's model of the Atlanta region at three sizes, each run by ActivitySim and by ATGraph with the same number of
-processes, every step simulated:
-
-![Wall time of the same model run by ActivitySim 1.5.1 and by ATGraph with the same number of processes, on the three examples](docs/_static/front-speed.svg)
-
-<sub>Wall-clock runtime per run. All benchmarks were conducted on the same workstation (<!--n:hardware_cpu-->Intel Core i9-13900KS, 32 logical CPUs<!--/n-->,
-<!--n:hardware_windows_memory-->128 GiB<!--/n--> RAM). For the full region, ActivitySim ran natively on Windows with chunked processing, memory-mapped skims,
-and default library threading. All other runs used Linux (WSL2, <!--n:hardware_linux_memory-->108 GiB<!--/n--> RAM) with one thread per process.
-ATGraph read skims from a persistent store built on an earlier run. Outputs are compared in [Verified](#verified).</sub>
-
-With <!--n:full_workers-->16<!--/n--> worker processes the region takes, by the system clock:
-
-| `--expect` | Wall time |
-|---|---|
-| `off` | <!--n:full_simulation_time-->26 min 1 s<!--/n--> |
-| `stage1` | <!--n:full_stage1_time-->26 min 27 s<!--/n--> |
-| `stage2` | <!--n:full_stage2_time-->34 min 33 s<!--/n--> |
-| `stage3` | <!--n:full_stage3_time-->53 min 14 s<!--/n--> |
-
-At its peak the simulation had <!--n:full_simulation_memory-->41 GiB<!--/n--> of memory in use and the `stage3` run <!--n:full_stage3_phases_memory-->47 GiB<!--/n-->.
-[Performance and hardware](docs/user-guide/performance.md) has the rest: memory by phase, disk, `stage4`.
 
 ## How it works
 

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-label="One tour of four trips: simulated, the run follows one path through the periods its trips depart in; expected, every path is summed, through the states they share" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<style id="atgraph-chart-night">
+@media screen and (prefers-color-scheme: dark) {
+svg { background-color: #15232B; }
+svg [fill="#ffffff" i] { fill: #15232B; }
+svg [fill="white" i] { fill: #15232B; }
+svg [fill="#203139" i] { fill: #E5ECEE; }
+svg [fill="#24363D" i] { fill: #E5ECEE; }
+svg [fill="#52636A" i] { fill: #AABBC0; }
+svg [fill="#285F4F" i] { fill: #8ED4B0; }
+svg [fill="#E0EEE7" i] { fill: #243D34; }
+svg [fill="#2E795F" i] { fill: #71BB9C; }
+svg [fill="#AE5930" i] { fill: #E69A6D; }
+svg [fill="#BC8D2C" i] { fill: #DEB55E; }
+svg [fill="#3E7398" i] { fill: #59B2EB; }
+svg [fill="#178ED7" i] { fill: #59B2EB; }
+svg [fill="#08669E" i] { fill: #86C9F1; }
+svg [fill="#C4CECF" i] { fill: #809198; }
+svg [fill="#CED5D4" i] { fill: #AAB8BA; }
+svg [fill="#859296" i] { fill: #76888E; }
+svg [fill="#E9EEEE" i] { fill: #34464E; }
+svg [fill="#B5CEDA" i] { fill: #294A5E; }
+svg [fill="#C9E6F5" i] { fill: #294A5E; }
+svg [fill="#687B81" i] { fill: #A1AFB3; }
+svg [fill="#748286" i] { fill: #A1AFB3; }
+svg [stroke="#ffffff" i] { stroke: #15232B; }
+svg [stroke="white" i] { stroke: #15232B; }
+svg [stroke="#D0DADB" i] { stroke: #52656D; }
+svg [stroke="#D8E0E1" i] { stroke: #3E5159; }
+svg [stroke="#ADBABC" i] { stroke: #61747B; }
+svg [stroke="#52636A" i] { stroke: #AABBC0; }
+svg [stroke="#203139" i] { stroke: #E5ECEE; }
+svg [stroke="#687B81" i] { stroke: #A1AFB3; }
+svg [stroke="#748286" i] { stroke: #A1AFB3; }
+svg [stroke="#3E7398" i] { stroke: #59B2EB; }
+svg [stroke="#178ED7" i] { stroke: #59B2EB; }
+svg[aria-labelledby~="choice-title"] text[y="55"], svg[aria-labelledby~="choice-title"] text[y="151"] { fill: #10212A; }
+}
+</style>
+<rect width="760" height="262" fill="#ffffff"/>
+<text x="20" y="24" font-size="14" font-weight="600" fill="#203139">Simulate</text>
+<text x="92" y="24" font-size="13" fill="#52636A">one draw at each choice: one path</text>
+<text x="54" y="66" font-size="11.5" fill="#52636A" text-anchor="end">EA</text>
+<line x1="66" x2="358" y1="62" y2="62" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="54" y="95" font-size="11.5" fill="#52636A" text-anchor="end">AM</text>
+<line x1="66" x2="358" y1="91" y2="91" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="54" y="124" font-size="11.5" fill="#52636A" text-anchor="end">MD</text>
+<line x1="66" x2="358" y1="120" y2="120" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="54" y="153" font-size="11.5" fill="#52636A" text-anchor="end">PM</text>
+<line x1="66" x2="358" y1="149" y2="149" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="54" y="182" font-size="11.5" fill="#52636A" text-anchor="end">EV</text>
+<line x1="66" x2="358" y1="178" y2="178" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="98" y="208" font-size="11.5" fill="#52636A" text-anchor="middle">trip 1</text>
+<text x="180" y="208" font-size="11.5" fill="#52636A" text-anchor="middle">trip 2</text>
+<text x="262" y="208" font-size="11.5" fill="#52636A" text-anchor="middle">trip 3</text>
+<text x="344" y="208" font-size="11.5" fill="#52636A" text-anchor="middle">trip 4</text>
+<polyline points="98,91 180,120 262,149 344,149" fill="none" stroke="#52636A" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="98" cy="91" r="6.5" fill="#52636A" stroke="#ffffff" stroke-width="2"/>
+<circle cx="180" cy="120" r="6.5" fill="#52636A" stroke="#ffffff" stroke-width="2"/>
+<circle cx="262" cy="149" r="6.5" fill="#52636A" stroke="#ffffff" stroke-width="2"/>
+<circle cx="344" cy="149" r="6.5" fill="#52636A" stroke="#ffffff" stroke-width="2"/>
+<text x="400" y="24" font-size="14" font-weight="600" fill="#203139">Expect</text>
+<text x="460" y="24" font-size="13" fill="#52636A">nothing drawn: every path, by its probability</text>
+<text x="434" y="66" font-size="11.5" fill="#52636A" text-anchor="end">EA</text>
+<line x1="446" x2="738" y1="62" y2="62" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="434" y="95" font-size="11.5" fill="#52636A" text-anchor="end">AM</text>
+<line x1="446" x2="738" y1="91" y2="91" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="434" y="124" font-size="11.5" fill="#52636A" text-anchor="end">MD</text>
+<line x1="446" x2="738" y1="120" y2="120" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="434" y="153" font-size="11.5" fill="#52636A" text-anchor="end">PM</text>
+<line x1="446" x2="738" y1="149" y2="149" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="434" y="182" font-size="11.5" fill="#52636A" text-anchor="end">EV</text>
+<line x1="446" x2="738" y1="178" y2="178" stroke="#D0DADB" stroke-width="1" stroke-dasharray="1 5"/>
+<text x="478" y="208" font-size="11.5" fill="#52636A" text-anchor="middle">trip 1</text>
+<text x="560" y="208" font-size="11.5" fill="#52636A" text-anchor="middle">trip 2</text>
+<text x="642" y="208" font-size="11.5" fill="#52636A" text-anchor="middle">trip 3</text>
+<text x="724" y="208" font-size="11.5" fill="#52636A" text-anchor="middle">trip 4</text>
+<line x1="478" y1="91" x2="560" y2="91" stroke="#178ED7" stroke-opacity="0.45" stroke-width="5.1" stroke-linecap="round"/>
+<line x1="478" y1="91" x2="560" y2="120" stroke="#178ED7" stroke-opacity="0.45" stroke-width="4.3" stroke-linecap="round"/>
+<line x1="560" y1="91" x2="642" y2="120" stroke="#178ED7" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="560" y1="91" x2="642" y2="149" stroke="#178ED7" stroke-opacity="0.45" stroke-width="4.0" stroke-linecap="round"/>
+<line x1="560" y1="120" x2="642" y2="120" stroke="#178ED7" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="560" y1="120" x2="642" y2="149" stroke="#178ED7" stroke-opacity="0.45" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="642" y1="120" x2="724" y2="149" stroke="#178ED7" stroke-opacity="0.45" stroke-width="3.6" stroke-linecap="round"/>
+<line x1="642" y1="149" x2="724" y2="149" stroke="#178ED7" stroke-opacity="0.45" stroke-width="5.8" stroke-linecap="round"/>
+<circle cx="478" cy="91" r="9.5" fill="#178ED7" stroke="#ffffff" stroke-width="2"/>
+<circle cx="560" cy="91" r="7.9" fill="#178ED7" stroke="#ffffff" stroke-width="2"/>
+<circle cx="560" cy="120" r="7.5" fill="#178ED7" stroke="#ffffff" stroke-width="2"/>
+<circle cx="642" cy="120" r="7.0" fill="#178ED7" stroke="#ffffff" stroke-width="2"/>
+<circle cx="642" cy="149" r="8.3" fill="#178ED7" stroke="#ffffff" stroke-width="2"/>
+<circle cx="724" cy="149" r="9.5" fill="#178ED7" stroke="#ffffff" stroke-width="2"/>
+<rect x="446" y="157" width="150" height="36" fill="#ffffff"/>
+<text x="452" y="172" font-size="11.5" fill="#203139">paths meet in a state:</text>
+<text x="452" y="187" font-size="11.5" fill="#203139">it is computed once</text>
+<path d="M570 174 Q612 176 633 157" fill="none" stroke="#203139" stroke-width="1"/>
+<path d="M633 157 l-6.5 1.5 l3.6 4.6 z" fill="#203139"/>
+<text x="20" y="234" font-size="11" fill="#52636A">A tour of four trips and the period of the day each can depart in (a drawing of the method, not a run).</text>
+<text x="20" y="249" font-size="11" fill="#52636A">The expectation is summed over the states and the links between neighbouring trips, not over the paths.</text>
+</svg>

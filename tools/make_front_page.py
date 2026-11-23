@@ -14,6 +14,9 @@
   integrates, the noise left) entries of ``docs/numbers.json``.  The two groups in front of the stops and trips are
   drawn as one block each; the levels ahead (``NEXT``) are drawn under the ones the software has.
 
+The README timing diagram illustrates how schedules are grouped by a trip's departure period or by the pair of
+periods when the preceding trip can affect its parking origin. Its links have no numerical weights.
+
 Both pages are fragments that ``docs/index.md`` includes, so the front page cannot say something else than the
 software does.
 """
@@ -139,31 +142,41 @@ def choice_svg(choice):
         return out
 
     x_draw = left + bar_width * draw
+    title = "One trip, counted two ways"
+    simulate = "Draw one mode. Count the whole trip in that mode."
+    expect = "Split the trip count across modes according to their probabilities."
+    caption = "Bar widths show the same mode probabilities in both rows."
     body = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 236" width="{width}" height="236" role="img" '
-        f'aria-label="Trip {choice["trip"]}: simulated, the draw {draw:.3f} falls on {chosen}; expected, the trip '
-        'is counted in every mode by its probability" font-family="system-ui, -apple-system, Segoe UI, sans-serif">',
-        f'<rect width="{width}" height="236" fill="{paper}"/>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 245" width="{width}" height="245" '
+        'role="img" aria-labelledby="choice-title choice-description" '
+        'font-family="system-ui, -apple-system, Segoe UI, sans-serif">',
+        f'<title id="choice-title">{title}</title>',
+        f'<desc id="choice-description">{simulate} Draw {draw:.3f} selects {html.escape(chosen)}. {expect}</desc>',
+        f'<rect width="{width}" height="245" fill="{paper}"/>',
         f'<text x="{left}" y="24" font-size="14" font-weight="600" fill="{ink}">Simulate</text>',
-        f'<text x="{left + 72}" y="24" font-size="13" fill="{soft}">--expect off: the random number falls on one '
-        "mode; the trip is counted there</text>",
+        f'<text x="{left + 78}" y="24" font-size="13" fill="{ink}">{simulate}</text>',
+        f'<text x="{left + bar_width}" y="24" text-anchor="end" font-size="12" fill="{soft}">--expect off</text>',
         *bar(36, chosen),
         f'<path d="M{x_draw:.2f} 68 l-6 9 h12 z" fill="{ink}"/>',
-        f'<text x="{x_draw:.2f}" y="92" font-size="12" text-anchor="middle" fill="{ink}">draw {draw:.3f}</text>',
-        f'<text x="{left}" y="130" font-size="14" font-weight="600" fill="{ink}">Expect</text>',
-        f'<text x="{left + 60}" y="130" font-size="13" fill="{soft}">--expect stage1: nothing is drawn; the trip is '
-        "counted in every mode, by its probability</text>",
-        *bar(142, None),
+        f'<text x="{x_draw:.2f}" y="92" font-size="12" text-anchor="middle" fill="{ink}">'
+        f"Draw {draw:.3f} &#8594; {html.escape(chosen)}</text>",
+        f'<text x="{left}" y="120" font-size="14" font-weight="600" fill="{ink}">Expect</text>',
+        f'<text x="{left + 78}" y="120" font-size="13" fill="{ink}">{expect}</text>',
+        f'<text x="{left + bar_width}" y="120" text-anchor="end" font-size="12" fill="{soft}">--expect stage1</text>',
+        *bar(132, None),
     ]
     x = left
     for slot, (name, p, _start) in enumerate(segments):
         value = "" if p >= LABEL_FROM else f" {percent(p)}"
-        body.append(f'<rect x="{x}" y="196" width="12" height="12" rx="3" fill="{SLOTS[slot][0]}"/>')
-        body.append(f'<text x="{x + 18}" y="207" font-size="12" fill="{ink}">{html.escape(name)}{value}</text>')
+        body.append(f'<rect x="{x}" y="177" width="12" height="12" rx="3" fill="{SLOTS[slot][0]}"/>')
+        body.append(f'<text x="{x + 18}" y="188" font-size="12" fill="{ink}">{html.escape(name)}{value}</text>')
         x += 18 + 7.4 * len(name + value) + 22
-    body.append(
-        f'<text x="{left}" y="228" font-size="11" fill="{soft}">Trip {choice["trip"]} of household '
-        f"{choice['household']}, 36-zone example: the probabilities of its trip mode choice.</text>"
+    body.extend(
+        [
+            f'<text x="{left}" y="212" font-size="12" fill="{ink}">{caption}</text>',
+            f'<text x="{left}" y="232" font-size="11" fill="{soft}">Trip {choice["trip"]} of household '
+            f"{choice['household']} ({html.escape(choice['example'])}).</text>",
+        ]
     )
     body.append("</svg>")
     return "\n".join(body) + "\n"
@@ -367,8 +380,7 @@ def levels_fragment(numbers):
 
 def levels_svg(numbers):
     """The same figure for a page that runs no style sheet of ours: the README."""
-    groups, rows = levels_model(numbers)
-    n_long, n_day = len(groups["long"]), len(groups["day"])
+    _, rows = levels_model(numbers)
     ink, soft, line, paper, track = "#1b1f24", "#57606a", "#d0d7de", "#ffffff", "#eaeef2"
     sim, exp, plan = "#8c959f", "#2a78d6", "#a9c9ef"
     width, x0, strip_right, noise_x = 780, 128, 640, 656
@@ -400,19 +412,19 @@ def levels_svg(numbers):
             f'<text x="{x:.1f}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}"{extra}>{words}</text>'
         )
 
-    def centre(key):
-        x, w = xs[key]
-        return x + w / 2
+    def heading(first, last, words):
+        left = xs[first][0]
+        right = sum(xs[last])
+        x = (left + right) / 2
+        baseline = 23 if len(words) == 1 else 13
+        for i, word in enumerate(words):
+            text(word, x, baseline + 15 * i, size=13, fill=ink, anchor="middle")
+        out.append(f'<path d="M{left + 1:.1f} 36.5 H{right - 1:.1f}" stroke="{line}" fill="none"/>')
 
-    # the heads: the blocks' on two lines from their left edge; the cells' names alternate between the lines
-    text("long term", xs["long"][0] + 2, 18)
-    text(f"{n_long} steps", xs["long"][0] + 2, 32)
-    text("day pattern and tours", xs["day"][0] + 2, 18)
-    text(f"{n_day} steps", xs["day"][0] + 2, 32)
-    for k, (label, _steps) in enumerate(TRIP_CELLS):
-        text(label, centre(label), 32 if k % 2 == 0 else 18, anchor="middle")
-    text("noise left in a", noise_x, 18)
-    text("policy's effect", noise_x, 32)
+    heading("long", "long", ("Long-term", "choices"))
+    heading("day", "day", ("Day pattern", "and tours"))
+    heading(TRIP_CELLS[0][0], TRIP_CELLS[-1][0], ("Stops and trips",))
+    text("Noise left", noise_x, 23, size=13, fill=ink)
 
     def cell(key, y, fill, outline=False):
         x, w = xs[key]
@@ -605,7 +617,7 @@ def speed_svg(numbers):
     ink, soft, line, paper = "#1b1f24", "#57606a", "#d0d7de", "#ffffff"
     # the style sheet's --at-context, --at-hero, --at-hero-ink and --at-hero-tint (the tint over white, as one colour)
     context, hero, hero_ink, tint = "#c7ccd2", "#0d8f5f", "#0b6e4f", "#ddefe9"
-    width, left, who_x, bar_x, track = 760, 20, 300, 425, 250
+    width, left, who_x, bar_x, track = 920, 20, 232, 345, 650
     pair_h = 78
     height = 12 + pair_h * len(pairs) + 8
     out = [
@@ -661,12 +673,71 @@ def speed_svg(numbers):
     return "\n".join(out) + "\n"
 
 
+def timing_states_svg():
+    """A qualitative example of the single-trip and adjacent-trip marginals in expect.dp."""
+    ink, muted, rule = "#1b1f24", "#57606a", "#c8d1db"
+    blue, tint = "#215d91", "#f5f8fb"
+    title = "How schedule probabilities combine"
+    description = (
+        "All three schedules put this trip in PM. When the previous departure period matters, "
+        "A and B share AM to PM, while C belongs to MD to PM."
+    )
+    out = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" '
+        'aria-labelledby="timing-title timing-description" '
+        'font-family="system-ui, -apple-system, Segoe UI, sans-serif">',
+        f'<title id="timing-title">{title}</title><desc id="timing-description">{description}</desc>',
+        '<rect width="760" height="260" fill="#ffffff"/>',
+    ]
+
+    def label(x, y, value, size=13, color=ink, weight=400):
+        out.append(
+            f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" font-weight="{weight}">'
+            f"{html.escape(value)}</text>"
+        )
+
+    label(20, 29, title, 20, weight=600)
+    label(20, 63, "Current period", 14, weight=600)
+    label(256, 63, "Previous departure", 12, color=muted)
+    label(388, 63, "Current departure", 12, color=muted)
+    label(578, 63, "Period pair", 14, weight=600)
+    out.append(f'<path d="M20 73 H740" fill="none" stroke="{rule}"/>')
+    schedules = [
+        ("A", "Earlier in AM", "Earlier in PM", 101, 126),
+        ("B", "Later in AM", "Later in PM", 151, 126),
+        ("C", "Midday", "Earlier in PM", 201, 201),
+    ]
+    for name, previous, current, y, pair_y in schedules:
+        out.append(
+            f'<path d="M213 {y} C193 {y}, 185 151, 160 151 M518 {y} C538 {y}, 548 {pair_y}, 566 {pair_y}" '
+            f'fill="none" stroke="{blue}" stroke-opacity="0.7" stroke-width="1.6"/>'
+        )
+        out.append(f'<rect x="213" y="{y - 17}" width="305" height="34" rx="4" fill="{tint}" stroke="{rule}"/>')
+        label(226, y + 5, name, 13, color=blue, weight=600)
+        label(256, y + 5, previous)
+        label(388, y + 5, current)
+    for x, y in [(160, 151), (566, 126), (566, 201)]:
+        out.append(f'<circle cx="{x}" cy="{y}" r="3.2" fill="{blue}"/>')
+    label(20, 148, "PM", 17, color=blue, weight=600)
+    label(20, 170, "P(A) + P(B) + P(C)", 13)
+    label(578, 123, "AM to PM", 16, color=blue, weight=600)
+    label(578, 145, "P(A) + P(B)")
+    label(578, 198, "MD to PM", 16, color=blue, weight=600)
+    label(578, 220, "P(C)")
+    label(
+        20, 248, "Illustrative schedules for the same trip. P(A), P(B) and P(C) denote their probabilities.", 12, muted
+    )
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main(argv):
     choice = json.loads(SOURCE.read_text())
     numbers = json.loads(NUMBERS.read_text())["numbers"]
     files = {
         DOCS / "_front-choice.md": choice_fragment(choice),
         DOCS / "_static" / "front-choice.svg": choice_svg(choice),
+        DOCS / "_static" / "front-timing.svg": timing_states_svg(),
         DOCS / "_front-levels.md": levels_fragment(numbers),
         DOCS / "_static" / "front-levels.svg": levels_svg(numbers),
         DOCS / "_front-speed.md": speed_fragment(numbers),

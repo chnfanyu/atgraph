@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="timing-title timing-description" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title id="timing-title">How schedule probabilities combine</title><desc id="timing-description">All three schedules put this trip in PM. When the previous departure period matters, A and B share AM to PM, while C belongs to MD to PM.</desc>
+<rect width="760" height="260" fill="#ffffff"/>
+<text x="20" y="29" fill="#1b1f24" font-size="20" font-weight="600">How schedule probabilities combine</text>
+<text x="20" y="63" fill="#1b1f24" font-size="14" font-weight="600">Current period</text>
+<text x="256" y="63" fill="#57606a" font-size="12" font-weight="400">Previous departure</text>
+<text x="388" y="63" fill="#57606a" font-size="12" font-weight="400">Current departure</text>
+<text x="578" y="63" fill="#1b1f24" font-size="14" font-weight="600">Period pair</text>
+<path d="M20 73 H740" fill="none" stroke="#c8d1db"/>
+<path d="M213 101 C193 101, 185 151, 160 151 M518 101 C538 101, 548 126, 566 126" fill="none" stroke="#215d91" stroke-opacity="0.7" stroke-width="1.6"/>
+<rect x="213" y="84" width="305" height="34" rx="4" fill="#f5f8fb" stroke="#c8d1db"/>
+<text x="226" y="106" fill="#215d91" font-size="13" font-weight="600">A</text>
+<text x="256" y="106" fill="#1b1f24" font-size="13" font-weight="400">Earlier in AM</text>
+<text x="388" y="106" fill="#1b1f24" font-size="13" font-weight="400">Earlier in PM</text>
+<path d="M213 151 C193 151, 185 151, 160 151 M518 151 C538 151, 548 126, 566 126" fill="none" stroke="#215d91" stroke-opacity="0.7" stroke-width="1.6"/>
+<rect x="213" y="134" width="305" height="34" rx="4" fill="#f5f8fb" stroke="#c8d1db"/>
+<text x="226" y="156" fill="#215d91" font-size="13" font-weight="600">B</text>
+<text x="256" y="156" fill="#1b1f24" font-size="13" font-weight="400">Later in AM</text>
+<text x="388" y="156" fill="#1b1f24" font-size="13" font-weight="400">Later in PM</text>
+<path d="M213 201 C193 201, 185 151, 160 151 M518 201 C538 201, 548 201, 566 201" fill="none" stroke="#215d91" stroke-opacity="0.7" stroke-width="1.6"/>
+<rect x="213" y="184" width="305" height="34" rx="4" fill="#f5f8fb" stroke="#c8d1db"/>
+<text x="226" y="206" fill="#215d91" font-size="13" font-weight="600">C</text>
+<text x="256" y="206" fill="#1b1f24" font-size="13" font-weight="400">Midday</text>
+<text x="388" y="206" fill="#1b1f24" font-size="13" font-weight="400">Earlier in PM</text>
+<circle cx="160" cy="151" r="3.2" fill="#215d91"/>
+<circle cx="566" cy="126" r="3.2" fill="#215d91"/>
+<circle cx="566" cy="201" r="3.2" fill="#215d91"/>
+<text x="20" y="148" fill="#215d91" font-size="17" font-weight="600">PM</text>
+<text x="20" y="170" fill="#1b1f24" font-size="13" font-weight="400">P(A) + P(B) + P(C)</text>
+<text x="578" y="123" fill="#215d91" font-size="16" font-weight="600">AM to PM</text>
+<text x="578" y="145" fill="#1b1f24" font-size="13" font-weight="400">P(A) + P(B)</text>
+<text x="578" y="198" fill="#215d91" font-size="16" font-weight="600">MD to PM</text>
+<text x="578" y="220" fill="#1b1f24" font-size="13" font-weight="400">P(C)</text>
+<text x="20" y="248" fill="#57606a" font-size="12" font-weight="400">Illustrative schedules for the same trip. P(A), P(B) and P(C) denote their probabilities.</text>
+</svg>

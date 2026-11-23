@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 254" width="920" height="254" role="img" aria-label="Full Atlanta region, six processes each: ActivitySim 1.5.1 10 h 15 min, ATGraph 39 min 5 s, 15.7 times faster; Fulton County, one process each: ActivitySim 1.5.1 19 min 8 s, ATGraph 3 min 39 s, 5.2 times faster; 36 zones, one process each: ActivitySim 1.5.1 5 min 58 s, ATGraph 1 min 16 s, 4.7 times faster" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<style id="atgraph-chart-night">
+@media screen and (prefers-color-scheme: dark) {
+svg { background-color: #15232B; }
+svg [fill="#ffffff" i] { fill: #15232B; }
+svg [fill="white" i] { fill: #15232B; }
+svg [fill="#203139" i] { fill: #E5ECEE; }
+svg [fill="#24363D" i] { fill: #E5ECEE; }
+svg [fill="#52636A" i] { fill: #AABBC0; }
+svg [fill="#285F4F" i] { fill: #8ED4B0; }
+svg [fill="#E0EEE7" i] { fill: #243D34; }
+svg [fill="#2E795F" i] { fill: #71BB9C; }
+svg [fill="#AE5930" i] { fill: #E69A6D; }
+svg [fill="#BC8D2C" i] { fill: #DEB55E; }
+svg [fill="#3E7398" i] { fill: #59B2EB; }
+svg [fill="#178ED7" i] { fill: #59B2EB; }
+svg [fill="#08669E" i] { fill: #86C9F1; }
+svg [fill="#C4CECF" i] { fill: #809198; }
+svg [fill="#CED5D4" i] { fill: #AAB8BA; }
+svg [fill="#859296" i] { fill: #76888E; }
+svg [fill="#E9EEEE" i] { fill: #34464E; }
+svg [fill="#B5CEDA" i] { fill: #294A5E; }
+svg [fill="#C9E6F5" i] { fill: #294A5E; }
+svg [fill="#687B81" i] { fill: #A1AFB3; }
+svg [fill="#748286" i] { fill: #A1AFB3; }
+svg [stroke="#ffffff" i] { stroke: #15232B; }
+svg [stroke="white" i] { stroke: #15232B; }
+svg [stroke="#D0DADB" i] { stroke: #52656D; }
+svg [stroke="#D8E0E1" i] { stroke: #3E5159; }
+svg [stroke="#ADBABC" i] { stroke: #61747B; }
+svg [stroke="#52636A" i] { stroke: #AABBC0; }
+svg [stroke="#203139" i] { stroke: #E5ECEE; }
+svg [stroke="#687B81" i] { stroke: #A1AFB3; }
+svg [stroke="#748286" i] { stroke: #A1AFB3; }
+svg [stroke="#3E7398" i] { stroke: #59B2EB; }
+svg [stroke="#178ED7" i] { stroke: #59B2EB; }
+svg[aria-labelledby~="choice-title"] text[y="55"], svg[aria-labelledby~="choice-title"] text[y="151"] { fill: #10212A; }
+}
+</style>
+<rect width="920" height="254" fill="#ffffff"/>
+<line x1="20" x2="900" y1="12" y2="12" stroke="#D0DADB"/>
+<text x="20" y="36" font-size="14" font-weight="600" fill="#203139">Full Atlanta region</text>
+<text x="20" y="54" font-size="12" fill="#52636A">2,123,743 households, 5,922 zones</text>
+<text x="20" y="70" font-size="12" fill="#52636A">six processes each</text>
+<text x="232" y="41" font-size="12.5" fill="#52636A">ActivitySim 1.5.1</text>
+<path d="M345 28h477.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-477.0z" fill="#C4CECF"/>
+<text x="834.0" y="41.5" font-size="13" fill="#52636A">10 h 15 min</text>
+<text x="232" y="67" font-size="12.5" fill="#203139" font-weight="600">ATGraph</text>
+<path d="M345 54h26.6a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-26.6z" fill="#2E795F"/>
+<text x="383.6" y="67.5" font-size="13" fill="#285F4F" font-weight="600">39 min 5 s</text>
+<rect x="467.6" y="54" width="98.8" height="18" rx="9" fill="#E0EEE7"/>
+<text x="517.0" y="67" font-size="11.5" font-weight="600" fill="#285F4F" text-anchor="middle">15.7&#215; faster</text>
+<line x1="20" x2="900" y1="90" y2="90" stroke="#D0DADB"/>
+<text x="20" y="114" font-size="14" font-weight="600" fill="#203139">Fulton County</text>
+<text x="20" y="132" font-size="12" fill="#52636A">51,919 households, 1,296 zones</text>
+<text x="20" y="148" font-size="12" fill="#52636A">one process each</text>
+<text x="232" y="119" font-size="12.5" fill="#52636A">ActivitySim 1.5.1</text>
+<path d="M345 106h477.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-477.0z" fill="#C4CECF"/>
+<text x="834.0" y="119.5" font-size="13" fill="#52636A">19 min 8 s</text>
+<text x="232" y="145" font-size="12.5" fill="#203139" font-weight="600">ATGraph</text>
+<path d="M345 132h87.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-87.8z" fill="#2E795F"/>
+<text x="444.8" y="145.5" font-size="13" fill="#285F4F" font-weight="600">3 min 39 s</text>
+<rect x="528.8" y="132" width="91.9" height="18" rx="9" fill="#E0EEE7"/>
+<text x="574.8" y="145" font-size="11.5" font-weight="600" fill="#285F4F" text-anchor="middle">5.2&#215; faster</text>
+<line x1="20" x2="900" y1="168" y2="168" stroke="#D0DADB"/>
+<text x="20" y="192" font-size="14" font-weight="600" fill="#203139">36 zones</text>
+<text x="20" y="210" font-size="12" fill="#52636A">24,061 households</text>
+<text x="20" y="226" font-size="12" fill="#52636A">one process each</text>
+<text x="232" y="197" font-size="12.5" fill="#52636A">ActivitySim 1.5.1</text>
+<path d="M345 184h477.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-477.0z" fill="#C4CECF"/>
+<text x="834.0" y="197.5" font-size="13" fill="#52636A">5 min 58 s</text>
+<text x="232" y="223" font-size="12.5" fill="#203139" font-weight="600">ATGraph</text>
+<path d="M345 210h98.3a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-98.3z" fill="#2E795F"/>
+<text x="455.3" y="223.5" font-size="13" fill="#285F4F" font-weight="600">1 min 16 s</text>
+<rect x="539.3" y="210" width="91.9" height="18" rx="9" fill="#E0EEE7"/>
+<text x="585.2" y="223" font-size="11.5" font-weight="600" fill="#285F4F" text-anchor="middle">4.7&#215; faster</text>
+<line x1="20" x2="900" y1="246" y2="246" stroke="#D0DADB"/>
+</svg>

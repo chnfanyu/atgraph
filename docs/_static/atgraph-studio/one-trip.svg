@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 245" width="760" height="245" role="img" aria-labelledby="choice-title choice-description" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<style id="atgraph-chart-night">
+@media screen and (prefers-color-scheme: dark) {
+svg { background-color: #15232B; }
+svg [fill="#ffffff" i] { fill: #15232B; }
+svg [fill="white" i] { fill: #15232B; }
+svg [fill="#203139" i] { fill: #E5ECEE; }
+svg [fill="#24363D" i] { fill: #E5ECEE; }
+svg [fill="#52636A" i] { fill: #AABBC0; }
+svg [fill="#285F4F" i] { fill: #8ED4B0; }
+svg [fill="#E0EEE7" i] { fill: #243D34; }
+svg [fill="#2E795F" i] { fill: #71BB9C; }
+svg [fill="#AE5930" i] { fill: #E69A6D; }
+svg [fill="#BC8D2C" i] { fill: #DEB55E; }
+svg [fill="#3E7398" i] { fill: #59B2EB; }
+svg [fill="#178ED7" i] { fill: #59B2EB; }
+svg [fill="#08669E" i] { fill: #86C9F1; }
+svg [fill="#C4CECF" i] { fill: #809198; }
+svg [fill="#CED5D4" i] { fill: #AAB8BA; }
+svg [fill="#859296" i] { fill: #76888E; }
+svg [fill="#E9EEEE" i] { fill: #34464E; }
+svg [fill="#B5CEDA" i] { fill: #294A5E; }
+svg [fill="#C9E6F5" i] { fill: #294A5E; }
+svg [fill="#687B81" i] { fill: #A1AFB3; }
+svg [fill="#748286" i] { fill: #A1AFB3; }
+svg [stroke="#ffffff" i] { stroke: #15232B; }
+svg [stroke="white" i] { stroke: #15232B; }
+svg [stroke="#D0DADB" i] { stroke: #52656D; }
+svg [stroke="#D8E0E1" i] { stroke: #3E5159; }
+svg [stroke="#ADBABC" i] { stroke: #61747B; }
+svg [stroke="#52636A" i] { stroke: #AABBC0; }
+svg [stroke="#203139" i] { stroke: #E5ECEE; }
+svg [stroke="#687B81" i] { stroke: #A1AFB3; }
+svg [stroke="#748286" i] { stroke: #A1AFB3; }
+svg [stroke="#3E7398" i] { stroke: #59B2EB; }
+svg [stroke="#178ED7" i] { stroke: #59B2EB; }
+svg[aria-labelledby~="choice-title"] text[y="55"], svg[aria-labelledby~="choice-title"] text[y="151"] { fill: #10212A; }
+}
+</style>
+<title id="choice-title">One trip, counted two ways</title>
+<desc id="choice-description">Draw one mode. Count the whole trip in that mode. Draw 0.774 selects SHARED3FREE. Split the trip count across modes according to their probabilities.</desc>
+<rect width="760" height="245" fill="#ffffff"/>
+<text x="20" y="24" font-size="14" font-weight="600" fill="#203139">Simulate</text>
+<text x="98" y="24" font-size="13" fill="#203139">Draw one mode. Count the whole trip in that mode.</text>
+<text x="740" y="24" text-anchor="end" font-size="12" fill="#52636A">--expect off</text>
+<rect x="21.00" y="36" width="139.98" height="28" rx="4" fill="#CED5D4"/>
+<text x="29.00" y="55" font-size="13" font-weight="600" fill="#203139">19.7%</text>
+<rect x="162.98" y="36" width="144.59" height="28" rx="4" fill="#CED5D4"/>
+<text x="170.98" y="55" font-size="13" font-weight="600" fill="#203139">20.4%</text>
+<rect x="309.57" y="36" width="414.62" height="28" rx="4" fill="#2E795F"/>
+<text x="317.57" y="55" font-size="13" font-weight="600" fill="#ffffff">57.9%</text>
+<rect x="726.19" y="36" width="12.81" height="28" rx="4" fill="#CED5D4"/>
+<path d="M577.43 68 l-6 9 h12 z" fill="#203139"/>
+<text x="577.43" y="92" font-size="12" text-anchor="middle" fill="#203139">Draw 0.774 &#8594; SHARED3FREE</text>
+<text x="20" y="120" font-size="14" font-weight="600" fill="#203139">Expect</text>
+<text x="98" y="120" font-size="13" fill="#203139">Split the trip count across modes according to their probabilities.</text>
+<text x="740" y="120" text-anchor="end" font-size="12" fill="#52636A">--expect stage1</text>
+<rect x="21.00" y="132" width="139.98" height="28" rx="4" fill="#178ED7"/>
+<text x="29.00" y="151" font-size="13" font-weight="600" fill="#10212A">19.7%</text>
+<rect x="162.98" y="132" width="144.59" height="28" rx="4" fill="#AE5930"/>
+<text x="170.98" y="151" font-size="13" font-weight="600" fill="#ffffff">20.4%</text>
+<rect x="309.57" y="132" width="414.62" height="28" rx="4" fill="#2E795F"/>
+<text x="317.57" y="151" font-size="13" font-weight="600" fill="#ffffff">57.9%</text>
+<rect x="726.19" y="132" width="12.81" height="28" rx="4" fill="#BC8D2C"/>
+<rect x="20" y="177" width="12" height="12" rx="3" fill="#178ED7"/>
+<text x="38" y="188" font-size="12" fill="#203139">DRIVEALONEFREE</text>
+<rect x="163.60000000000002" y="177" width="12" height="12" rx="3" fill="#AE5930"/>
+<text x="181.60000000000002" y="188" font-size="12" fill="#203139">SHARED2FREE</text>
+<rect x="285.0" y="177" width="12" height="12" rx="3" fill="#2E795F"/>
+<text x="303.0" y="188" font-size="12" fill="#203139">SHARED3FREE</text>
+<rect x="406.4" y="177" width="12" height="12" rx="3" fill="#BC8D2C"/>
+<text x="424.4" y="188" font-size="12" fill="#203139">WALK 2.1%</text>
+<text x="20" y="212" font-size="12" fill="#203139">Bar widths show the same mode probabilities in both rows.</text>
+<text x="20" y="232" font-size="11" fill="#52636A">Trip 40243377 of household 45921 (arc-36).</text>
+</svg>
