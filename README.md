@@ -1,10 +1,9 @@
-# ![ATGraph](docs/_static/atgraph-studio/cover.png)
+<picture>
+  <source media="(max-width: 680px)" srcset="docs/_static/atgraph-studio/cover-mobile.png">
+  <img alt="ATGraph. ATGraph represents each choice step in an activity-based travel model as an explicit probability model. Simulate choices from the model&#x27;s own probabilities, or select an expectation level to compute expected trip tables in one run." src="docs/_static/atgraph-studio/cover.png" width="100%">
+</picture>
 
-ATGraph represents each choice step in an activity-based travel model as an explicit probability model.
-Simulate choices from the model's own probabilities, or select an expectation level to compute
-expected trip tables in one run.
-
-[Install](#install) &middot; [How it works](#how-it-works) &middot; [Speed comparison](#speed-comparison) &middot; [Documentation](#documentation)
+[Install](#install) &middot; [How it works](#how-it-works) &middot; [Documentation](#documentation)
 
 ```text
 $ atgraph example fetch arc-36 arc36
