@@ -33,10 +33,12 @@ import json
 import time
 from pathlib import Path
 
+import numba as nb
 import numpy as np
 import pandas as pd
 
 from atgraph.engine import logit as _logit
+from atgraph.engine import speed
 from atgraph.engine.los import TimePeriods
 from atgraph.engine.random import Channel
 from atgraph.engine.run import state as S
@@ -55,6 +57,12 @@ PHASE_B = ("stop_frequency", "trip_purpose", "trip_destination", "trip_purpose_a
 PHASE_C = ("trip_scheduling_choice", "trip_departure_choice", "trip_mode_choice", "parking_location")
 DMAX = I.DMAX
 PAD = -999.0
+
+
+def _compiled_p30():
+    from atgraph.engine.compiled import trip_mode
+
+    return trip_mode.p30
 
 
 class EngineBase:
@@ -229,6 +237,7 @@ class EngineBase:
         return differ == 0
 
     # ---------------------------------------------------------------- #30
+    @speed.faster("compile", _compiled_p30)
     def p30(self, src, origin=None, destination=None, depart=None, chunk=250_000):
         """#30's probabilities (rows in order, the step's alternatives) of synthetic trips: copies of the parent
         state's trips ``src`` (trip ids) with origin, destination or departure replaced (arrays or None)."""
@@ -338,7 +347,9 @@ class EngineBase:
                         drawn=int(b.choices.iloc[i]),
                     )
                 )
-        return pd.DataFrame(recs)
+        # the columns named, so that no trip with a sample (a few households without stops) gives an empty table
+        # that still has them
+        return pd.DataFrame(recs, columns=["trip_id", "trip_num", "purpose", "ids", "P", "width", "others", "drawn"])
 
     def p26_counterfactual(self, trip2, origins, others):
         """Trip 2 of two-stop legs at other origins (#26's second wave): for each request (trip id ``trip2[i]``,
@@ -365,7 +376,10 @@ class EngineBase:
         nth.index = pd.Index(syn_ids, name=trips.index.name)
         with _m26._expr.numexpr_threshold(model.numexpr):
             _m26._preprocess(model, nth, tables, size_matrix, skim_dict)
-        streams = _Streams("trips", _m26.STEP, self.parents["trip_destination"].base_seed, dict(zip(syn_ids, trip2)))
+        # a shard of renumbered copies (Stage 6's shared legs) draws from each copy's own trip's stream
+        source = getattr(self, "trip_source", None)
+        sources = trip2 if source is None else np.asarray(source(trip2), dtype=np.int64)
+        streams = _Streams("trips", _m26.STEP, self.parents["trip_destination"].base_seed, dict(zip(syn_ids, sources)))
         ids_out, p_out = [None] * n, [None] * n
         pos_of = pd.Series(np.arange(n), index=syn_ids)
         others = np.asarray(others, dtype=np.int64)
@@ -449,10 +463,39 @@ class _Streams:
             self._offsets[row] = ch.offsets[src]
         return out
 
+    # the rows' places in their streams (``Channel``'s, for ``memo``): a row's seed is its source's
+
+    def stream_kind(self):
+        return self._channel.stream_kind()
+
+    def stream_positions(self, row_ids):
+        rows = np.asarray(row_ids, dtype=np.int64).tolist()
+        seeds, _ = self._channel.stream_positions([self._source[row] for row in rows])
+        return seeds, np.fromiter((self._offsets.get(row, 0) for row in rows), dtype=np.int64, count=len(rows))
+
+    def stream_advance(self, row_ids, counts):
+        for row, count in zip(np.asarray(row_ids).tolist(), np.asarray(counts).tolist()):
+            if count:
+                self._offsets[row] = self._offsets.get(row, 0) + count
+
+    def stream_set(self, row_ids, offsets):
+        for row, offset in zip(np.asarray(row_ids).tolist(), np.asarray(offsets).tolist()):
+            if offset:
+                self._offsets[row] = offset
+            else:
+                self._offsets.pop(row, None)
+
 
 # ---------------------------------------------------------------- #29: utilities and the law
 
 
+def _compiled_side_utilities():
+    from . import side_trip_utilities
+
+    return side_trip_utilities.side_utilities
+
+
+@speed.faster("compile", _compiled_side_utilities)
 def side_utilities(model, merged, side_ids):
     """Each side trip's #29 utility at every stop duration 0..DMAX (the step's spec of its direction, its long-table
     arithmetic: ``trip_departure_choice._long_utilities``): U0 with the availability row off (``outbound_duration`` at
@@ -470,12 +513,41 @@ def side_utilities(model, merged, side_ids):
             index=pd.Index(np.repeat(seg.index.to_numpy(), DMAX + 1), name=seg.index.name),
         )
         at = pos[seg.index].to_numpy()
+        shared = _first_row_alone(spec) if speed.on("batch") else None
+        if shared is not None:
+            # only the spec's first row reads the leg's duration (the alternative is invalid when the stop is
+            # longer): U0's first term is 0 * c (-0.0, which leaves the zero start +0.0) and Upen's is c, so the two
+            # are the other rows accumulated from 0.0 and from c -- one evaluation of those rows, two accumulators
+            rest, c = shared
+            first0 = float(np.float64(0.0) + np.float64(0) * np.float64(c))
+            first1 = float(np.float64(0.0) + np.float64(1) * np.float64(c))
+            u0, u1 = _m29._long_utilities(rest, seg, alts, starts=(first0, first1))
+            U0[at] = u0["utility"].to_numpy().reshape(len(seg), DMAX + 1)
+            Upen[at] = u1["utility"].to_numpy().reshape(len(seg), DMAX + 1)
+            continue
         for target, value in ((U0, 127), (Upen, -1)):
             s2 = seg.copy()
             s2[_m29.OB_DURATION] = np.asarray(value).astype(seg[_m29.OB_DURATION].dtype)
             u = _m29._long_utilities(spec, s2, alts)["utility"].to_numpy()
             target[at] = u.reshape(len(seg), DMAX + 1)
     return U0, Upen
+
+
+_INVALID_ROW = "@np.where((df['stop_time_duration'] > df['outbound_duration']), 1, 0)"
+
+
+def _first_row_alone(spec):
+    """(the spec without its first row, the first row's coefficient) when that row is #29's invalid-alternative row
+    (1 where the stop is longer than the leg, else 0) and no other row reads the leg's duration; else None."""
+    exprs = list(spec.index.get_level_values(0) if isinstance(spec.index, pd.MultiIndex) else spec.index)
+    if not exprs or exprs[0].strip() != _INVALID_ROW or spec.shape[1] != 1:
+        return None
+    if any(_m29.OB_DURATION in e for e in exprs[1:]):
+        return None
+    c = float(spec.iloc[0, 0])
+    if not np.isfinite(c):
+        return None
+    return spec.iloc[1:], c
 
 
 def _names(D, m):
@@ -487,6 +559,62 @@ def _names(D, m):
         return [f"{D - x}_{x}" for x in a], a[:, None]
     aa, bb = np.nonzero((np.arange(D + 1)[:, None] + np.arange(D + 1)[None, :]) <= D)
     return [f"{D - x - y}_{x}_{y}" for x, y in zip(aa, bb)], np.stack([aa, bb], axis=1)
+
+
+_BATCH_ELEMENTS = 1 << 18  # Law29.patterns_vec_batch: elements per block of rows
+# ``_probs_in_place``: utilities this far below the row's maximum are raised to it before the exponentials.  Their
+# exponentials, at most exp(-700) = 9.9e-305, are at or below EXP_UTIL_MIN, so the step that zeroes those zeroes them
+# exactly as it zeroes the true ones (0 or subnormal): the same bits, and np.exp never takes its slow path for results
+# that underflow (10 to 50 times slower per element; #29's unavailable patterns sit near -999).
+_EXP_FLOOR = -700.0
+assert np.exp(_EXP_FLOOR) <= _logit.EXP_UTIL_MIN
+
+
+def _probs_in_place(u):
+    """``logit.utils_to_probs`` (overflow protection, no zero probabilities) on a float64 array the caller owns, in
+    place: the same steps on the same values (the row's maximum subtracted, exponentials, those at or below
+    EXP_UTIL_MIN zeroed, the row sums, the division, NaN to PROB_MIN, the clip), without the first copy."""
+    if u.dtype != np.float64 or not u.flags.c_contiguous:
+        u = np.ascontiguousarray(u, dtype=np.float64)
+    u -= u.max(1, keepdims=True)
+    np.maximum(u, _EXP_FLOOR, out=u)  # below the floor exp is at most 9.9e-305: zeroed two steps on, as it would be
+    np.exp(u, out=u)
+    np.putmask(u, u <= _logit.EXP_UTIL_MIN, 0)
+    s = u.sum(axis=1)
+    if (s == 0.0).any():
+        raise ValueError(f"{int((s == 0.0).sum())} choosers have all probabilities zero")
+    if np.isinf(s).any():
+        raise ValueError(f"{int(np.isinf(s).sum())} choosers have infinite exponentiated utilities")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        np.divide(u, s.reshape(len(u), 1), out=u)
+    np.putmask(u, np.isnan(u), _logit.PROB_MIN)
+    np.clip(u, _logit.PROB_MIN, _logit.PROB_MAX, out=u)
+    return u
+
+
+@nb.njit(cache=True)
+def _pick_loop(U0, Upen, width, rows, cols, refs):
+    """``Law29._pick``'s gather in one pass: out[r, j] = Upen[rows[r] * width + cols[j]] if cols[j] > refs[r] else the
+    same element of U0."""
+    R = rows.shape[0]
+    n = cols.shape[0]
+    out = np.empty((R, n), U0.dtype)
+    for r in range(R):
+        base = rows[r] * width
+        ref = refs[r]
+        for j in range(n):
+            c = cols[j]
+            if c > ref:
+                out[r, j] = Upen[base + c]
+            else:
+                out[r, j] = U0[base + c]
+    return out
+
+
+def _compiled_patterns_vec_batch():
+    from . import pattern_laws
+
+    return pattern_laws.patterns_vec_batch
 
 
 class Law29:
@@ -552,6 +680,124 @@ class Law29:
         P = np.empty(len(names))
         P[order] = p[0, : len(names)]
         return [tuple(int(x) for x in r) for r in pats], P
+
+    def patterns_vec_many(self, sh, mid_rows, last_rows, keys):
+        """``patterns_vec`` for several (D, d_ob) of one leg at once: [(patterns, W)] in the order of ``keys``.  Each
+        key's utilities padded to its own width as ``_probs`` pads them, and the rows of all keys with the same width
+        through ``utils_to_probs`` in one call: its every step works row by row (the row's maximum, exponentials,
+        the row's sum along its contiguous width), so a row has the same bits stacked as alone."""
+        last_rows = np.asarray(last_rows, dtype=np.int64)
+        m = len(mid_rows) + 1
+        R = len(last_rows)
+        leg = int(sh.leg_row[last_rows[0]])
+        first = None if m == 1 else np.full(R, int(mid_rows[0]), dtype=np.int64)
+        prepared, groups = [], {}
+        for D, ref in keys:
+            names, pats, order = self._activitysim_order(int(D), m)
+            u = (
+                self._utilities(sh, last_rows, None, pats, ref)
+                if m == 1
+                else self._utilities(sh, first, last_rows, pats, ref)
+            )
+            n = u.shape[1]
+            width = max(int(self.width_others[leg]), n)
+            padded = np.full((R, width), PAD)
+            padded[:, :n] = u[:, order]
+            groups.setdefault(width, []).append(len(prepared))
+            prepared.append((names, pats, order, padded))
+        out = [None] * len(prepared)
+        for members in groups.values():
+            p = _logit.utils_to_probs(np.vstack([prepared[i][3] for i in members]))
+            for j, i in enumerate(members):
+                names, pats, order, _ = prepared[i]
+                W = np.empty((R, len(names)))
+                W[:, order] = p[j * R : (j + 1) * R, : len(names)]
+                out[i] = (pats, W)
+        return out
+
+    def _flat(self, sh):
+        """The shard's U0 and Upen as flat arrays with their row width (views, made once per shard)."""
+        cache = self.__dict__.setdefault("_flats", {})
+        if id(sh) not in cache:
+            U0, Upen = np.ascontiguousarray(sh.U0), np.ascontiguousarray(sh.Upen)
+            if len(cache) > 3:
+                cache.clear()
+            cache[id(sh)] = (sh, U0.reshape(-1), Upen.reshape(-1), U0.shape[1])
+        return cache[id(sh)][1:]
+
+    @staticmethod
+    def _pick(flat, rows, cols, refs):
+        """(R, n): Upen[row, a] where a > the row's reference duration, else U0[row, a] (``_utilities``' choice per
+        element, the same values).  One compiled gather (the elements chosen as np.where chose them, no
+        temporaries); with ``speed``'s batch mechanism off, np.where over two takes."""
+        U0, Upen, width = flat
+        if not speed.on("batch") or U0.dtype != Upen.dtype:
+            idx = rows[:, None] * width + cols
+            return np.where(cols > refs, Upen.take(idx), U0.take(idx))
+        return _pick_loop(
+            U0,
+            Upen,
+            int(width),
+            np.ascontiguousarray(rows, dtype=np.int64).reshape(-1),
+            np.ascontiguousarray(cols, dtype=np.int64).reshape(-1),
+            np.ascontiguousarray(refs, dtype=np.int64).reshape(-1),
+        )
+
+    @speed.faster("compile", _compiled_patterns_vec_batch)
+    def patterns_vec_batch(self, sh, requests):
+        """``patterns_vec_many`` for many legs of one shard at once: [[(patterns, W)] per request,
+        in the order of its keys].  The keys of all requests with the same (m, D) share one pass: the rows'
+        utilities as ``_utilities`` makes them (each row with its key's reference duration), in ActivitySim's
+        pattern order, padded per row to its leg's width as ``_probs`` pads them, and the rows of one width through
+        ``utils_to_probs`` together.  Every step works element by element or row by row (the row's maximum,
+        exponentials, the row's sum along its contiguous width), so each row has the bits it has alone."""
+        out = [[None] * len(r.keys) for r in requests]
+        groups = {}
+        for i, r in enumerate(requests):
+            last = np.asarray(r.last_rows, dtype=np.int64)
+            m = len(r.mid_rows) + 1
+            if m > 2:
+                raise ValueError("#29: a leg with more than two side trips")
+            leg = int(sh.leg_row[last[0]])
+            first = int(r.mid_rows[0]) if m == 2 else -1
+            for j, (D, ref) in enumerate(r.keys):
+                groups.setdefault((m, int(D)), []).append((i, j, last, first, int(ref), leg))
+        flat = self._flat(sh)
+        for (m, D), members in groups.items():
+            names, pats, order = self._activitysim_order(D, m)
+            n = len(names)
+            sizes = np.array([len(x[2]) for x in members], dtype=np.int64)
+            rows = np.concatenate([x[2] for x in members])
+            refs = np.repeat(np.array([x[4] for x in members], dtype=np.int64), sizes)
+            firsts = np.repeat(np.array([x[3] for x in members], dtype=np.int64), sizes) if m == 2 else None
+            legs = np.array([x[5] for x in members], dtype=np.int64)
+            widths = np.repeat(np.maximum(self.width_others[legs], n), sizes)
+            a = pats[order, 0][None, :]  # the utilities straight in ActivitySim's order
+            b = pats[order, 1][None, :] if m == 2 else None
+            W = np.empty((len(rows), n))
+            step = max(1, _BATCH_ELEMENTS // n)  # blocks of rows: arrays that stay small enough to be reused
+            for s0 in range(0, len(rows), step):
+                sl = slice(s0, min(s0 + step, len(rows)))
+                r = refs[sl, None]
+                if m == 1:
+                    u = self._pick(flat, rows[sl], a, r)
+                else:
+                    u = self._pick(flat, firsts[sl], a, r) + self._pick(flat, rows[sl], b, r)
+                wd = widths[sl]
+                if (wd == n).all():  # no row padded: ``_probs`` pads to the width it already has
+                    P = _probs_in_place(u)
+                else:
+                    P = np.empty((len(u), n))
+                    for width in np.unique(wd).tolist():
+                        sel = np.flatnonzero(wd == width)
+                        padded = np.full((len(sel), width), PAD)
+                        padded[:, :n] = u[sel]
+                        P[sel] = _probs_in_place(padded)[:, :n]
+                W[sl][:, order] = P
+            at = np.r_[0, np.cumsum(sizes)]
+            for k, x in enumerate(members):
+                out[x[0]][x[1]] = (pats, W[at[k] : at[k + 1]])
+        return out
 
     def patterns_vec(self, sh, mid_rows, last_rows, D, d_ob, direction):
         """One leg for every candidate row of its last side trip at once: (patterns (n, m), W (R, n)) in the DP's
@@ -809,17 +1055,41 @@ def stage3_inputs(base, sh, samples):
     smp = samples.set_index("trip_id")
     b_dest = trips["destination"]
     recs = []
-    for p in stop_pos:
-        tid = int(trips.index[p])
-        if tid not in smp.index:
-            continue
-        row = smp.loc[tid]
-        if int(row.drawn) != int(b_dest.iloc[p]) or (np.asarray(row.ids) == int(b_dest.iloc[p])).sum() != 1:
-            continue
-        recs.append(dict(trip_id=tid, ids=np.asarray(row.ids, np.int64), P=np.asarray(row.P, np.float64)))
+    if smp.index.is_unique:  # each stop's sample by its row in the samples' arrays (a pandas .loc per stop otherwise)
+        tid_all, dest_all = trips.index.to_numpy(), b_dest.to_numpy()
+        at = smp.index.get_indexer(tid_all[stop_pos])
+        ids_col, p_col, drawn_col = smp["ids"].to_numpy(), smp["P"].to_numpy(), smp["drawn"].to_numpy()
+        for p, a in zip(stop_pos.tolist(), at.tolist()):
+            if a < 0:
+                continue
+            d = int(dest_all[p])
+            ids = ids_col[a]
+            if int(drawn_col[a]) != d or (np.asarray(ids) == d).sum() != 1:
+                continue
+            recs.append(
+                dict(trip_id=int(tid_all[p]), ids=np.asarray(ids, np.int64), P=np.asarray(p_col[a], np.float64))
+            )
+    else:  # a trip id with two samples: the stops' .loc as before (its own error where such a trip ends at a stop)
+        for p in stop_pos:
+            tid = int(trips.index[p])
+            if tid not in smp.index:
+                continue
+            row = smp.loc[tid]
+            if int(row.drawn) != int(b_dest.iloc[p]) or (np.asarray(row.ids) == int(b_dest.iloc[p])).sum() != 1:
+                continue
+            recs.append(dict(trip_id=tid, ids=np.asarray(row.ids, np.int64), P=np.asarray(row.P, np.float64)))
     cand = pd.DataFrame(recs)
     base.checks["stage3_stops"] = int(len(stop_pos))
     base.checks["stage3_stops_with_candidates"] = int(len(cand))
+    if cand.empty:  # no last stop with candidates (a small shard, or a Stage 5 world on a few households)
+        base.checks["stage3_p30c_rows"] = base.checks["stage3_p31c_rows"] = 0
+        none, objects = np.zeros(0, dtype=np.int64), np.zeros(0, dtype=object)
+        return (
+            pd.DataFrame(dict(trip_id=none, ids=objects, P=objects)),
+            pd.DataFrame(dict(stop=none, rank=none, side=objects, period=objects, P=objects)),
+            pd.DataFrame(dict(stop=none, rank=none, side=objects, P=objects)),
+            none,
+        )
     pos_of = pd.Series(np.arange(n), index=trips.index)
     sp = pos_of[cand.trip_id].to_numpy()
     counts = np.array([len(a) for a in cand.ids])
@@ -862,7 +1132,7 @@ def stage3_inputs(base, sh, samples):
 # ---------------------------------------------------------------- stage 4's inputs
 
 
-def stage4_inputs(base, s3, samples):
+def stage4_inputs(base, s3, samples, first_stops=True):
     """Stage 4's inputs on the engine's run (``twostop.load_from``): (stops, cf, p30, p31).  Legs with two stops whose
     two stops #26 drew and the run kept; the first stop's candidates (its drawn sample and the step's probabilities);
     trip 2 at every candidate z1 with the step's own sampling uniforms (``p26_counterfactual``); #30 and #31 of trip 1
@@ -873,7 +1143,17 @@ def stage4_inputs(base, s3, samples):
     is not integrated: ActivitySim fails trip 2 there and #27 draws the tour's purposes and destinations again, a law
     that is not integrated here.  Such a leg stays at stage 3 (its first stop as drawn; ``failed`` in the stops, no
     counterfactual rows).  Whether a leg stays depends on its first stop's sample and on trip 2's own uniforms, never on
-    the first stop drawn, so the tables remain an exact conditional expectation of ActivitySim's."""
+    the first stop drawn, so the tables remain an exact conditional expectation of ActivitySim's.
+
+    ``first_stops`` False: no leg is integrated at its first stop (Stage 6's law:
+    every leg's last stop integrated, the stops before it as drawn): given no sample, the function finds no leg and
+    returns its own empty inputs -- the branch of a shard without two-stop legs -- and ``twostop.load_from`` holds stage
+    3's law in stage 4's form."""
+    if not first_stops:
+        out = stage4_inputs(base, s3, samples.iloc[:0])
+        if len(out[0]) or base.checks.get("stage4_legs_integrated"):
+            raise AssertionError("stage4_inputs: a two-stop leg was integrated at its first stop")
+        return out
     sh = s3.sh
     trips = sh.trips
     n = s3.n
@@ -900,6 +1180,27 @@ def stage4_inputs(base, s3, samples):
     ]
     base.checks["stage4_two_stop_legs"] = int(len(first_pos))
     base.checks["stage4_legs_integrated"] = int(len(legs))
+    if not legs:  # no leg to integrate (a small shard, or a Stage 5 world on a few households): stage 3's law
+        for name in (
+            "counterfactual_samples",
+            "counterfactual_empty",
+            "counterfactual_zero_rows",
+            "legs_failure_path",
+            "counterfactual_failed_integrated",
+            "p30_rows",
+            "p31_rows",
+        ):
+            base.checks[f"stage4_{name}"] = 0
+        base.checks["stage4_failure_path_trips"] = []
+        base.checks["stage4_counterfactual_max_dsum"] = base.checks["stage4_first_max_dsum"] = 0.0
+        none, objects = np.zeros(0, dtype=np.int64), np.zeros(0, dtype=object)
+        return (
+            pd.DataFrame(dict(trip_id=none, kind=objects, ids=objects, P=objects, failed=np.zeros(0, dtype=bool))),
+            pd.DataFrame(dict(trip_id=none, origin=none, ids=objects, P=objects)),
+            pd.DataFrame(dict(leg=none, kind=none, z1=none, z2=none, period=objects, P=objects)),
+            pd.DataFrame(dict(leg=none, kind=none, z1=none, z2=none, P=objects)),
+            none,
+        )
     stops = pd.DataFrame(
         dict(
             trip_id=[int(tid[p]) for p in legs],
@@ -1041,6 +1342,13 @@ def one_hot(sh, base):
 # ---------------------------------------------------------------- the leaf; saved inputs; a shard from them
 
 
+def _kept_leaf_for():
+    from . import kept
+
+    return kept.leaf_for
+
+
+@speed.faster("share", _kept_leaf_for)
 def leaf_for(base):
     """The tables of the run (``leaf.Leaf.from_engine``: read off the engine's #34)."""
     from .leaf import Leaf

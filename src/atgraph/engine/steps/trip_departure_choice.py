@@ -192,21 +192,26 @@ def get_spec_for_segment(omnibus_spec, segment):
     return spec
 
 
-def _long_utilities(spec, trip_segment, alternatives):
+def _long_utilities(spec, trip_segment, alternatives, starts=None):
     """ActivitySim's utilities of the long table ``alternatives.join(trip_segment, rsuffix="_chooser")`` (each side
     trip's stop durations, the alternatives' rows in their order), on the padded trip-by-duration grid (``grid``, bit
-    for bit the long table's): one ``utility`` per row of the long table, in its order and on its index."""
+    for bit the long table's): one ``utility`` per row of the long table, in its order and on its index.  ``starts``
+    (the expect package): ``grid.utilities``' accumulators, one ``utility`` frame per start value (a list)."""
     used = _interaction.drop_unused_columns(trip_segment, spec, None)
     ids, cells, valid, _, _ = _sampling.pad_sample(alternatives)
     used = used.loc[ids]
     columns = _grid.Columns(used, None, cells, m=valid.shape[1])
     n, width = len(used), valid.shape[1]
-    U = np.empty((n, width))
+    k = 1 if starts is None else len(starts)
+    Us = [np.empty((n, width)) for _ in range(k)]
     step = max(1, _grid.BLOCK_ELEMENTS // max(width, 1))
     for a in range(0, n, step):
         b = min(a + step, n)
-        U[a:b] = _grid.utilities(spec, columns.rows(a, b), None, {}, frame=used.iloc[a:b])
-    return pd.DataFrame({"utility": U[valid]}, index=alternatives.index)
+        got = _grid.utilities(spec, columns.rows(a, b), None, {}, frame=used.iloc[a:b], starts=starts)
+        for U, g in zip(Us, [got] if starts is None else got):
+            U[a:b] = g
+    frames = [pd.DataFrame({"utility": U[valid]}, index=alternatives.index) for U in Us]
+    return frames[0] if starts is None else frames
 
 
 # Adapted from ActivitySim 1.5.1: activitysim/abm/models/trip_departure_choice.py (BSD-3-Clause).

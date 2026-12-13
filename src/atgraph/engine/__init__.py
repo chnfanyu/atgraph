@@ -24,6 +24,10 @@ Layout:
     interaction    choices among alternatives joined to each chooser
     sampling       sampling of alternatives and the choice among a sample
     grid           interaction utilities on a chooser-by-alternative grid
+    speed          the faster paths of the plain code (compile, batch, share) and the one switch that turns them off
+    compiled/      specs compiled into loops: the compiler and the steps' compiled twins
+    memo           rows of a computation shared within one task of the pool
+    kept           evaluations of tour mode choice kept between calls
     timetable      person time windows
     overlap        time-window overlaps
     canonical_ids  canonical tour ids

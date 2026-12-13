@@ -48,8 +48,12 @@ A level computes the steps behind its boundary as probabilities, and that code i
 
 - the steps from stop frequency to parking location are the prototype_arc model's, in its order;
 - the skim time periods are EA, AM, MD, PM, EV with that model's bounds;
-- at `stage3` and `stage4`, trip scheduling reads a tour's stops through one term only, the free-flow time
-  between the last outbound and the first inbound stop.
+- at `stage3` to `stage6`, trip scheduling reads a tour's stops through one term only, the free-flow time
+  between the last outbound and the first inbound stop;
+- at `stage5` and `stage6`, tour mode choice and at-work subtour mode choice come in that order in the tour steps,
+  no step after tour mode choice reads another tour's mode, subtour mode or stop frequency, and stop frequency's
+  alternatives are stop counts with every diagonal count up to the largest (the first shard of every run checks the
+  first two on the run's own data and stops the run if the model fails them).
 
 A model that departs from this is refused at that level, with the reason, before the run starts
 (`atgraph doctor -c` shows the same). Simulation (`--expect off`) does not depend on any of it.

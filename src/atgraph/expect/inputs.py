@@ -39,7 +39,7 @@ def _period_rule(t):
     return np.where(b < 0, len(PERIODS) - 1, b)
 
 
-_PERIOD_OF = _period_rule(np.arange(48))  # the rule on every half-hour, for integer departures
+_PERIOD_OF = _period_rule(np.arange(DMAX))  # the rule on every period of the day, for integer departures
 
 
 def period_index(depart):
@@ -47,8 +47,8 @@ def period_index(depart):
     integer departures read the rule's table of the 48 half-hours (the same integers, without a digitize call)."""
     d = np.asarray(depart)
     if d.dtype.kind in "iu":
-        return _PERIOD_OF[d % 48]
-    return _period_rule(d % 48)
+        return _PERIOD_OF[d % DMAX]
+    return _period_rule(d % DMAX)
 
 
 @dataclass

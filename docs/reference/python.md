@@ -15,12 +15,14 @@ threads or settings your own copies have.
 
 ```python
 atgraph.run(configs, data, output, expect="stage3", *, workers=None, shards=None, seed=None,
-            cache_dir=None, cpus=None, keep_states=False, resume=False, quiet=False) -> atgraph.Run
+            cache_dir=None, cpus=None, keep_states=False, resume=False, plain=False,
+            quiet=False) -> atgraph.Run
 ```
 
 Runs a model as `atgraph run` does and returns the finished run. `configs` is a configuration directory or a list
-of them in order of precedence. `cpus` is a string such as `"0-15"` or a list of CPU numbers. The command's
-progress goes to standard output unless `quiet`. Raises `atgraph.Error` when the run fails.
+of them in order of precedence. `cpus` is a string such as `"0-15"` or a list of CPU numbers. `plain` runs the
+plain code alone, as `--plain` does ([](../how-it-works/speed.md)). The command's progress goes to standard output
+unless `quiet`. Raises `atgraph.Error` when the run fails.
 
 ```python
 run = atgraph.run(["arc36/overlay", "arc36/configs"], "arc36/data", "out", expect="stage3", workers=8)
@@ -40,7 +42,7 @@ A finished run, read from its output directory.
 |---|---|
 | `run.path` | the output directory |
 | `run.manifest` | the content of `run_manifest.json`, a dictionary ([](run-manifest.md)) |
-| `run.level` | `"off"` or `"stage1"` .. `"stage4"` |
+| `run.level` | `"off"` or `"stage1"` .. `"stage6"` |
 | `run.files` | the names of the output files |
 | `run.table(name)` | an output table as a pandas DataFrame; `run.table("trips")` reads `final_trips.csv` |
 | `run.matrices(file)` | the matrices of a matrix file: `{name: array}`, each zones by zones, rows the origins |

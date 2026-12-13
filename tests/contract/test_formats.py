@@ -14,9 +14,11 @@ def test_format_names():
 
 
 def test_levels():
-    assert execution.LEVELS == ("off", "stage1", "stage2", "stage3", "stage4")
+    assert execution.LEVELS == ("off", "stage1", "stage2", "stage3", "stage4", "stage5", "stage6")
     assert execution.DEFAULT_LEVEL == "stage3"
-    assert verification.LEVELS == ("stage1", "stage2", "stage3", "stage4")
+    assert verification.LEVELS == ("stage1", "stage2", "stage3", "stage4", "stage5", "stage6")
+    assert verification.WORLD_LEVELS == ("stage5", "stage6")
+    assert verification.DEFAULT_LEVELS == ("stage1", "stage2", "stage3", "stage4")
 
 
 def test_the_default_plan_depends_on_the_households_only():

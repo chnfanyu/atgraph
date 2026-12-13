@@ -83,6 +83,8 @@ def directory_record(directory):
 
 def environment():
     """The Python and library versions, the platform, the processor and the numerical settings."""
+    from .engine import speed
+
     report = doctor.report(check_clocks=False)
     return {
         "python": report["python"],
@@ -92,6 +94,7 @@ def environment():
         "processor": report["processor"]["name"],
         "logical_cpus": report["processor"]["logical_cpus"],
         "numerical_settings": _env.in_force(),
+        "faster_paths": speed.setting(),
         "verified_environment": report["verified_environment"],
         "implementation": platform.python_implementation(),
     }

@@ -1,7 +1,11 @@
 # Adding a deeper level
 
 A level moves the boundary one decision earlier: one more step, or one more part of a step, is computed as
-probabilities instead of drawn. The four levels were built in this order, and a fifth would go the same way.
+probabilities instead of drawn. The first four levels were built in this order, and the way below is theirs.
+`stage5` and `stage6` integrate decisions in front of the boundary by worlds ([](../how-it-works/worlds.md)); a level
+of that kind supplies the same evidence in its own form: a second computation of the same sums in another grouping
+(its passes), point weights that must give the level inside the worlds, and a check of what it assumes about the
+model on the run's own data.
 
 ## What a level has to supply
 

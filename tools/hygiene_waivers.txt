@@ -6,3 +6,8 @@ docs/conf.py:private:author = "Fan Yu"
 docs/conf.py:private:copyright = "2026, Fan Yu"
 README.md:private:Copyright (c) 2026, Fan Yu
 tools/hygiene_waivers.txt:private:Fan Yu
+# ActivitySim's expression syntax (a temporary's name, @, the expression) reads as an address to the email rule.
+tests/unit/test_compiled_grid.py:email:_w@np.log(
+tests/unit/test_compiled_grid.py:email:_s@np.log1p(
+tools/hygiene_waivers.txt:email:_w@np.log(
+tools/hygiene_waivers.txt:email:_s@np.log1p(

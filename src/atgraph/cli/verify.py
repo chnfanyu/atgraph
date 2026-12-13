@@ -38,7 +38,8 @@ def add_parser(commands):
         "--levels",
         default="stage1,stage2,stage3,stage4",
         metavar="LIST",
-        help="the expectation levels to verify (default: all four)",
+        help="the expectation levels to verify (default: stage1 to stage4); stage5 and stage6 are verified when "
+        "named, against a second computation that runs every world one at a time and takes many times as long",
     )
     reference = parser.add_mutually_exclusive_group()
     reference.add_argument(

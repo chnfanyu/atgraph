@@ -20,7 +20,10 @@ $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work --activ
 ```
 
 `verify` runs the model with every step simulated and at each level, computes the levels a second way, runs
-ActivitySim itself on the same inputs, compares everything, and prints one line per comparison and a result. The
+ActivitySim itself on the same inputs, compares everything, and prints one line per comparison and a result.
+It verifies `stage1` to `stage4` unless told otherwise; `--levels stage5,stage6` (or any list) adds the two levels
+that integrate by worlds, whose second computation runs every world one at a time and takes many times as long as
+the levels themselves. The
 exit status is 0 for PASS, 1 for FAIL, and 3 when a control was not caught (the verification itself cannot be
 trusted). The full record is `work/verify_report.json`. Without `--activitysim` the comparison with ActivitySim is
 left out and nothing but ATGraph needs to be installed.
@@ -103,6 +106,10 @@ for what the steps behind the boundary would have drawn (`atgraph.verification.b
 | arc-fulton, every eighth household | 0 | {{ fulton_stage2_diff }} | {{ fulton_stage3_diff }} | {{ fulton_stage4_diff }} |
 | arc-full | 0 | {{ full_stage2_diff }} | {{ full_stage3_diff }} | {{ full_stage4_diff }} |
 
+The arc-36 row is this release's. The other two rows were measured in November 2026 with an earlier build; since
+then the order of some sums at `stage3` and `stage4` changed, and a run of this release can give other last digits
+in those two columns.
+
 In every one of these runs the states in front of the boundary were the simulation's (on the full region
 {{ full_level_states }} states of 320 shards, none differing), every matrix file held its table cell for cell, and
 the planted difference was caught. On arc-36, `stage3` integrates over {{ arc36_stage3_stops }} stops and `stage4`
@@ -110,6 +117,16 @@ over {{ arc36_stage4_stops }}.
 
 The second computation also checks itself on every shard: with every integrated choice replaced by a point mass
 on the value drawn, stage3 must equal stage2 and stage4 must equal stage3, bit for bit.
+
+**`stage5` and `stage6`.** Their second computation is the level computed again by passes: every world one at a
+time, instead of the fast run's grouping of the same sums, with the level's own checks on every shard (a tour at its
+drawn modes keeps the run's trips row for row; with point weights the worlds add up to the run's own `stage4` or
+`stage3` tables; at `stage6`, a tour's stops do not depend on how many its leg has). The fast run's tables are
+compared with it as the other levels' are with theirs, and the rest of the comparison is the same.
+
+| Largest relative difference of a cell | stage5 | stage6 |
+|---|---|---|
+| arc-36 | {{ arc36_stage5_diff }} | {{ arc36_stage6_diff }} |
 
 ## The controls
 

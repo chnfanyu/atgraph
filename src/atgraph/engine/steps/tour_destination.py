@@ -269,7 +269,7 @@ def run(model, tables, skim_dict, base_seed=0):
     out = tours.copy()
     _expr.assign_in_place(out, chosen[["destination"]])
     if model.logsum_column is not None:
-        chosen[model.logsum_column] = pd.concat(logsum_parts)
+        chosen[model.logsum_column] = pd.concat(logsum_parts) if logsum_parts else pd.Series(dtype=np.float64)
         _expr.assign_in_place(out, chosen[[model.logsum_column]])
     if out["destination"].isna().any():
         raise ValueError(f"{model.step}: tours left without a destination")

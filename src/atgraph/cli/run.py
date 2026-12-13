@@ -70,6 +70,12 @@ def add_parser(commands):
     parser.add_argument(
         "--resume", action="store_true", help="continue an interrupted run in the same output directory"
     )
+    parser.add_argument(
+        "--plain",
+        action="store_true",
+        help="compute with the plain code alone, without its faster twins (compiled specs, batches, shared results): "
+        "the same numbers, slower",
+    )
     return parser
 
 
@@ -164,6 +170,7 @@ def run(args):
             cpus=cpu_list(args.cpus),
             keep_states=args.keep_states,
             resume=args.resume,
+            plain=args.plain,
             log=progress,
         )
     except execution.RunError as error:

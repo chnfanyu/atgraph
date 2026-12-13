@@ -61,6 +61,8 @@ class Context:
     models: dict = field(default_factory=dict)  # step -> its model, kept with the result
     step: str = None  # the step that is running
     use_shadow_pricing: bool = True  # the run's switch: #4 and #5 register their SHADOW_PRICE_TABLE only when on
+    world: dict = None  # Stage 5: {19: k, 23: j}, the world #19 and #23 take (``tour_mode_choice.kth_positive``)
+    weights: dict = None  # Stage 5: ordinal -> pd.Series of the choosers' weights in the world, by tour id
 
     def model(self, key, factory):
         hit = self.cache.get(key)
@@ -267,7 +269,12 @@ def _tour_mode_choice(ordinal):
 
         model = ctx.model(("tour_mode_choice",), lambda: m19.Model(ctx.configs_obj()))
         tables = _tables(state, ("tours", "persons", "households", "land_use", "accessibility"))
-        r = m19.run(model, tables, ctx.skim_dict(), ordinal, base_seed=state.base_seed)
+        world = (ctx.world or {}).get(ordinal)
+        weigh = ctx.weights is not None
+        r = m19.run(model, tables, ctx.skim_dict(), ordinal, base_seed=state.base_seed, world=world, weigh=weigh)
+        if r.weight is not None:
+            ctx.weights[ordinal] = pd.Series(r.weight, index=r.tour_mode.index)
+            ctx.weights[("positive", ordinal)] = pd.Series(r.positive, index=r.tour_mode.index)
         _keep(ctx, None, r, model)
         return {"tours": r.tours}, dict(r.evaluation.timing)
 
@@ -282,13 +289,19 @@ def _stop_frequency(ctx, state):
     from ..steps import stop_frequency as m24
 
     model = ctx.model(("stop_frequency",), lambda: m24.Model(ctx.configs_obj()))
+    world = (ctx.world or {}).get(24)  # Stage 6: every tour at its world-th alternative with P > 0, or a named one
     r = m24.run(
         model,
         _tables(state, m24.TABLES),
         ctx.skim_dict(),
         base_seed=state.base_seed,
         population_counts=ctx.population_counts,
+        world=world,
+        weigh=world is not None,
     )
+    if r.weight is not None:
+        ctx.weights[24] = pd.Series(r.weight, index=r.choosers)
+        ctx.weights[("positive", 24)] = pd.Series(r.positive, index=r.choosers)
     _keep(ctx, "stop_frequency", r, model)
     return {"tours": r.tours, "trips": r.trips}, dict(r.timing)
 

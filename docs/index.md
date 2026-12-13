@@ -44,17 +44,22 @@ compared in [Verify it yourself](#verify-it-yourself).
 
 One switch, `--expect`. The steps in front of a level's boundary are simulated once, exactly as without the
 switch. The steps behind it are computed as probabilities instead of drawn, and the trip matrices hold expected
-trips: the mean of what simulating those steps would give, without their noise.
+trips: the mean of what simulating those steps would give, without their noise. `stage5` and `stage6` reach
+further back: every tour takes each of its modes in turn, and at `stage6` each of its stop counts, and the trips
+behind each are weighed by its probability.
 
 ```{include} _front-levels.md
 ```
 
-The two blocks hold the steps in front of the stops; each square after them is one step of the stops and trips,
+The two blocks hold the steps in front of the stops (the blue end of the second one: the tour and subtour modes that
+`stage5` and `stage6` integrate); each square after them is one step of the stops and trips,
 where half of a run's choices are made ({{ arc36_trip_level_share }} of the {{ arc36_choices }} choices of a run of the
 36-zone example). `stage3` computes {{ arc36_stage3_computed_share }} of all of them as probabilities instead of drawing
 them. The right column is how much of the variance between seeds a policy's effect on the trips that start and that
 end in each zone keeps at each level, measured on the Fulton subset of the Atlanta region ({{ fulton_policy_seeds }}
-seeds). Point at a block for its steps.
+seeds). `stage6` is still under development: the hatched parts of its row are what a coming level is to integrate,
+the tours' destinations and times, the trips' purposes, and the first stop of each leg with two stops, which
+`stage4` and `stage5` compute. Point at a block for its steps.
 [More about the levels](user-guide/expectation-levels.md).
 
 What that buys shows when a policy is compared with the base model. Simulated, the comparison is a count of the

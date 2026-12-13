@@ -38,7 +38,9 @@ import pandas as pd
 from .. import config as _config
 from .. import expressions as _expr
 from .. import grid as _grid
+from .. import memo as _memo
 from .. import sampling as _sampling
+from .. import speed
 from ..los import TimePeriods
 from ..random import Channel
 from ..tables import persons_merged, plain, plain_tables, tours_merged
@@ -67,6 +69,13 @@ class SizeTermMatrix:
         self._order = np.argsort(ids, kind="stable")
         self._sorted = ids[self._order]
         self.cols_to_indexes = {k: v for v, k in enumerate(df.columns)}
+
+    def memo_key(self):
+        """The table by content, as an input of a kept result (``memo``)."""
+        key = getattr(self, "_memo_key", None)
+        if key is None:
+            key = self._memo_key = _memo.frame_digest(self.df)
+        return key
 
     def get_rows(self, row_ids):
         z = np.asarray(row_ids, dtype=np.int64)
@@ -147,7 +156,7 @@ class Model:
 
 @dataclass
 class Batch:
-    """One trip number and primary purpose: what the referees compare."""
+    """One trip number and primary purpose: the unit the comparisons read."""
 
     trip_num: int
     purpose: str
@@ -214,6 +223,13 @@ def _preprocess(model, trips, tables, size_matrix, skim_dict):
         _expr.assign_in_place(trips, results)
 
 
+def _compiled_logsums():
+    from ..compiled import destination_logsums
+
+    return destination_logsums.logsums
+
+
+@speed.faster("compile", _compiled_logsums)
 def _logsums(model, purpose, trips, sample, tours_m, tables, skim_dict):
     """``compute_logsums``: the od and dp logsums of every sample row (the sample gets the two columns)."""
     trips_merged = pd.merge(trips, tours_m, left_on="tour_id", right_index=True, how="left")

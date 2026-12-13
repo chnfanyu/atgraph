@@ -19,7 +19,6 @@ checks every file before reading it.  No pickle and no attrs.
 
 from __future__ import annotations
 
-import copy
 import dataclasses
 import hashlib
 import json
@@ -54,17 +53,16 @@ def fingerprint(df):
 
 def schema(df):
     """The parts of a table's schema the history keeps (and #32 reads: columns and index name)."""
+    dtypes = list(df.dtypes.values)  # read at once: a Series per column for its dtype costs with the columns
     out = dict(
         columns=[str(c) for c in df.columns],
         index_name=df.index.name,
         index_dtype=str(df.index.dtype),
         rows=int(len(df)),
-        dtypes={str(c): str(df[c].dtype) for c in df.columns},
+        dtypes={str(c): str(t) for c, t in zip(df.columns, dtypes)},
     )
     cats = {
-        str(c): [str(x) for x in df[c].cat.categories]
-        for c in df.columns
-        if isinstance(df[c].dtype, pd.CategoricalDtype)
+        str(c): [str(x) for x in t.categories] for c, t in zip(df.columns, dtypes) if isinstance(t, pd.CategoricalDtype)
     }
     if cats:
         out["categories"] = cats
@@ -93,14 +91,15 @@ def content_equal(a, b):
 
 
 def advance(history, parent_step, parent_tables, step, tables):
-    """The history after ``step``: ``tables`` is the child's full table map (parent's tables plus the step's writes)."""
-    history = copy.deepcopy(history)
+    """The history after ``step``: ``tables`` is the child's full table map (parent's tables plus the step's writes).
+    The list is new and its earlier entries are the parent's own: no code changes an entry once it is made."""
+    history = list(history)
     if history and history[-1]["checkpoint_name"] != parent_step:
         raise ValueError(f"history ends at {history[-1]['checkpoint_name']!r}, not at the parent {parent_step!r}")
     missing = set(parent_tables) - set(tables)
     if missing:
         raise ValueError(f"step {step} dropped tables {sorted(missing)}")
-    last = copy.deepcopy(history[-1]["last_write"]) if history else {}
+    last = dict(history[-1]["last_write"]) if history else {}
     writes = []
     for name, frame in tables.items():
         if name not in parent_tables or not content_equal(parent_tables[name], frame):

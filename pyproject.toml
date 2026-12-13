@@ -118,7 +118,7 @@ ignore = [
 
 [tool.codespell]
 # Short names in the code that are not misspellings.
-ignore-words-list = "ot,mis,whats"
+ignore-words-list = "ot,mis,whats,nd,notin"
 skip = "*.svg,*.json,*.woff2,docs/_static/fonts/*,requirements/*"
 
 [tool.repo-review]

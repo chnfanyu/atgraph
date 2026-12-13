@@ -11,12 +11,21 @@ their probabilities are computed, and the trip matrices are filled with expected
 | `stage2` | trip purpose and destination | and trip scheduling and trip departure |
 | `stage3` (default) | trip purpose and destination | and the last stop of each tour leg, over the zones sampled for it |
 | `stage4` | trip purpose and destination | and the first stop of each leg with two stops |
+| `stage5` | trip purpose and destination, in every world | as `stage4`, and the mode of every tour and at-work subtour, by worlds |
+| `stage6` | trip purpose and destination, in every world | as `stage3`, and the mode of every tour and subtour and the stops of every tour leg, by worlds |
+
+`stage5` and `stage6` reach back to choices that decide what the trips are: the mode of each tour and, at `stage6`,
+the number of stops on each of its legs. A run takes every tour through each of its modes (and, at `stage6`, each of
+its stop counts) in turn, in *worlds*: the steps between run again in each world, with the run's own random numbers,
+and the world's tables are weighted by the probabilities of the choices it gave each tour. [](../how-it-works/worlds.md)
+has the method.
 
 ## What the matrices mean
 
 With a level on, a cell of a trip matrix is the expected number of trips: the mean, over everything the steps
 behind the boundary could have drawn, of the trips a simulation would have counted there, given what was
-simulated in front of the boundary. It is computed exactly, not sampled.
+simulated in front of the boundary. It is computed exactly, not sampled. At `stage5` and `stage6` it is the mean over
+the choices the worlds integrate as well, given every other random number of the run.
 
 A simulated matrix is one draw; it has the noise of a draw in every cell. An expected matrix has none of the noise
 of the steps behind the boundary. The deeper the level, the more of the noise is gone, and the longer the run.
@@ -24,7 +33,8 @@ of the steps behind the boundary. The deeper the level, the more of the noise is
 ## What the tables hold
 
 The output tables hold what was simulated. With a level on, the trips have their purposes and destinations (and,
-at `stage1`, their departures), and no mode or parking zone: no mode was drawn. At `stage3` and `stage4` the trips
+at `stage1`, their departures), and no mode or parking zone: no mode was drawn. At `stage5` and `stage6` the tables are
+those of the run's own draw of the integrated choices, before the worlds. At `stage3` and `stage4` the trips
 table has two more columns:
 
 - `destination_expected`: the trip's destination is a stop the level integrated over. The table shows the zone
@@ -45,6 +55,8 @@ Measured on the Fulton subset ({{ fulton_subset_households }} households, 8 work
 | `stage2` | {{ fulton_stage2_time }} | {{ fulton_stage2_memory }} | {{ fulton_policy_stage2_left }} |
 | `stage3` | {{ fulton_stage3_time }} | {{ fulton_stage3_memory }} | {{ fulton_policy_stage3_left }} |
 | `stage4` | {{ fulton_stage4_time }} | {{ fulton_stage4_memory }} | {{ fulton_policy_stage4_left }} |
+| `stage5` | {{ fulton_stage5_time }} | {{ fulton_stage5_memory }} | {{ fulton_policy_stage5_left }} |
+| `stage6` | {{ fulton_stage6_time }} | {{ fulton_stage6_memory }} | {{ fulton_policy_stage6_left }} |
 
 The noise left is the variance between seeds of the policy's effect on the trips that start and that end in each
 zone, by group of modes ({{ fulton_policy_cells }} such counts that the policy changes), as a share of the
@@ -58,19 +70,13 @@ trips between the periods of the day, and its noise shows in matrices of one per
 - `stage1` when the run time of a simulation is the limit: on the examples measured it costs about what the
   simulation costs.
 - `stage4` when the first stops matter too.
+- `stage5` when the tours' modes matter: the matrices hold every mode of every tour by its probability, with the
+  trips of each mode behind it.
+- `stage6` when the number of stops matters too: every stop count of every tour leg by its probability. It takes the
+  longest, and it is still under development: a coming level is to integrate more of what it simulates.
 
 ## What a level requires of the model
 
 The levels are computed for the structure of the prototype_arc model, and a model that departs from it in a way
 the computation cannot represent exactly is refused before the run starts, with the reason. `atgraph doctor -c
 CONFIGS` says for every level whether a model can run at it.
-
-## What comes next
-
-The front page draws two levels this version does not have; no option selects them.
-
-- `stage5`, planned: the number of stops of every tour leg, their purposes and the locations of all of them,
-  computed as probabilities. A run would simulate everything up to the tours and compute everything after them.
-- `stage6`, a research question: the destinations, times and modes of the tours themselves. A tour's destination
-  multiplies everything behind it by the number of zones, so this needs a new way of computing it, not only more
-  of the same.

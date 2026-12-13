@@ -37,11 +37,13 @@ import pandas as pd
 from .. import config as _config
 from .. import expressions as _expr
 from .. import logit as _logit
+from .. import speed
 from ..canonical_ids import determine_max_trips_per_leg
 from ..los import TimePeriods
 from ..random import Channel
 from ..tables import persons_merged, plain_tables, tours_merged
 from ..trip import initialize_from_tours
+from .tour_mode_choice import kth_positive
 
 STEP = "stop_frequency"
 TABLES = ("tours", "persons", "households", "land_use", "accessibility")
@@ -104,6 +106,8 @@ class Result:
     tours: pd.DataFrame
     trips: pd.DataFrame
     timing: dict = field(default_factory=dict)
+    weight: np.ndarray | None = None  # in a world (``run``'s ``world``, Stage 6): each tour's weight; None in a run
+    positive: np.ndarray | None = None  # with ``world`` or ``weigh``: each tour's number of alternatives with P > 0
 
 
 def locals_for(model):
@@ -179,8 +183,25 @@ def choosers(model, tables, skim_dict, population_counts=None):
     return rows
 
 
-def run(model, tables, skim_dict, base_seed=0, population_counts=None):
-    """The whole step on a state's tables; returns the tours with their stop frequency and the new trips."""
+def _compiled_segment_utilities():
+    from ..compiled import stop_frequency
+
+    return stop_frequency.segment_utilities
+
+
+@speed.faster("compile", _compiled_segment_utilities)
+def segment_utilities(spec, rows, env):
+    """A segment's utilities: every spec row's values over its tours, then their sum in spec order."""
+    return _expr.utilities(_expr.expression_values(spec, rows, env), spec.to_numpy())
+
+
+def run(model, tables, skim_dict, base_seed=0, population_counts=None, world=None, weigh=False):
+    """The whole step on a state's tables; returns the tours with their stop frequency and the new trips.  ``world``
+    (Stage 6): the k of ``tour_mode_choice.kth_positive`` -- every tour takes its k-th alternative with P > 0 and
+    weighs its probability (a tour with fewer weighs 0 and keeps its drawn one); the random numbers are drawn as in a
+    run and then not used.  ``world`` an alternative's name: every tour takes that alternative and weighs its
+    probability, 0 included (Stage 6's shared legs build on it).  ``weigh`` without a world: ``Result.weight`` holds
+    the probability of each drawn choice."""
     t0 = time.perf_counter()
     tables = plain_tables({k: tables[k] for k in TABLES})
     if "stop_frequency" in tables["tours"].columns or "primary_purpose" in tables["tours"].columns:
@@ -193,6 +214,8 @@ def run(model, tables, skim_dict, base_seed=0, population_counts=None):
     P = np.full((len(rows), n_alts), np.nan)
     rands = np.full(len(rows), np.nan)
     positions = np.full(len(rows), -1, dtype=np.int64)
+    weights = np.full(len(rows), np.nan) if (world is not None or weigh) else None
+    positive = np.zeros(len(rows), dtype=np.int64) if weights is not None else None
     choices_list = []
     env = locals_for(model)
     for value, spec in model.segments:
@@ -201,8 +224,7 @@ def run(model, tables, skim_dict, base_seed=0, population_counts=None):
             continue
         if spec.shape[1] != n_alts:
             raise ValueError(f"stop_frequency: segment {value!r} has {spec.shape[1]} alternatives")
-        X = _expr.expression_values(spec, segment, env)
-        u = _expr.utilities(X, spec.to_numpy())
+        u = segment_utilities(spec, segment, env)
         if model.nests is not None:
             p, _ = _logit.nested_logit(u, list(spec.columns), model.nests)
         else:
@@ -215,6 +237,18 @@ def run(model, tables, skim_dict, base_seed=0, population_counts=None):
         r = channel.random_for_rows(segment.index.to_numpy(), 1)[:, 0]
         pos = _logit.make_choices(p, r)
         at = rows.index.get_indexer(segment.index)
+        if weights is not None:
+            if isinstance(world, str):  # every tour at the named alternative, weighed by its probability (maybe 0)
+                if world not in spec.columns:
+                    raise ValueError(f"stop_frequency: segment {value!r} has no alternative {world!r}")
+                pos = np.full(len(pos), list(spec.columns).index(world), dtype=np.int64)
+                w = p[np.arange(len(pos)), pos]
+            elif world is not None:
+                pos, w = kth_positive(p, pos, world)
+            else:
+                w = p[np.arange(len(pos)), pos]
+            weights[at] = w
+            positive[at] = (p > 0).sum(axis=1)
         U[at], P[at], rands[at], positions[at] = u, p, r, pos
         labels = pd.Series(spec.columns[pos], index=segment.index)
         choices_list.append(labels.astype(pd.api.types.CategoricalDtype(spec.columns.tolist(), ordered=False)))
@@ -237,4 +271,6 @@ def run(model, tables, skim_dict, base_seed=0, population_counts=None):
         tours,
         trips,
         dict(choosers=t1 - t0, choice=t2 - t1, trips=time.perf_counter() - t2),
+        weights,
+        positive,
     )

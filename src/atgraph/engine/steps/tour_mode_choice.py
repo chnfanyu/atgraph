@@ -41,6 +41,7 @@ from .. import config as _config
 from .. import expressions as _expr
 from .. import grid as _grid
 from .. import logit as _logit
+from .. import speed
 from ..los import TimePeriods
 from ..random import Channel
 from ..tables import persons_merged, plain, plain_tables
@@ -112,6 +113,22 @@ class Result:
     tour_mode: pd.Series
     logsum: pd.Series | None
     tours: pd.DataFrame  # the tours table with the step's columns
+    weight: np.ndarray | None = None  # in a world (``run``'s ``world``): each chooser's weight; None in a run
+    positive: np.ndarray | None = None  # with ``world`` or ``weigh``: each chooser's number of modes with P > 0
+
+
+def kth_positive(probabilities, drawn, k):
+    """World ``k`` of a mode choice (Stage 5): every chooser takes the k-th of its alternatives that have a probability
+    above zero, in the alternatives' order, and weighs that probability; a chooser with fewer such alternatives keeps
+    the alternative it drew and weighs 0.  Summed over k = 1, 2, ..., the weights of a chooser are its probabilities,
+    each alternative once.  Returns (positions in the alternatives, weights)."""
+    if k < 1:
+        raise ValueError(f"a world is numbered from 1, not {k}")
+    positive = probabilities > 0
+    rank = np.cumsum(positive, axis=1)
+    has = rank[:, -1] >= k
+    at = np.argmax(positive & (rank == k), axis=1)
+    return np.where(has, at, drawn), np.where(has, probabilities[np.arange(len(at)), at], 0.0)
 
 
 def choosers(model, tables, ordinal):
@@ -157,6 +174,13 @@ def _skims(skim_dict, ordinal):
     return skims
 
 
+def _compiled_evaluate():
+    from ..compiled import tour_mode
+
+    return tour_mode.evaluate
+
+
+@speed.faster("compile", _compiled_evaluate)
 def evaluate(model, merged, tables, skim_dict, ordinal):
     """Steps 3-4 for every row of ``merged`` (a ``choosers`` table, or one built like it)."""
     n, A = len(merged), len(model.alternatives)
@@ -219,8 +243,17 @@ def evaluate(model, merged, tables, skim_dict, ordinal):
     return Evaluation(list(model.alternatives), U, P, L, cols, timing)
 
 
-def run(model, tables, skim_dict, ordinal, base_seed=0):
-    """The whole step on a state's tables; returns the new tours table and what produced it."""
+def _kept_run():
+    from .. import kept
+
+    return kept.tour_mode_run
+
+
+@speed.faster("share", _kept_run)
+def run(model, tables, skim_dict, ordinal, base_seed=0, world=None, weigh=False):
+    """The whole step on a state's tables; returns the new tours table and what produced it.  ``world`` (Stage 5): the
+    k of ``kth_positive``; the random numbers are drawn as in a run and then not used, and ``Result.weight`` holds the
+    choosers' weights.  ``weigh`` without a world: ``Result.weight`` holds the probability of each drawn choice."""
     tables = plain_tables(tables)
     merged = choosers(model, tables, ordinal)
     ev = evaluate(model, merged, tables, skim_dict, ordinal)
@@ -230,6 +263,13 @@ def run(model, tables, skim_dict, ordinal, base_seed=0):
     channel = Channel("tours", STEPS[ordinal], base_seed)
     rands = channel.random_for_rows(merged.index.to_numpy(), 1)[:, 0]
     choice = _logit.make_choices(ev.probabilities, rands)
+    weight = positive = None
+    if world is not None:
+        choice, weight = kth_positive(ev.probabilities, choice, world)
+    elif weigh:
+        weight = ev.probabilities[np.arange(len(choice)), choice]
+    if weight is not None:
+        positive = (ev.probabilities > 0).sum(axis=1)
     alts = np.asarray(ev.alternatives, dtype=object)
     mode = pd.Series(alts[choice], index=merged.index).astype(pd.CategoricalDtype([""] + list(ev.alternatives)))
     new = pd.DataFrame({"tour_mode": mode})
@@ -243,7 +283,7 @@ def run(model, tables, skim_dict, ordinal, base_seed=0):
         # ActivitySim assigns the choices into ``primary_tours`` and then into ``all_tours``, which are the same
         # table; the second assignment finds the column and re-sorts its categories (union_categoricals)
         _expr.assign_in_place(tours, new.copy())
-    return Result(ev, rands, choice, mode, logsum, tours)
+    return Result(ev, rands, choice, mode, logsum, tours, weight, positive)
 
 
 # ---------------------------------------------------------------- location choice logsums

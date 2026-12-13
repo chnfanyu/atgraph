@@ -14,7 +14,9 @@ options:
   -d DIR, --data DIR    the data directory: input tables and skims
   -w DIR, --work DIR    the working directory: the runs, the reports and verify_report.json (an
                         interrupted verification continues there)
-  --levels LIST         the expectation levels to verify (default: all four)
+  --levels LIST         the expectation levels to verify (default: stage1 to stage4); stage5 and
+                        stage6 are verified when named, against a second computation that runs
+                        every world one at a time and takes many times as long
   --activitysim         also run ActivitySim 1.5.1 on the model and compare the simulation with it
                         (needs: pip install activitysim==1.5.1; takes ActivitySim's run time)
   --reference DIR       compare the simulation with this ActivitySim output directory instead of

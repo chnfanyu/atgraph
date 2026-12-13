@@ -1,8 +1,8 @@
 """#20 atwork_subtour_frequency, following ActivitySim 1.5.1 ``activitysim.abm.models.atwork_subtour_frequency``.
 
-Scope: no estimation and no tracing; no work tour (ActivitySim's ``add_null_results``) and table annotations in the
-settings are refused, not ignored (ARC has work tours on every shard and no annotation); the tours table must not
-hold subtours or an ``atwork_subtour_frequency`` column yet.
+Scope: no estimation and no tracing; table annotations in the settings are refused, not ignored (ARC has none); the
+tours table must not hold subtours or an ``atwork_subtour_frequency`` column yet.  No work tour (a few households, as
+Stage 5's worlds take them): ActivitySim's ``add_null_results``, the column all NaN and no subtour.
 
 1. Choosers: the work tours merged with ``persons_merged`` on ``person_id`` (``pd.merge`` with its default
    suffixes; the work tours' index and order).
@@ -121,8 +121,21 @@ def run(model, tables, base_seed=0):
     tables = plain_tables({k: tables[k] for k in TABLES})
     if COLUMN in tables["tours"].columns or (tables["tours"].tour_category == "atwork").any():
         raise ValueError("atwork_subtour_frequency: the tours already hold subtours or their frequency")
-    if not (tables["tours"].tour_type == "work").any():
-        raise NotImplementedError("atwork_subtour_frequency: no work tour (ActivitySim's add_null_results)")
+    if not (tables["tours"].tour_type == "work").any():  # ActivitySim's add_null_results
+        tours = tables["tours"].copy()
+        tours[COLUMN] = np.nan
+        none = np.zeros(0, dtype=np.int64)
+        return Result(
+            pd.Index(none, name=tours.index.name),
+            np.zeros((0, len(model.spec.columns))),
+            np.zeros((0, len(model.spec.columns))),
+            np.zeros(0),
+            none.astype(np.int32),
+            pd.Series([], dtype=object),
+            tours.iloc[:0].copy(),
+            tours,
+            dict(choosers=0.0, choice=0.0, tours=time.perf_counter() - t0),
+        )
     rows = choosers(model, tables)
     t1 = time.perf_counter()
     U, P = evaluate(model, rows)

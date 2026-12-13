@@ -260,10 +260,26 @@ def stage1(base):
     return sh
 
 
-def stage2(base):
+def _no_p28():
+    """An empty #28 frame (``base.p28_frame``'s columns and dtypes)."""
+    return pd.DataFrame(
+        {
+            "tour_id": np.zeros(0, np.int64),
+            "outbound_duration": np.zeros(0, np.int64),
+            "main_leg_duration": np.zeros(0, np.int64),
+            "inbound_duration": np.zeros(0, np.int64),
+            "U": np.zeros(0),
+            "P": np.zeros(0),
+        }
+    )
+
+
+def stage2(base, p28=True):
     """The stage-2 shard (``inputs.Shard``) at the boundary and its #29 law: every surface of #28-#31 evaluated on
     the state after #27.  ``depart`` holds the rule's departures (``FrontBase.rule_departures``) and there are no
-    drawn durations: a level's tables read neither beyond the trips that cannot move."""
+    drawn durations: a level's tables read neither beyond the trips that cannot move.  ``p28=False``: #28 is not
+    evaluated and ``p28`` is empty -- Stage 6's joint pass, whose kernel reads the #28 of its configurations only
+    (``joint.p28_configs``, registered under their own keys), never the merged shard's tours'."""
     t0 = time.perf_counter()
     base.check_periods()
     st = base.saved("b")
@@ -274,7 +290,7 @@ def stage2(base):
         ["tour_id", "outbound", "trip_num", "trip_count", "origin", "destination", "purpose"]
     ].copy()
     trips["outbound"] = trips["outbound"].astype(bool)
-    p28 = base.p28()
+    p28 = base.p28() if p28 else _no_p28()
     side = trips[(trips.trip_num != 1) & (trips.trip_num != trips.trip_count)].copy()
     side = side.sort_values(["tour_id", "outbound", "trip_num"])
     side["row"] = np.arange(len(side))
@@ -343,12 +359,15 @@ def stage2(base):
     return sh, law
 
 
-def level_tables(base, sh, law, leaf, level):
+def level_tables(base, sh, law, leaf, level, tour_weights=None, first_stops=True):
     """One level's expected tables from the stage-2 shard of ``base`` (at a boundary, or of a complete run):
     ({table: (o, d, v)}, counts and checks of the level's inputs, the ids of the trips into the stops the level
     integrates over).  stage2: #28-#31 around the stops; stage3: each leg's last stop too, where the run kept #26's
     choice from its sample; stage4: also the first stop of a leg with two stops, where the leg is integrated
-    (``base.stage4_inputs``)."""
+    (``base.stage4_inputs``).  ``tour_weights``: Stage 5's weights of a world (``cells.tables``); stage4 only.
+    ``first_stops`` False: stage4's tables with no leg integrated at its first stop (Stage 6's law)."""
+    if tour_weights is not None and level != "stage4":
+        raise ValueError("a world's weights are for stage4's tables")
     if level not in LEVELS or level == "stage1":
         raise ValueError(f"not a level of the boundary after #27: {level!r}")
     none = np.zeros(0, dtype=np.int64)
@@ -364,10 +383,10 @@ def level_tables(base, sh, law, leaf, level):
         rows = L.expansion(s3, law)
         info["rows"] = int(len(rows[0]))
         return C.tables(s3.sh, leaf, rows), info, np.sort(last)
-    stops, cf, p30, p31, zones2 = B.stage4_inputs(base, s3, samples)
+    stops, cf, p30, p31, zones2 = B.stage4_inputs(base, s3, samples, first_stops=first_stops)
     s4 = TS.load_from(s3, stops, cf, p30, p31, zones2, B.engine_rows(base))
     del p30, p31, cf
     rows = TS.expansion(s4, law)
     info.update(stage4_checks=s4.checks, rows=int(len(rows[0])))
     first = stops.loc[~stops["failed"].to_numpy(bool), "trip_id"].to_numpy(np.int64) if len(stops) else none
-    return C.tables(s4.sh, leaf, rows), info, np.sort(np.concatenate([last, first]))
+    return C.tables(s4.sh, leaf, rows, tour_weights=tour_weights), info, np.sort(np.concatenate([last, first]))

@@ -53,3 +53,30 @@ class Channel:
             out[i] = g.rand(n)
             self.offsets[row] = off + n
         return out
+
+    # A row's place in its stream, for results kept and given again (``memo``): the row draws
+    # ``RandomState(seed)`` from ``offset`` on, so two rows with both equal draw the same numbers.
+
+    def stream_kind(self):
+        return "numpy RandomState by (seed, offset)"
+
+    def stream_positions(self, row_ids):
+        """Each row's (seed, offset) now."""
+        ids = np.asarray(row_ids, dtype=np.int64)
+        base = (self.base_seed + self.channel_seed + self.step_seed) % _MAX_SEED
+        offsets = np.fromiter((self.offsets.get(row, 0) for row in ids.tolist()), dtype=np.int64, count=len(ids))
+        return (base + ids) % _MAX_SEED, offsets
+
+    def stream_advance(self, row_ids, counts):
+        """Each row moved on by its count of numbers, as if it had drawn them."""
+        for row, count in zip(np.asarray(row_ids).tolist(), np.asarray(counts).tolist()):
+            if count:
+                self.offsets[row] = self.offsets.get(row, 0) + count
+
+    def stream_set(self, row_ids, offsets):
+        """Each row put at its offset (0: as before its first draw)."""
+        for row, offset in zip(np.asarray(row_ids).tolist(), np.asarray(offsets).tolist()):
+            if offset:
+                self.offsets[row] = offset
+            else:
+                self.offsets.pop(row, None)

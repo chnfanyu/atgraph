@@ -45,7 +45,7 @@ def test_run_takes_the_arguments_of_activitysim_and_the_levels():
     text = atgraph("run", "--help").stdout
     for argument in ("-c DIR", "-d DIR", "-o DIR", "--expect", "--workers", "--seed", "--resume"):
         assert argument in text
-    assert "{off,stage1,stage2,stage3,stage4}" in text
+    assert "{off,stage1,stage2,stage3,stage4,stage5,stage6}" in text
     assert "default: stage3" in text
 
 
@@ -101,8 +101,8 @@ def test_the_python_interface_passes_its_arguments_to_the_command_line():
 
     assert api._model("configs", "data") == ["-c", "configs", "-d", "data"]
     assert api._model(["overlay", "configs"], "data") == ["-c", "overlay", "-c", "configs", "-d", "data"]
-    options = api._options(workers=4, shards=None, cache_dir="skims", keep_states=True, resume=False)
-    assert options == ["--workers", "4", "--cache-dir", "skims", "--keep-states"]
+    options = api._options(workers=4, shards=None, cache_dir="skims", keep_states=True, resume=False, plain=True)
+    assert options == ["--workers", "4", "--cache-dir", "skims", "--keep-states", "--plain"]
     assert api._cpus(None) is None and api._cpus("0-3") == "0-3" and api._cpus([0, 2, 4]) == "0,2,4"
 
 

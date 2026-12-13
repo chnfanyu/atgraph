@@ -43,23 +43,30 @@ Use `--expect` to select an expectation level. ATGraph simulates the steps up to
 boundary once, then computes expected trip counts from the probabilities of the remaining choices.
 Each matrix cell holds the mean count you would get by repeatedly simulating those later choices,
 without their sampling noise.
+`stage5` and `stage6` reach further back: every tour takes each of its modes in turn, and at `stage6`
+each of its stop counts, and the trips behind each are weighed by its probability.
 
-![The model's steps at every expectation level: simulated, or computed as probabilities, and how much of the noise in a policy's effect each level leaves](docs/_static/atgraph-studio/expectation-levels.svg)
+![The model's steps at every expectation level: simulated, or computed as exact expectations, and how much of the noise in a policy's effect each level leaves](docs/_static/atgraph-studio/expectation-levels.svg)
 
 In the 36-zone example, `stage3` computes expected trip counts directly from choice probabilities,
 so <!--n:arc36_stage3_computed_share-->33%<!--/n--> of all model choices require no random draw.
 
-Each ATGraph run below uses <!--n:full_workers-->16<!--/n--> worker processes for the full Atlanta region.
+ATGraph runs of the full Atlanta region:
 
-| `--expect` | Wall time |
-| --- | --- |
-| `off` | <!--n:full_simulation_time-->26 min 1 s<!--/n--> |
-| `stage1` | <!--n:full_stage1_time-->26 min 27 s<!--/n--> |
-| `stage2` | <!--n:full_stage2_time-->34 min 33 s<!--/n--> |
-| `stage3` | <!--n:full_stage3_time-->53 min 14 s<!--/n--> |
+| `--expect` | Workers | Wall time |
+| --- | --- | --- |
+| `off` | <!--n:full_workers-->16<!--/n--> | <!--n:full_simulation_time-->26 min 1 s<!--/n--> |
+| `stage1` | <!--n:full_workers-->16<!--/n--> | <!--n:full_stage1_time-->26 min 27 s<!--/n--> |
+| `stage2` | <!--n:full_workers-->16<!--/n--> | <!--n:full_stage2_time-->34 min 33 s<!--/n--> |
+| `stage3` | <!--n:full_workers-->16<!--/n--> | <!--n:full_stage3_time-->53 min 14 s<!--/n--> |
+| `stage5` | <!--n:server_workers-->120<!--/n--> <sup>1</sup> | <!--n:server_stage5_time-->1 h 5 min<!--/n--> |
+| `stage6` | <!--n:server_workers-->120<!--/n--> <sup>1</sup> | <!--n:server_stage6_time-->2 h 36 min<!--/n--> |
+
+<sub><sup>1</sup> On a server with <!--n:server_cores-->128<!--/n--> cores; the other rows on the workstation above.</sub>
 
 At its peak the simulation had <!--n:full_simulation_memory-->41 GiB<!--/n--> of memory in use and the `stage3` run <!--n:full_stage3_phases_memory-->47 GiB<!--/n-->.
-[Performance and hardware](docs/user-guide/performance.md) has the rest: memory by phase, disk, `stage4`.
+On the same workstation, ActivitySim 1.5.1 ran out of memory on the full region with <!--n:speed_region_activitysim_oom_processes-->10<!--/n--> processes, and with <!--n:speed_region_processes-->6<!--/n--> at a chunk size of <!--n:speed_region_activitysim_oom_chunk-->40 GB<!--/n-->; it finished with <!--n:speed_region_processes-->6<!--/n--> at <!--n:speed_region_activitysim_chunk-->20 GB<!--/n-->.
+[Performance and hardware](docs/user-guide/performance.md) has the rest: every level on the workstation, memory by phase, disk.
 
 ## Computing expected trip counts with dynamic programming
 

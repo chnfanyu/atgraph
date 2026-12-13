@@ -38,12 +38,13 @@ import numpy as np
 import pandas as pd
 
 from . import skims as _skims
+from . import speed
 
 CHOOSER, ALTERNATIVE, CELL = "chooser", "alternative", "cell"
 # cells per block of a grid computation: a block's arrays stay in the cache a worker has when every core is busy, so
 # the values make few trips to memory (16 workers at once, the region's load, warm: #10 9.7 s at 2^20 cells, 5.3 at
 # 2^18, 4.8 at 2^16, 6.0 at 2^15, 9.0 at 2^14 -- smaller blocks pay Python per block; #26 30.4, 26.2, 22.9, 23.7, 26.7)
-BLOCK_ELEMENTS = 1 << 16
+BLOCK_ELEMENTS = 1 << 17
 
 
 def expressions(spec):
@@ -758,12 +759,21 @@ def _hoisted(source, columns, grid, env, sides, temporaries):
     return _evaluate(plan, grid, dict(env, np=np, pd=pd), sides)
 
 
-def utilities(spec, columns, store, locals_d=None, gate=0.75, frame=None, alt_frame=None):
+def _compiled_utilities():
+    from .compiled import grid
+
+    return grid.utilities
+
+
+@speed.faster("compile", _compiled_utilities)
+def utilities(spec, columns, store, locals_d=None, gate=0.75, frame=None, alt_frame=None, starts=None):
     """(n, m) float64 utilities of a one-column interaction spec over the grid of ``columns``: the values of
     ActivitySim's ``eval_interaction_utilities`` on the long table, reshaped one row per chooser.  ``gate``: a gated row
     (module docstring) is evaluated on its choosers alone when they are at most this share of the grid's.
     ``frame``, ``alt_frame``: the grid's choosers' and alternatives' rows as pandas frames, for the rows that call a
-    pandas method (``_hoisted``)."""
+    pandas method (``_hoisted``).  ``starts`` (the expect package): one accumulator per start value instead of
+    zeros, each term added to every accumulator as it is added to U (a list of arrays is returned): utilities that
+    differ only in what a first row added, from one evaluation of the other rows."""
     if spec.shape[1] != 1:
         raise ValueError("interaction utilities take a spec with one coefficient column")
     grid = Grid(columns, store)
@@ -776,7 +786,12 @@ def utilities(spec, columns, store, locals_d=None, gate=0.75, frame=None, alt_fr
         env[k] = v
     env["df"] = Frame(grid)
     globals_d = {"np": np, "pd": pd}
-    U = np.zeros((grid.n, grid.m))
+    Us = [np.zeros((grid.n, grid.m))] if starts is None else [np.full((grid.n, grid.m), float(v)) for v in starts]
+
+    def acc(v, coefficient, rows=None):
+        for U in Us:
+            _accumulate(U, v, coefficient, rows)
+
     masks, subsets = {}, {}
     sides, temporaries = None, []
 
@@ -797,11 +812,11 @@ def utilities(spec, columns, store, locals_d=None, gate=0.75, frame=None, alt_fr
                 temporaries.append(expr[:at])
                 continue
             if not expr.startswith("@"):
-                _accumulate(U, _shaped(_pandas_row(expr, grid, env, locals_d or {}), grid), coefficient)
+                acc(_shaped(_pandas_row(expr, grid, env, locals_d or {}), grid), coefficient)
                 continue
             source = expr[1:]
             if _needs_pandas(source):
-                _accumulate(U, hoisted(source), coefficient)
+                acc(hoisted(source), coefficient)
                 continue
             plan = _plan(source, env) if gate and np.isfinite(coefficient) else None
             factors = _chooser_factors(plan, columns) if plan is not None else ()
@@ -820,10 +835,10 @@ def utilities(spec, columns, store, locals_d=None, gate=0.75, frame=None, alt_fr
                         sub = subsets[factors] = Grid(columns.take(rows), store)
                     sub_env = dict(env)
                     sub_env["df"] = Frame(sub)
-                    _accumulate(U, _shaped(eval(_code(source), globals_d, sub_env), sub), coefficient, rows)
+                    acc(_shaped(eval(_code(source), globals_d, sub_env), sub), coefficient, rows)
                     continue
-            _accumulate(U, _shaped(eval(_code(source), globals_d, env), grid), coefficient)
-    return U
+            acc(_shaped(eval(_code(source), globals_d, env), grid), coefficient)
+    return Us[0] if starts is None else Us
 
 
 # ---------------------------------------------------------------- mode choice on the grid (simple_simulate specs)

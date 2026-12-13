@@ -124,7 +124,7 @@ def _scheduling_problems(configs):
 def problems(configs, level):
     """Why the model in the configuration directories ``configs`` cannot run at ``level``: sentences for the user,
     none when it can."""
-    if level not in F.LEVELS:
+    if level not in F.LEVELS and level not in ("stage5", "stage6"):
         raise ValueError(f"unknown level {level!r}")
     configs = configs if isinstance(configs, _config.Configs) else _config.Configs([str(c) for c in configs])
     models = list(configs.settings("settings.yaml")["models"])
@@ -133,6 +133,6 @@ def problems(configs, level):
         return out
     out += _period_problems(configs)
     out += _parking_problems(configs)
-    if level in ("stage3", "stage4"):
+    if level in ("stage3", "stage4", "stage5", "stage6"):
         out += _scheduling_problems(configs)
     return out

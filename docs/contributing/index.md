@@ -50,6 +50,10 @@ $ tools/ci.sh           # and: build the wheel, install it into a fresh environm
 | `tests/e2e` | the 36-zone example end to end: fingerprints, a household explained, every chooser of a shard | minutes |
 | `atgraph verify` | everything on [the validation page](../validation/index.md) | {{ arc36_verify_time }} on arc-36, with ActivitySim's run |
 
+The end-to-end runs of `stage5` and `stage6` take far longer than those of the other levels. They are made when
+`ATGRAPH_E2E_WORLDS=1` is set, as a release's checks set it, and skipped otherwise; set it before a change to the
+expectation code is merged.
+
 Run `atgraph verify` on arc-36, with `--activitysim`, before a change to the engine or to the expectation code is
 merged. The larger examples are for releases.
 

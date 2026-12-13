@@ -58,7 +58,7 @@ INTO, OUT_OF = "destination_expected", "origin_expected"
 def boundary(level):
     """Where the engine stops for a level: (the phase the level's work is added to, the step phase c ends after, or
     None when the run stops after phase b)."""
-    if level not in F.LEVELS:
+    if level not in F.LEVELS and level not in ("stage5", "stage6"):
         raise ValueError(f"unknown level {level!r}")
     return ("c", F.LEAF_STEP) if level == "stage1" else ("b", None)
 

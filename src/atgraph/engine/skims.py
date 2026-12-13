@@ -22,12 +22,23 @@ M[:, c]), the two ways the chooser-by-alternative grid reads a matrix (``grid``)
 copy of the matrix, built on first use into ``<store>.transposed`` (the exact float32 bits, rearranged; one file per
 matrix and source SHA-256, built under a lock and memory-mapped, so worker processes share it).
 
+A mode choice spec asks a hundred matrices of one period for the same cells (each chooser's origin and
+destination).  For such lookups the store also keeps a period's sparse matrices *by cell* (``by_cell``): the union
+of their stored cells in ascending order and, for every such cell, a bit mask of the matrices that store it and
+their values in the matrices' order -- the same stored cells, "per cell, its matrices" instead of "per matrix, its
+cells".  One search then finds the cell for all the matrices asked (``_cells_into``: integer comparisons, bit
+counts and copies of the stored float32 bits).  Like the transposed copies it is the store's own bits rearranged:
+built on first use into ``<store>.cells`` under a lock (one set of files per period and the SHA-256 of its matrices'
+names and sources) and memory-mapped.  It is smaller than the matrices' own files (a cell's key is kept once, not
+once per matrix).
+
 Definitions marked ``Adapted from ActivitySim`` are copied or adapted from its source; see ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -37,6 +48,8 @@ import numpy as np
 import pandas as pd
 
 from .skim_store import FORMAT as STORE_FORMAT
+
+CELLS_FORMAT = "atgraph-skim-cells-v1"  # a period's sparse matrices by cell (``CompactSkimStore.by_cell``)
 
 # ActivitySim's one ``skim_dict`` records every key it looks up (``SkimDict.usage``, a set), and ``track_skim_usage``
 # (#33) prints that set.  The engine's steps hold several SkimDict objects; ``usage_record`` is their union over this
@@ -77,10 +90,21 @@ class CompactSkimStore:
         self._maps = {}
         self._tmaps = {}
         self._ptrs = {}
+        self._cells = {}
         self.transposed = Path(transposed) if transposed else Path(f"{self.directory}.transposed")
+        self.cells_directory = Path(f"{self.directory}.cells")
         # zone id -> position, vectorised (zone ids are not assumed contiguous)
         self._order = np.argsort(self.labels, kind="stable")
         self._sorted = self.labels[self._order]
+
+    def memo_key(self):
+        """What the store's values are, for results kept by their inputs (``memo``): its directory and its manifest
+        (each matrix's kind and the checksum of its source)."""
+        key = getattr(self, "_memo_key", None)
+        if key is None:
+            text = json.dumps(self.manifest, sort_keys=True).encode()
+            key = self._memo_key = ("skim store", str(self.directory), hashlib.sha256(text).hexdigest())
+        return key
 
     def positions(self, zone_ids):
         z = np.asarray(zone_ids, dtype=np.int64)
@@ -219,6 +243,221 @@ class CompactSkimStore:
             raise ValueError(f"{paths[0]}: transposed copy does not match {name}")
         return keys, vals
 
+    def by_cell(self, label):
+        """The sparse matrices ``<key>__<label>`` by cell (module docstring; ``ByCell``), memory-mapped; built when
+        they are not there yet.  None when the period has no sparse matrix."""
+        hit = self._cells.get(label, False)
+        if hit is False:
+            hit = self._cells[label] = self._open_by_cell(label)
+        return hit
+
+    def _open_by_cell(self, label):
+        suffix = f"__{label}"
+        names = sorted(n for n, kind in self.kind.items() if kind == "sparse" and n.endswith(suffix))
+        if not names:
+            return None
+        about = dict(
+            format=CELLS_FORMAT, label=str(label), Z=self.Z, names=names, sources=[self._source[n] for n in names]
+        )
+        sig = hashlib.sha256(json.dumps(about, sort_keys=True).encode()).hexdigest()[:16]
+        stem = f"{''.join(c if c.isalnum() else '_' for c in str(label))}.{sig}"
+        directory = self.cells_directory
+        parts = (("keys", "<i4", "i32"), ("mask", "<u8", "u64"), ("start", "<i8", "i64"), ("vals", "<f4", "f32"))
+        paths = {part: directory / f"{stem}.{part}.{ext}" for part, _dtype, ext in parts}
+        meta = directory / f"{stem}.json"  # written last: the set is whole, and checked, when it is there
+        if not meta.exists():
+            directory.mkdir(parents=True, exist_ok=True)
+            with open(directory / f"{stem}.lock", "a+") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                if not meta.exists():
+                    matrices = [self._arrays(n) for n in names]
+                    arrays = dict(zip(("keys", "mask", "start", "vals"), _by_cell(self.Z, matrices)))
+                    _by_cell_check(matrices, **arrays)  # every matrix read back: its cells and its bits
+                    for part, dtype, _ext in parts:
+                        tmp = paths[part].with_name(f"{paths[part].name}.tmp{os.getpid()}")
+                        arrays[part].astype(dtype, copy=False).tofile(tmp)
+                        os.replace(tmp, paths[part])
+                    about.update(
+                        cells=len(arrays["keys"]), words=int(arrays["mask"].shape[1]), stored=len(arrays["vals"])
+                    )
+                    tmp = meta.with_name(f"{meta.name}.tmp{os.getpid()}")
+                    tmp.write_text(json.dumps(about, indent=1))
+                    os.replace(tmp, meta)
+        about = json.loads(meta.read_text())
+        if about.get("format") != CELLS_FORMAT or about.get("names") != names:
+            raise ValueError(f"{meta}: not this period's matrices by cell")
+        cells, words, stored = int(about["cells"]), int(about["words"]), int(about["stored"])
+        maps = {part: np.memmap(paths[part], dtype=dtype, mode="r").view(np.ndarray) for part, dtype, _ext in parts}
+        if (
+            len(maps["keys"]) != cells
+            or len(maps["mask"]) != cells * words
+            or len(maps["start"]) != cells + 1
+            or len(maps["vals"]) != stored
+            or stored != sum(int(self.manifest["matrices"][n]["nnz"]) for n in names)
+        ):
+            raise ValueError(f"{meta}: the files do not match the store")
+        indptr = np.searchsorted(maps["keys"], (np.arange(self.Z + 1, dtype=np.int64) * self.Z).astype(np.int32))
+        return ByCell(
+            maps["keys"],
+            indptr.astype(np.int64),
+            maps["mask"].reshape(cells, words),
+            maps["start"],
+            maps["vals"],
+            {n[: -len(suffix)]: j for j, n in enumerate(names)},
+        )
+
+    def into_by_cell(self, label, keys, cell_keys, at, rows, out):
+        """``into`` for several sparse matrices of one period at once: ``out[rows[j], at[i]]`` = the matrix
+        ``<keys[j]>__<label>`` at the cell key ``cell_keys[i]``.  ``out`` (float32, a row per matrix) is +0.0 where
+        the cells go: a cell a matrix does not store has +0.0 there afterwards, as ``into`` leaves it.  One search
+        per cell, and none for a cell equal to the one before it (ascending cell keys put equal cells together)."""
+        cells = self.by_cell(label)
+        if cells is None or not len(keys) or not len(cell_keys):
+            return
+        ask = cells.asked.get(keys)
+        if ask is None:
+            bits = np.array([cells.bit[key] for key in keys], dtype=np.int64)
+            order = np.argsort(bits, kind="stable")
+            ask = cells.asked[keys] = (order, bits[order] >> 6, (bits[order] & 63).astype(np.uint64))
+        order, word, bit = ask
+        _cells_into(
+            cells.keys,
+            cells.indptr,
+            cells.mask,
+            cells.start,
+            cells.vals,
+            self.Z,
+            cell_keys,
+            at,
+            word,
+            bit,
+            np.asarray(rows, dtype=np.int64)[order],
+            out,
+        )
+
+
+class ByCell:
+    """A period's sparse matrices by cell: ``keys`` the union of their stored cells (ascending cell keys), ``indptr``
+    its row pointers, ``mask[p]`` the matrices that store cell ``keys[p]`` (bit ``b`` of word ``w``: matrix
+    ``64 w + b`` of the period's sparse matrices in sorted name order), ``vals[start[p]:start[p + 1]]`` their values
+    in that order; ``bit`` each matrix's number by its key (its name without the period)."""
+
+    __slots__ = ("asked", "bit", "indptr", "keys", "mask", "start", "vals")
+
+    def __init__(self, keys, indptr, mask, start, vals, bit):
+        self.keys, self.indptr, self.mask, self.start, self.vals, self.bit = keys, indptr, mask, start, vals, bit
+        self.asked = {}  # a tuple of keys -> their order by bit, words and bits (``into_by_cell``)
+
+
+def _by_cell(z, matrices):
+    """Sparse matrices of one zone system ([(ascending int32 cell keys, float32 values)], in the order of their
+    bits) by cell: (the union of their cells, ascending; each cell's bit mask, a uint64 word per 64 matrices; each
+    cell's first value's place, with the total at the end; the values, cell by cell in the matrices' order)."""
+    mark = np.zeros(z * z, dtype=np.bool_)
+    for keys, _vals in matrices:
+        mark[keys] = True
+    union = np.flatnonzero(mark).astype(np.int32)
+    rank = np.cumsum(mark, dtype=np.int64) - 1  # a cell's place in the union
+    del mark
+    n = len(union)
+    words = max(1, (len(matrices) + 63) // 64)
+    mask = np.zeros((n, words), dtype=np.uint64)
+    count = np.zeros(n, dtype=np.int64)
+    for j, (keys, _vals) in enumerate(matrices):
+        at = rank[keys]
+        count[at] += 1  # a matrix stores a cell once
+        mask[at, j >> 6] |= np.uint64(1) << np.uint64(j & 63)
+    start = np.zeros(n + 1, dtype=np.int64)
+    np.cumsum(count, out=start[1:])
+    del count
+    vals = np.empty(int(start[-1]), dtype=np.float32)
+    cursor = start[:-1].copy()
+    for keys, values in matrices:  # in the bits' order: a cell's values come in the order of its bits
+        at = rank[keys]
+        vals[cursor[at]] = values
+        cursor[at] += 1
+    if not np.array_equal(cursor, start[1:]):
+        raise ValueError("by cell: a stored cell was lost")
+    return union, mask, start, vals
+
+
+def _by_cell_check(matrices, keys, mask, start, vals):
+    """Every matrix read back from the cells (``_by_cell``'s arrays): the cells whose mask has its bit are its cell
+    keys, and their values at the places the bits give are its float32 bits.  Raises where one is not."""
+    cursor = start[:-1].copy()
+    for j, (own_keys, own_vals) in enumerate(matrices):
+        has = ((mask[:, j >> 6] >> np.uint64(j & 63)) & np.uint64(1)).astype(np.bool_)
+        if not np.array_equal(keys[has], own_keys):
+            raise ValueError(f"by cell: matrix {j} does not come back with its cells")
+        at = cursor[has]
+        if not np.array_equal(vals[at].view(np.int32), np.asarray(own_vals).view(np.int32)):
+            raise ValueError(f"by cell: matrix {j} does not come back with its values")
+        cursor[has] = at + 1
+    if not np.array_equal(cursor, start[1:]):
+        raise ValueError("by cell: values that belong to no matrix")
+
+
+_ONE = np.uint64(1)
+_B1, _B2, _B4 = np.uint64(0x5555555555555555), np.uint64(0x3333333333333333), np.uint64(0x0F0F0F0F0F0F0F0F)
+_B8, _S1, _S2, _S4, _S56 = np.uint64(0x0101010101010101), np.uint64(1), np.uint64(2), np.uint64(4), np.uint64(56)
+
+
+@numba.njit(cache=True, nogil=True, inline="always")
+def _bits_set(x):
+    """The number of bits set in a uint64 (integer arithmetic)."""
+    x = x - ((x >> _S1) & _B1)
+    x = (x & _B2) + ((x >> _S2) & _B2)
+    x = (x + (x >> _S4)) & _B4
+    return np.int64((x * _B8) >> _S56)
+
+
+@numba.njit(cache=True, nogil=True)
+def _cells_into(keys, indptr, mask, start, vals, z, cells, at, word, bit, rows, out):
+    """out[rows[j], at[i]] = the value of cell ``cells[i]`` (row * z + column) in the matrix of bit ``bit[j]`` of
+    word ``word[j]`` (the matrices asked, in the order of their bits; ``ByCell``): a binary search for the cell
+    among its row's cells of the union, then for each matrix asked a bit test and, where the bit is set, the count
+    of the bits below it -- the value's place among the cell's values.  A cell equal to the one before takes its
+    values; a cell that is not in the union leaves ``out`` as it is, a matrix that does not store a cell of the
+    union gets +0.0."""
+    n = rows.shape[0]
+    buf = np.zeros(n, dtype=np.float32)
+    prev = -1
+    found = False
+    for i in range(cells.shape[0]):
+        k = cells[i]
+        if k != prev:
+            prev = k
+            r = k // z
+            lo = indptr[r]
+            end = indptr[r + 1]
+            hi = end
+            while lo < hi:
+                mid = (lo + hi) >> 1
+                if keys[mid] < k:
+                    lo = mid + 1
+                else:
+                    hi = mid
+            found = lo < end and keys[lo] == k
+            if found:
+                base = start[lo]
+                done = 0
+                below = 0  # the bits set in the words before word ``done``
+                for j in range(n):
+                    w = word[j]
+                    while done < w:
+                        below += _bits_set(mask[lo, done])
+                        done += 1
+                    m = mask[lo, w]
+                    b = bit[j]
+                    if (m >> b) & _ONE:
+                        buf[j] = vals[base + below + _bits_set(m & ((_ONE << b) - _ONE))]
+                    else:
+                        buf[j] = 0.0
+        if found:
+            t = at[i]
+            for j in range(n):
+                out[rows[j], t] = buf[j]
+
 
 @numba.njit(cache=True, nogil=True)
 def _sparse_into(keys, vals, indptr, z, cells, at, out):
@@ -311,6 +550,9 @@ class SkimDict:
             out[idx] = self.store.cells(name, rows[idx], cols[idx], None if plans is None else plans.get(label))
         return self._out(out)
 
+    def memo_key(self):
+        return (type(self).__name__, self.store.memo_key())
+
     def wrap(self, orig_key, dest_key):
         return SkimWrapper(self, orig_key, dest_key)
 
@@ -351,6 +593,14 @@ class SkimWrapper:
     def __init__(self, skim_dict, orig_key, dest_key):
         self.skim_dict, self.orig_key, self.dest_key = skim_dict, orig_key, dest_key
         self.df = None
+
+    def memo_key(self):
+        """The wrapper as an input of a kept result (``memo``): its skims and its key columns."""
+        return (self.skim_dict.memo_key(), self.orig_key, self.dest_key)
+
+    def memo_columns(self):
+        """The columns of the rows the wrapper reads by itself."""
+        return (self.orig_key, self.dest_key)
 
     def set_df(self, df, shared=None):
         for k in (self.orig_key, self.dest_key):
@@ -394,6 +644,12 @@ class Skim3dWrapper:
         self.skim_dict = skim_dict
         self.orig_key, self.dest_key, self.dim3_key = orig_key, dest_key, dim3_key
         self.df = None
+
+    def memo_key(self):
+        return (self.skim_dict.memo_key(), self.orig_key, self.dest_key, self.dim3_key)
+
+    def memo_columns(self):
+        return (self.orig_key, self.dest_key, self.dim3_key)
 
     def set_df(self, df, shared=None):
         for k in (self.orig_key, self.dest_key, self.dim3_key):

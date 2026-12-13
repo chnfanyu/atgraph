@@ -1,6 +1,7 @@
 # Performance and hardware
 
-Every time on this page was measured on one machine, with the system clock, with nothing else running:
+Every time on this page was measured on one machine, with the system clock, with nothing else running (except
+the paragraph headed *On a larger machine*):
 
 > {{ hardware }}
 
@@ -20,6 +21,15 @@ The full region: {{ full_households }} households, {{ full_zones }} zones, {{ fu
 | `stage2` | {{ full_stage2_time }} | and trip timing |
 | `stage3` | {{ full_stage3_time }} | and the last stop of each tour leg |
 | `stage4` | {{ full_stage4_time }}, with {{ full_stage4_workers }} worker processes | and the first stop of each leg with two stops |
+| `stage5` | {{ full_stage5_time }}, with {{ full_worlds_shards }} shards | as `stage4`, and the mode of every tour and subtour |
+| `stage6` | {{ full_stage6_time }}, with {{ full_worlds_shards }} shards | as `stage3`, and the modes and the stop frequency of every tour |
+
+**On a larger machine** ({{ server_hardware }}), with {{ server_workers }} worker processes and the same
+{{ full_worlds_shards }} shards, the full region's `stage5` took {{ server_stage5_time }} and its `stage6`
+{{ server_stage6_time }}, with about {{ server_stage5_worker_memory }} and {{ server_stage6_worker_memory }} of memory
+in use per worker at the peak (the whole machine's memory in use, sampled every 30 seconds, divided by its
+workers). Every cell of their tables matches this machine's to a relative difference of {{ server_diff }} at most,
+with zeros and missing values in the same places: more workers change the time and the memory, not the result.
 
 Fulton County, every eighth household: {{ fulton_subset_households }} households, {{ fulton_zones }} zones,
 8 shards, 8 worker processes, shadow pricing on.
@@ -31,6 +41,8 @@ Fulton County, every eighth household: {{ fulton_subset_households }} households
 | `stage2` | {{ fulton_stage2_time }} | {{ fulton_stage2_memory }} |
 | `stage3` | {{ fulton_stage3_time }} | {{ fulton_stage3_memory }} |
 | `stage4` | {{ fulton_stage4_time }} | {{ fulton_stage4_memory }} |
+| `stage5` | {{ fulton_stage5_time }} | {{ fulton_stage5_memory }} |
+| `stage6` | {{ fulton_stage6_time }} | {{ fulton_stage6_memory }} |
 
 A run with a level does not run the steps behind the boundary as simulation, so `stage1` costs about what the
 simulation costs. The deeper levels add the work of integrating: every stop a level integrates over multiplies

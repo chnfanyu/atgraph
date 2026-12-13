@@ -9,7 +9,7 @@ $ atgraph run -c CONFIGS [-c MORE ...] -d DATA -o OUTPUT [--expect LEVEL]
 | `-c DIR` | A configuration directory. Repeat it to layer several; the first has precedence, as in ActivitySim. |
 | `-d DIR` | The data directory: the input tables and the skim files. |
 | `-o DIR` | The output directory. It is created, and must be empty unless `--resume` is given. |
-| `--expect` | `off`, `stage1`, `stage2`, `stage3` (the default) or `stage4`. See [](expectation-levels.md). |
+| `--expect` | `off`, `stage1`, `stage2`, `stage3` (the default), `stage4`, `stage5` or `stage6`. See [](expectation-levels.md). |
 | `--workers N` | Worker processes. Default: half the logical CPUs. Changes speed, never a result. |
 | `--shards N` | Shards of the household list. Default: about 6,600 households each. |
 | `--seed N` | The base seed. Default: the settings' `rng_base_seed`. |

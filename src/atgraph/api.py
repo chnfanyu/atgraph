@@ -162,6 +162,7 @@ def run(
     cpus=None,
     keep_states=False,
     resume=False,
+    plain=False,
     quiet=False,
 ):
     """Run a model, as ``atgraph run`` does, and return the finished ``Run``.
@@ -180,6 +181,7 @@ def run(
         cpus=_cpus(cpus),
         keep_states=keep_states,
         resume=resume,
+        plain=plain,
     )
     status, _, error = _call(arguments, quiet)
     if status != 0:

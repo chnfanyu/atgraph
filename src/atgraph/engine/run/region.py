@@ -55,6 +55,7 @@ import pandas as pd
 
 from .. import config as _cfg
 from .. import skims as _skims
+from ..compiled import rows as _compiled_rows
 from ..steps import stop_frequency as _m24
 from . import merge as M
 from . import state as S
@@ -90,6 +91,7 @@ _W = {}
 
 def _init_worker(plan, precomputed, use_shadow_pricing, hooks=None):
     _W["plan"] = plan
+    _compiled_rows.set_cache(Path(plan["skims"]).parent / "compiled")  # the generated kernels, beside the skim store
     _W["hooks"] = hooks or {}
     _W["ctx"] = T.Context(
         configs=tuple(plan["configs"]),

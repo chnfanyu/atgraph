@@ -43,7 +43,7 @@ the inputs by SHA-256, the environment and the times. `WORK/reports/` holds the 
 |---|---|
 | `-c`, `-d` | The model, as for `atgraph run`. |
 | `-w DIR` | The working directory. Everything is written there; an interrupted verification continues there. |
-| `--levels LIST` | The levels to verify, for example `stage1,stage3`. Default: all four. |
+| `--levels LIST` | The levels to verify, for example `stage1,stage3`. Default: `stage1` to `stage4`; `stage5` and `stage6` when named (their second computation runs every world one at a time and takes many times as long). |
 | `--activitysim` | Also run ActivitySim 1.5.1 and compare. Needs ActivitySim 1.5.1: `pip install activitysim==1.5.1`. |
 | `--reference DIR` | Compare with this ActivitySim output directory instead of running ActivitySim. |
 | `--skip-boundary` | Leave out the check of the boundary's placeholders. |

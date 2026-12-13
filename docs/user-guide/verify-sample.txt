@@ -1,14 +1,14 @@
 $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work --activitysim --workers 4
-ATGraph 0.1.0.dev0
+ATGraph 0.1.0
 
-  simulation: every step drawn ................................. 0:26
-  second computation, on the simulation's states ............... 2:56
-  stage1: the run and its comparison ........................... 0:28
-  stage2: the run and its comparison ........................... 0:41
-  stage3: the run and its comparison ........................... 0:59
-  stage4: the run and its comparison ........................... 1:23
-  ActivitySim 1.5.1: the reference run ......................... 6:16
-  comparisons .................................................. 7:18
+  simulation: every step drawn ................................. 0:35
+  second computation, on the simulation's states ............... 0:54
+  stage1: the run and its comparison ........................... 0:37
+  stage2: the run and its comparison ........................... 0:48
+  stage3: the run and its comparison ........................... 0:41
+  stage4: the run and its comparison ........................... 0:45
+  ActivitySim 1.5.1: the reference run ......................... 5:52
+  comparisons .................................................. 2:37
 
   check                                                                result
   simulation = ActivitySim 1.5.1   8 tables, 70 matrices               every choice equal (221 float cells differ, at most 5.3e-15)   PASS
@@ -18,9 +18,9 @@ ATGraph 0.1.0.dev0
   stage2   before the boundary = simulation                            identical                                                      PASS
            expected matrices = second computation                      max diff 9.3e-15                                               PASS
   stage3   before the boundary = simulation                            identical                                                      PASS
-           expected matrices = second computation                      max diff 1.8e-15                                               PASS
+           expected matrices = second computation                      max diff 9.7e-16                                               PASS
   stage4   before the boundary = simulation                            identical                                                      PASS
-           expected matrices = second computation                      max diff 2.2e-15                                               PASS
+           expected matrices = second computation                      max diff 8.9e-16                                               PASS
   drawn choices through the expectation code = simulation              max diff 5.9e-12                                               PASS
   nothing behind a boundary is read (placeholders changed)             identical                                                      PASS
   controls: 7 planted differences                                      every one caught                                               PASS

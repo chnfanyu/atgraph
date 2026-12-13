@@ -30,7 +30,7 @@ Two properties follow.
 ```text
  ... stop frequency | trip purpose | trip destination | purpose and destination (retries)
                                                                 |
-     stage2, stage3, stage4:  boundary here --------------------+
+     stage2 to stage6:        boundary here --------------------+
                                                                 |
      trip scheduling | trip departure | trip mode choice | parking location | write trip matrices
                                     |
@@ -43,10 +43,20 @@ Two properties follow.
 | `stage2` | trip scheduling, trip departure, trip mode choice, parking location | |
 | `stage3` | the same | the destination of the last stop of each tour leg |
 | `stage4` | the same | and of the first stop of each leg with two stops |
+| `stage5` | the same | as `stage4`, and the mode of every tour and of every at-work subtour, by worlds |
+| `stage6` | the same | as `stage3`, and the mode of every tour and subtour and the stop frequency of every tour, by worlds |
 
 `stage3` and `stage4` keep the boundary of `stage2` and reach back across it for one decision each: a stop's
 destination was drawn in front of the boundary, and the level replaces that draw by the distribution it was drawn
 from.
+
+`stage5` and `stage6` keep the same boundary and reach further back, to choices that decide what the trips are:
+the mode of every tour (step 19) and of every at-work subtour (step 23), and at `stage6` the number of stops on
+each leg (step 24). The steps between those choices and the boundary run again in *worlds*, one for each value of
+the choices, and each tour's tables are weighted by the probability of the value its world gave it. Their quantity
+is the expectation over those choices given every other random number of the run, with a boundary level inside
+each world: `stage4`'s at `stage5`, `stage3`'s at `stage6`. [](worlds.md) has the method, its checks and what it
+assumes about the model.
 
 ## How the expectation is computed
 

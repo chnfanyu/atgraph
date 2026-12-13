@@ -25,10 +25,10 @@ another meaning without a new format name.
 
 | Key | Content |
 |---|---|
-| `level` | `"off"` or `"stage1"` .. `"stage4"` |
+| `level` | `"off"` or `"stage1"` .. `"stage6"` |
 | `integrated` | what was computed as probabilities, in words; empty for `off` |
 | `simulated_through` | the last step that was simulated |
-| `integrated_stops` | the stops integrated over (`stage3`, `stage4`) |
+| `integrated_stops` | the stops integrated over at `stage3` and `stage4`; 0 at the other levels (`stage5` and `stage6` integrate stops inside each of their worlds) |
 | `tables`, `cells` | the number of expected tables that have cells, and the number of their cells (the origin-destination pairs that received a term) |
 | `expected_total` | the sum of all expected tables, before the division by the sample rate |
 
@@ -50,6 +50,7 @@ Two runs with equal `inputs`, `command.seed` and `command.shards` are runs of th
 | `packages` | the versions of the numerical libraries |
 | `platform`, `libc`, `processor`, `logical_cpus` | the machine, without its name |
 | `numerical_settings` | the settings in force: threads, processor features, hash seed |
+| `faster_paths` | which of the faster ways of computing the same numbers were on: `compile`, `batch`, `share` (all on unless `--plain`) |
 | `verified_environment` | whether the versions are those the results were verified with |
 
 ## Matrix files

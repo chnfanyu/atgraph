@@ -19,7 +19,21 @@ from conftest import WORKERS
 pytestmark = pytest.mark.e2e
 
 # Every level has its fingerprints: a change to one level must not pass unseen because another is unchanged.
-LEVELS = ["off", "stage1", "stage2", "stage3", "stage4"]
+# stage5 and stage6 take every mode of every tour in turn and run far longer than the other levels: their runs are
+# made when ATGRAPH_E2E_WORLDS=1 (a release's checks set it) and skipped otherwise.
+WORLDS = pytest.mark.skipif(
+    os.environ.get("ATGRAPH_E2E_WORLDS") != "1",
+    reason="stage5 and stage6 run far longer than the other levels: set ATGRAPH_E2E_WORLDS=1 to run them",
+)
+LEVELS = [
+    "off",
+    "stage1",
+    "stage2",
+    "stage3",
+    "stage4",
+    pytest.param("stage5", marks=WORLDS),
+    pytest.param("stage6", marks=WORLDS),
+]
 
 
 def manifest_of(output):
@@ -148,6 +162,23 @@ def test_a_run_that_loses_a_worker_says_so_and_can_be_continued(run, example, tm
     again = subprocess.run(command("--workers", "1", "--resume"), capture_output=True, text=True)
     assert again.returncode == 0, again.stderr[-3000:]
     assert manifest_of(output)["outputs"] == manifest_of(run("off"))["outputs"]
+
+
+def test_the_plain_code_alone_writes_the_same_files(run, example, tmp_path):
+    """``--plain``, every faster twin off: the files of the run with them on, and each manifest says which it was."""
+    from conftest import atgraph
+
+    fast = manifest_of(run("stage4"))
+    output = tmp_path / "plain"
+    model = ["-c", example / "overlay", "-c", example / "configs", "-d", example / "data"]
+    options = ["--expect", "stage4", "--workers", WORKERS, "--cache-dir", run("stage4").parent / "skims"]
+    done = atgraph("run", *model, "-o", output, *options, "--plain")
+    assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-4000:]
+    plain = manifest_of(output)
+    assert set(fast["environment"]["faster_paths"].values()) == {True}
+    assert set(plain["environment"]["faster_paths"].values()) == {False}
+    assert _content(plain["outputs"]) == _content(fast["outputs"])
+    assert plain["expectation"] == fast["expectation"]
 
 
 def test_another_plan_makes_the_same_choices(run):

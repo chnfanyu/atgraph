@@ -35,7 +35,8 @@ from pathlib import Path
 
 from . import manifest as _manifest
 
-LEVELS = ("off", "stage1", "stage2", "stage3", "stage4")
+LEVELS = ("off", "stage1", "stage2", "stage3", "stage4", "stage5", "stage6")
+WORLD_LEVELS = ("stage5", "stage6")  # the levels that weigh every tour mode (and stop frequency) by worlds
 DEFAULT_LEVEL = "stage3"
 HOUSEHOLDS_PER_SHARD = 6637
 WORK = "atgraph"
@@ -60,12 +61,34 @@ INTEGRATED = {
         "the last stop of each tour leg",
         "the first stop of each leg with two stops",
     ),
+    "stage5": (
+        "tour mode choice",
+        "at-work subtour mode choice",
+        "trip scheduling",
+        "trip departure",
+        "trip mode choice",
+        "parking location",
+        "the last stop of each tour leg",
+        "the first stop of each leg with two stops",
+    ),
+    "stage6": (  # the first stop of a leg with two stops stays as drawn (stage 3's law in every world)
+        "tour mode choice",
+        "at-work subtour mode choice",
+        "stop frequency",
+        "trip scheduling",
+        "trip departure",
+        "trip mode choice",
+        "parking location",
+        "the last stop of each tour leg",
+    ),
 }
 BOUNDARY = {
     "stage1": "trip_departure_choice",
     "stage2": "trip_purpose_and_destination",
     "stage3": "trip_purpose_and_destination",
     "stage4": "trip_purpose_and_destination",
+    "stage5": "trip_purpose_and_destination",
+    "stage6": "trip_purpose_and_destination",
 }
 
 
@@ -82,6 +105,16 @@ def stages(expect):
         middle = [
             (("b",), "stops and trip destinations"),
             (("c",), "trip scheduling and departure; expectation behind them"),
+        ]
+    elif expect == "stage5":
+        middle = [
+            (("b",), "stops and trip destinations"),
+            (("worlds",), "every tour mode, with steps 20-27 again and the expectation behind them"),
+        ]
+    elif expect == "stage6":
+        middle = [
+            (("b",), "stops and trip destinations"),
+            (("worlds",), "every tour mode and stop frequency, with steps 20-27 again and the expectation behind them"),
         ]
     else:
         middle = [(("b",), "stops and trip destinations; expectation behind them")]
@@ -164,23 +197,40 @@ def execute(
     resume=False,
     log=print,
     trip_scheduling_chunks=None,
+    plain=False,
+    passes=False,
 ):
     """Run the model of ``configs`` on ``data`` into ``output``; returns the manifest written there.
 
     ``trip_scheduling_chunks`` is for one purpose only, the comparison with an ActivitySim run that was made with
     chunking: the tour ids of each chunk its trip scheduling step took before its last one.  ATGraph's own rule is
-    one chunk (ActivitySim's with chunking disabled), and the command line offers nothing else."""
+    one chunk (ActivitySim's with chunking disabled), and the command line offers nothing else.
+
+    ``plain``: the plain code alone, none of its faster twins (``atgraph.engine.speed``): the same numbers,
+    slower.
+
+    ``passes`` (stage5 and stage6 only): the worlds computed one pass at a time, with the level's checks on every
+    shard, instead of the fast run's grouping (``atgraph.expect.stage5``, ``atgraph.expect.stage6``): the same tables
+    within 1e-9, slower.  It is the verification's second computation of these levels."""
     from . import model_report as _report
+    from .engine import speed as _speed
+
+    if plain:
+        _speed.switch("off")  # this process and, through the environment, the workers it starts
     from .engine import config as _config
     from .engine.run import plan as _plan
     from .engine.run import region as _region
     from .engine.run import steps as _steps
     from .engine.run import workers as _workers
     from .expect import level as _level
+    from .expect import stage5 as _stage5
+    from .expect import stage6 as _stage6
     from .expect import support as _support
 
     if expect not in LEVELS:
         raise RunError(f"--expect must be one of {', '.join(LEVELS)}, not {expect!r}")
+    if passes and expect not in WORLD_LEVELS:
+        raise RunError(f"passes are a way to compute {' and '.join(WORLD_LEVELS)}, not {expect}")
     configs = [str(Path(c).resolve()) for c in configs]
     data = str(Path(data).resolve())
     for directory in (*configs, data):
@@ -247,13 +297,41 @@ def execute(
         )
         for line in _describe(expect, models):
             log(line)
+        if passes:
+            log("arrangement  the worlds one pass at a time, with the level's checks on every shard")
         log(f"workers      {worker_count}")
+        if _speed.on("compile") and not any((store.parent / "compiled").glob("rows_*.py")):
+            log("kernels      compiling the model's loops as the run reaches them (once; later runs load them)")
         log("")
         if expect == "off":
             record = _region.Run(plan, work, worker_count, list(cpus or []), log=log, output=output).run()
             level_record = None
             if record.get("status") != "COMPLETED":
                 raise RunError(f"the run ended with status {record.get('status')}")
+        elif expect == "stage5":
+            level_record = _stage5.run(
+                plan,
+                work,
+                workers=worker_count,
+                cpus=list(cpus or []),
+                log=log,
+                output=output,
+                checks=passes,
+                fast=not passes,
+            )
+            record = json.loads((work / "RUN.json").read_text())
+        elif expect == "stage6":
+            level_record = _stage6.run(
+                plan,
+                work,
+                workers=worker_count,
+                cpus=list(cpus or []),
+                log=log,
+                output=output,
+                checks=passes,
+                fast=not passes,
+            )
+            record = json.loads((work / "RUN.json").read_text())
         else:
             level_record = _level.run(
                 plan, work, expect, workers=worker_count, cpus=list(cpus or []), log=log, output=output
@@ -274,6 +352,7 @@ def execute(
                 "shards": shard_count,
                 "seed": int(plan["seed"]),
                 **({"trip_scheduling_chunks": summary["trip_scheduling_chunks"]} if trip_scheduling_chunks else {}),
+                **({"passes": True} if passes else {}),
             },
             model={
                 "steps": list(models),
@@ -331,12 +410,32 @@ def remove_states(work):
     shutil.rmtree(work / "expect" / "region", ignore_errors=True)
     for path in (work / "expect" / "shards").glob("*/*.np[yz]"):
         path.unlink()
+    shards = work / "expect" / "shards"
+    for directory in [*shards.glob("*/worlds"), *shards.glob("*/pre19"), *shards.glob("*/tasks")]:
+        shutil.rmtree(directory, ignore_errors=True)
 
 
 def _describe(expect, models):
     """The lines that say what the level does, for the run's header."""
     if expect == "off":
         return ["expectation  off: every step is simulated"]
+    if expect == "stage5":
+        text = (
+            "stage5: every tour takes each of its modes in turn (#19, and #23 for the at-work subtours), weighted by "
+            f"its probability; in each, steps 20-{models.index(BOUNDARY[expect]) + 1} run again, and behind them "
+            "these are computed as probabilities: " + ", ".join(INTEGRATED[expect][2:])
+        )
+        lines = textwrap.wrap(text, 84)
+        return ["expectation  " + lines[0]] + [" " * 13 + line for line in lines[1:]]
+    if expect == "stage6":
+        text = (
+            "stage6: every tour takes each of its modes in turn (#19, and #23 for the at-work subtours) and each of "
+            "its stop frequencies (#24), weighted by their probabilities; in each, steps 20-"
+            f"{models.index(BOUNDARY[expect]) + 1} run again, and behind them these are computed as probabilities: "
+            + ", ".join(INTEGRATED[expect][3:])
+        )
+        lines = textwrap.wrap(text, 84)
+        return ["expectation  " + lines[0]] + [" " * 13 + line for line in lines[1:]]
     through = models.index(BOUNDARY[expect]) + 1
     text = (
         f"{expect}: steps 1-{through} are simulated once; behind them these are computed as probabilities, "

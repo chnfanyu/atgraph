@@ -22,11 +22,21 @@ import pandas as pd
 from . import logit as _logit
 
 _IDENTIFIER = r"[a-zA-Z_][a-zA-Z0-9_]*"
+_NAMES = {}  # a spec's identifiers by its expressions: they depend on nothing else, and a step asks for them often
+
+
+def _spec_names(spec):
+    key = (tuple(spec.index), tuple(spec["Expression"]) if "Expression" in spec.columns else None)
+    names = _NAMES.get(key)
+    if names is None:
+        found = spec.reset_index()["Expression"].apply(lambda x: re.findall(_IDENTIFIER, x)).sum()
+        names = _NAMES[key] = frozenset(found)
+    return names
 
 
 # Adapted from ActivitySim 1.5.1: activitysim/core/util.py (BSD-3-Clause).
 def drop_unused_columns(choosers, spec, locals_d, additional_columns=None):
-    names = set(spec.reset_index()["Expression"].apply(lambda x: re.findall(_IDENTIFIER, x)).sum())
+    names = set(_spec_names(spec))
     names |= set(additional_columns or [])
     if locals_d:
         names.add(locals_d.get("orig_col_name", None))

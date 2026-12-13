@@ -14,7 +14,8 @@ The rows of one (pos, k) share s and the destination options, so their sum is s 
 the rows of w * oq, a distribution over origin zones: one block per (pos, k) instead of one per row.  A zero term
 still makes its cell.  The cells come from a hash of (table, origin, destination) in numba; each cell's terms are
 added in (pos, k) order, the rows of a block in their input order, so equal rows in equal order give equal bits (the
-degenerate checks).
+degenerate checks).  The faster twin (``cell_pairs``) looks a block's pair of zones up once for all its auto modes;
+a cell's terms and their order are the same.
 
 Zones are positions here: a zone's place in the land use (``Shard.zones``, the order of the matrices #34 writes),
 whatever its id; the tables' origins and destinations are those positions.
@@ -25,7 +26,31 @@ from __future__ import annotations
 import numba as nb
 import numpy as np
 
+from atgraph.engine import speed
 
+
+def _kept_zone_positions():
+    """``zone_positions`` kept by the identity of its two arrays: a shard's trips' origins,
+    destinations and parking zones are looked up again for every batch of tours of a pass, the same arrays of the same
+    shard.  The arrays are held while kept, so an identity is never reused while it is a key; at most three pairs (a
+    pass's origins, destinations and parking zones), a fourth empties the store."""
+    kept = {}
+
+    def zone_positions_kept(zones, ids):
+        key = (id(zones), id(ids))
+        hit = kept.get(key)
+        if hit is not None and hit[0] is zones and hit[1] is ids:
+            return hit[2]
+        pos = zone_positions.plain(zones, ids)
+        if len(kept) >= 3:
+            kept.clear()
+        kept[key] = (zones, ids, pos)
+        return pos
+
+    return zone_positions_kept
+
+
+@speed.faster("share", _kept_zone_positions)
 def zone_positions(zones, ids):
     """Each zone id's position in ``zones`` (the land use's ids, in its order)."""
     zones = np.asarray(zones, dtype=np.int64)
@@ -73,9 +98,10 @@ def _accumulate(
     cap_bits,
 ):
     """Every table's cells: key = (col * n_tab_periods + p) * z * z + o * z + d, with ``origin``, ``dest`` and
-    ``park_zone`` zone positions (0 .. z - 1).  Returns the hash (keys, sums, used), the number of cells (-1: the hash
-    is full, call again larger) and the count of non-finite probabilities met (#30 at a reachable period, or a carried
-    predecessor's)."""
+    ``park_zone`` zone positions (0 .. z - 1).  Returns the hash (keys, sums, used), the number of cells (-1: a new
+    cell would take the hash past half full, call again larger -- tested before every new cell, so a slot is always
+    free for the probing to end at) and the count of non-finite probabilities met (#30 at a reachable period, or a
+    carried predecessor's)."""
     cap = np.int64(1) << cap_bits
     mask = cap - 1
     shift = 64 - cap_bits
@@ -172,6 +198,8 @@ def _accumulate(
                                 key = orow + park_zone[t]
                                 h = _slot(keys, used, key, shift, mask)
                                 if not used[h]:
+                                    if (nused + 1) * 2 > cap:
+                                        return keys, vals, used, -1, bad
                                     used[h] = True
                                     keys[h] = key
                                     nused += 1
@@ -180,6 +208,8 @@ def _accumulate(
                             key = orow + dest[p]
                             h = _slot(keys, used, key, shift, mask)
                             if not used[h]:
+                                if (nused + 1) * 2 > cap:
+                                    return keys, vals, used, -1, bad
                                 used[h] = True
                                 keys[h] = key
                                 nused += 1
@@ -188,31 +218,104 @@ def _accumulate(
                     key = base + np.int64(o_trip) * z + dest[p]
                     h = _slot(keys, used, key, shift, mask)
                     if not used[h]:
+                        if (nused + 1) * 2 > cap:
+                            return keys, vals, used, -1, bad
                         used[h] = True
                         keys[h] = key
                         nused += 1
                     vals[h] += s * wsum
-            if nused * 2 > cap:
-                return keys, vals, used, -1, bad
     return keys, vals, used, nused, bad
 
 
-def tables(sh, leaf, rows, skim_labels=("EA", "AM", "MD", "PM", "EV"), cap_bits=25):
+_LAST_CELLS = [0]  # the last table's cell count in this process (the next hash's first size)
+
+
+def _by_pair():
+    from . import cell_pairs
+
+    return cell_pairs.cells
+
+
+@speed.faster("batch", _by_pair)
+def _cells(
+    order,
+    starts,
+    pos,
+    prev,
+    jj,
+    kk,
+    w,
+    P30,
+    origin,
+    dest,
+    part,
+    has_park,
+    park_ptr,
+    park_zone,
+    park_p,
+    is_auto,
+    in_matrix,
+    occ,
+    covers,
+    z,
+    cap_bits=None,
+):
+    """Every table's cells in the order of their keys: (keys, sums, the count of non-finite probabilities met) --
+    the kernel's hash (``_accumulate``), its cells in use, sorted.  ``cap_bits``: the hash starts with
+    2 ** cap_bits slots (the tests'); else it is sized to the cells (2.5 times the process's last count, a
+    first call 2^22).  A hash that a new cell would take past half full is filled again from the start with twice
+    the slots.  The cells, their sums and their order do not depend on the size."""
+    if cap_bits is None:
+        last = _LAST_CELLS[0]
+        cap_bits = max(18, int(2.5 * last).bit_length()) if last else 22
+    while True:
+        keys, vals, used, nused, bad = _accumulate(
+            order, starts, pos, prev, jj, kk, w, P30, origin, dest, part, has_park, park_ptr, park_zone, park_p,
+            is_auto, in_matrix, occ, covers, z, int(cap_bits),
+        )  # fmt: skip
+        if nused >= 0:
+            break
+        cap_bits += 1
+    _LAST_CELLS[0] = int(nused)
+    k, v = keys[used], vals[used]
+    o = np.argsort(k)
+    return k[o], v[o], bad
+
+
+def _compiled_stable_order():
+    from . import tour_rows
+
+    return tour_rows.stable_order
+
+
+@speed.faster("compile", _compiled_stable_order)
+def _stable_order(key):
+    """The rows' order by ``key`` (int64), equal keys in their input order: ``np.argsort(key, kind="stable")``."""
+    return np.argsort(key, kind="stable").astype(np.int64)
+
+
+def tables(sh, leaf, rows, skim_labels=("EA", "AM", "MD", "PM", "EV"), cap_bits=None, tour_weights=None):
     """{table name: (o, d, v)} (zone positions in ``sh.zones``, before #34's division by the sample rate) of expansion
     rows (pos, prev, j, k, w); tables in #30's mode order, then the leaf's periods; a table without cells is left
-    out."""
+    out.  ``tour_weights`` (Stage 5, a world's tables): a weight for every tour id of ``sh.tour``, by which each row
+    of the tour's trips is multiplied."""
     pos, prev, jj, kk, w = (np.asarray(x) for x in rows)
     pos = pos.astype(np.int64)
     prev = prev.astype(np.int64)
     jj = jj.astype(np.int64)
     kk = kk.astype(np.int64)
     w = w.astype(np.float64)
+    if tour_weights is not None:
+        by_position = tour_weights.reindex(np.asarray(sh.tour, dtype=np.int64)).to_numpy(np.float64)
+        if np.isnan(by_position).any():
+            raise ValueError("a trip of a tour that has no weight in the world")
+        w = w * by_position[pos]
     carry = jj >= 0
     npark = np.diff(sh.park_ptr)
     if carry.any() and not (npark[prev[carry]] > 0).all():
         raise AssertionError("a row carries parking from a predecessor without parking options")
     key = pos * len(skim_labels) + kk
-    order = np.argsort(key, kind="stable").astype(np.int64)
+    order = _stable_order(key)
     ks = key[order]
     starts = np.r_[0, np.flatnonzero(ks[1:] != ks[:-1]) + 1, len(ks)].astype(np.int64)
     alts = list(sh.alternatives)
@@ -225,38 +328,12 @@ def tables(sh, leaf, rows, skim_labels=("EA", "AM", "MD", "PM", "EV"), cap_bits=
         raise ValueError("the shard names no zones (the land use's ids, in its order)")
     z = len(sh.zones)
     origin, dest, park = (zone_positions(sh.zones, x) for x in (sh.origin, sh.dest, sh.park_zone))
-    while True:
-        keys, vals, used, nused, bad = _accumulate(
-            order,
-            starts,
-            pos,
-            prev,
-            jj,
-            kk,
-            w,
-            sh.P30,
-            origin,
-            dest,
-            part,
-            sh.has_park,
-            sh.park_ptr,
-            park,
-            sh.park_p,
-            is_auto,
-            in_matrix,
-            occ,
-            covers,
-            z,
-            cap_bits,
-        )
-        if nused >= 0:
-            break
-        cap_bits += 1
+    k_, v_, bad = _cells(
+        order, starts, pos, prev, jj, kk, w, sh.P30, origin, dest, part, sh.has_park, sh.park_ptr, park, sh.park_p,
+        is_auto, in_matrix, occ, covers, z, cap_bits,
+    )  # fmt: skip
     if bad:
         raise AssertionError(f"{bad} probabilities of #30 missing at a reachable period")
-    k_, v_ = keys[used], vals[used]
-    o = np.argsort(k_)
-    k_, v_ = k_[o], v_[o]
     zz = z * z
     tab = k_ // zz
     cell = k_ - tab * zz

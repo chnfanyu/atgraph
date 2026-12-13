@@ -119,16 +119,18 @@
    "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards"
   },
   "arc36_stage3_diff": {
-   "text": "1.8e-15",
+   "text": "9.7e-16",
    "what": "the same, stage3",
    "example": "arc-36",
-   "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards"
+   "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards",
+   "date": "2026-12-12"
   },
   "arc36_stage4_diff": {
-   "text": "2.2e-15",
+   "text": "8.9e-16",
    "what": "the same, stage4",
    "example": "arc-36",
-   "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards"
+   "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards",
+   "date": "2026-12-12"
   },
   "arc36_stage3_stops": {
    "text": "44,170",
@@ -143,12 +145,14 @@
   "fulton_stage3_diff": {
    "text": "3.2e-15",
    "what": "largest relative difference of an expected table cell, stage3",
-   "example": "arc-fulton"
+   "example": "arc-fulton",
+   "note": "measured in November 2026 with an earlier build; the order of some sums at stage3 and stage4 changed after it (2026-12-11), and the release's own run can give other last digits"
   },
   "fulton_stage4_diff": {
    "text": "3.8e-15",
    "what": "the same, stage4",
-   "example": "arc-fulton"
+   "example": "arc-fulton",
+   "note": "measured in November 2026 with an earlier build; the order of some sums at stage3 and stage4 changed after it (2026-12-11), and the release's own run can give other last digits"
   },
   "fulton_simulation_time": {
    "text": "45 s",
@@ -270,15 +274,15 @@
    "example": "arc-full"
   },
   "arc36_verify_time": {
-   "text": "20 min 27 s",
-   "seconds": 1227,
+   "text": "12 min 50 s",
+   "seconds": 770,
    "what": "atgraph verify --activitysim on arc-36, all four levels, the whole command, ActivitySim's run included",
    "example": "arc-36",
    "workers": 4,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-19",
-   "measured_with": "this package, 0.1.0.dev0"
+   "date": "2026-12-12",
+   "measured_with": "this package, 0.1.0"
   },
   "arc36_verify_workers": {
    "text": "4",
@@ -287,9 +291,10 @@
   },
   "arc36_verify_disk": {
    "text": "0.6 GB",
-   "bytes": 602931200,
+   "bytes": 600261251,
    "what": "size of the working directory of that verification (du: 575 MiB), ActivitySim's outputs included",
-   "example": "arc-36"
+   "example": "arc-36",
+   "date": "2026-12-12"
   },
   "arc36_activitysim_time": {
    "text": "5 min 58 s",
@@ -321,12 +326,14 @@
   "full_stage3_diff": {
    "text": "4.8e-15",
    "what": "the same, stage3",
-   "example": "arc-full"
+   "example": "arc-full",
+   "note": "measured in November 2026 with an earlier build; the order of some sums at stage3 and stage4 changed after it (2026-12-11), and the release's own run can give other last digits"
   },
   "full_stage4_diff": {
    "text": "6.1e-15",
    "what": "the same, stage4",
-   "example": "arc-full"
+   "example": "arc-full",
+   "note": "measured in November 2026 with an earlier build; the order of some sums at stage3 and stage4 changed after it (2026-12-11), and the release's own run can give other last digits"
   },
   "full_expected_cells": {
    "text": "26,189,308",
@@ -786,21 +793,22 @@
    "measured_with": "this package, 0.1.0.dev0"
   },
   "arc36_verify_plain_time": {
-   "text": "13 min 49 s",
-   "seconds": 829,
+   "text": "7 min 3 s",
+   "seconds": 423,
    "what": "atgraph verify on arc-36 without ActivitySim, all four levels: the command from its start to its end",
    "example": "arc-36",
    "workers": 4,
    "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
    "clock": "system clock",
-   "date": "2026-11-19",
-   "measured_with": "this package, 0.1.0.dev0"
+   "date": "2026-12-12",
+   "measured_with": "this package, 0.1.0"
   },
   "arc36_verify_plain_disk": {
    "text": "0.4 GB",
-   "bytes": 443547648,
+   "bytes": 441662750,
    "what": "size of the working directory of that verification (du: 423 MiB)",
-   "example": "arc-36"
+   "example": "arc-36",
+   "date": "2026-12-12"
   },
   "arc36_choices": {
    "text": "932,278",
@@ -841,7 +849,7 @@
    "value": 0.6149230298138139,
    "what": "variance between seeds of the policy's effect at stage1, as a share of the simulation's: the trips that start and that end in each zone, by mode group, each trip once",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13527,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -861,7 +869,7 @@
    "value": 0.6147895144264935,
    "what": "variance between seeds of the policy's effect at stage2, as a share of the simulation's: the trips that start and that end in each zone, by mode group, each trip once",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13527,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -881,7 +889,7 @@
    "value": 0.19201049765093142,
    "what": "variance between seeds of the policy's effect at stage3, as a share of the simulation's: the trips that start and that end in each zone, by mode group, each trip once",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13527,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -901,7 +909,7 @@
    "value": 0.1180006493361069,
    "what": "variance between seeds of the policy's effect at stage4, as a share of the simulation's: the trips that start and that end in each zone, by mode group, each trip once",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13527,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -920,7 +928,7 @@
    "text": "8",
    "what": "seeds of the Fulton comparison",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13527,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -936,10 +944,10 @@
    "date": "2026-11-19"
   },
   "fulton_policy_cells": {
-   "text": "13,527",
+   "text": "14,994",
    "what": "trip ends by zone and mode group that the policy changes in some run",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13527,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -958,7 +966,7 @@
    "text": "1.01",
    "what": "squared gaps between a level's mean and the simulated mean, summed over the trip ends, over what equal means give: the smallest of the levels",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13527,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -971,13 +979,21 @@
     8
    ],
    "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
+   "date": "2026-12-12",
+   "levels": [
+    "stage1",
+    "stage2",
+    "stage3",
+    "stage4",
+    "stage5",
+    "stage6"
+   ]
   },
   "fulton_policy_means_ratio_high": {
    "text": "1.05",
    "what": "the same: the largest of the levels",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13527,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -990,13 +1006,21 @@
     8
    ],
    "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
+   "date": "2026-12-12",
+   "levels": [
+    "stage1",
+    "stage2",
+    "stage3",
+    "stage4",
+    "stage5",
+    "stage6"
+   ]
   },
   "fulton_policy_drive_t": {
    "text": "5.7",
    "what": "the drive-alone total's gap between a level's mean and the simulated mean, in the standard errors the spread of the seeds gives: the largest of the levels",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13527,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -1009,13 +1033,21 @@
     8
    ],
    "measured_with": "this package, 0.1.0.dev0",
-   "date": "2026-11-19"
+   "date": "2026-12-12",
+   "levels": [
+    "stage1",
+    "stage2",
+    "stage3",
+    "stage4",
+    "stage5",
+    "stage6"
+   ]
   },
   "fulton_policy_more_seeds": {
    "text": "24",
    "what": "seeds of the Fulton comparison simulated and at stage1",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13749,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -1050,7 +1082,7 @@
    "text": "-1.6",
    "what": "the drive-alone total's gap between the stage1 mean and the simulated mean at those seeds (trips)",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13749,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -1085,7 +1117,7 @@
    "text": "1.4",
    "what": "its standard error (trips)",
    "example": "arc-fulton (every eighth household)",
-   "cells": 13749,
+   "cells": 14994,
    "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
    "seeds": [
     1,
@@ -1603,6 +1635,233 @@
    "kilobytes": 15078440,
    "what": "the same run while the outputs are written (the parent process alone): memory in use by the system's own count (what it reported as available just before the run, 111,781,028 kB, less the least it reported in that part of the run), sampled every 10 s",
    "example": "arc-full"
+  },
+  "full_stage5_time": {
+   "text": "3 h 29 min",
+   "seconds": 12534,
+   "what": "the package's stage5 run of the full region with shadow pricing on, from the plan to the trip matrices (its working tables saved compressed, for the disk's room)",
+   "example": "arc-full",
+   "workers": 16,
+   "shards": 640,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-29",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "full_stage6_time": {
+   "text": "10 h 20 min",
+   "seconds": 37192,
+   "what": "the package's stage6 run of the full region with shadow pricing on, from the plan to the trip matrices (its working tables saved compressed, for the disk's room)",
+   "example": "arc-full",
+   "workers": 16,
+   "shards": 640,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "date": "2026-11-28",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "full_worlds_shards": {
+   "text": "640",
+   "what": "shards of the full-region runs of stage5 and stage6",
+   "example": "arc-full"
+  },
+  "server_hardware": {
+   "text": "two AMD EPYC 7713 processors, 128 cores, 503 GiB of memory, Linux",
+   "what": "the larger machine the full region's stage5 and stage6 runs were repeated on"
+  },
+  "server_workers": {
+   "text": "120",
+   "what": "worker processes of the runs on the larger machine",
+   "example": "arc-full"
+  },
+  "server_stage5_time": {
+   "text": "1 h 5 min",
+   "seconds": 3928,
+   "what": "the package's stage5 run of the full region with shadow pricing on, from the plan to the trip matrices (its working tables saved compressed), on the larger machine; the same code, inputs and shards as full_stage5_time",
+   "example": "arc-full",
+   "workers": 120,
+   "shards": 640,
+   "hardware": "two AMD EPYC 7713 processors, 128 cores, 503 GiB of memory, Linux",
+   "clock": "system clock",
+   "date": "2026-11-30",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "server_stage6_time": {
+   "text": "2 h 36 min",
+   "seconds": 9352,
+   "what": "the package's stage6 run of the full region with shadow pricing on, from the plan to the trip matrices (its working tables saved compressed), on the larger machine; the same code, inputs and shards as full_stage6_time",
+   "example": "arc-full",
+   "workers": 120,
+   "shards": 640,
+   "hardware": "two AMD EPYC 7713 processors, 128 cores, 503 GiB of memory, Linux",
+   "clock": "system clock",
+   "date": "2026-11-30",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "server_stage5_memory": {
+   "text": "298 GiB",
+   "gibibytes": 298,
+   "what": "memory in use on the whole larger machine at the peak of that stage5 run: the system's count of used memory, sampled every 30 s",
+   "example": "arc-full",
+   "workers": 120,
+   "date": "2026-11-30",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "server_stage6_memory": {
+   "text": "205 GiB",
+   "gibibytes": 205,
+   "what": "the same for that stage6 run",
+   "example": "arc-full",
+   "workers": 120,
+   "date": "2026-11-30",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "server_diff": {
+   "text": "2.3e-11",
+   "value": 2.3281991870462087e-11,
+   "what": "largest relative difference of a cell between the larger machine's tables and this machine's, over the 1,281 table files of stage5 and the 641 of stage6; zeros and missing values in the same places in every file",
+   "example": "arc-full"
+  },
+  "arc36_stage5_diff": {
+   "text": "8.2e-15",
+   "what": "largest relative difference of an expected table cell, stage5, against its passes",
+   "example": "arc-36",
+   "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards"
+  },
+  "arc36_stage6_diff": {
+   "text": "6.6e-15",
+   "what": "the same, stage6",
+   "example": "arc-36",
+   "measured_with": "atgraph verify of this package on arc-36, the default plan of 4 shards"
+  },
+  "fulton_stage5_time": {
+   "text": "7 min 32 s",
+   "what": "atgraph run --expect stage5, shadow pricing on: the command from its start to its end",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "measured_with": "this package, 0.1.0.dev0",
+   "seconds": 452,
+   "date": "2026-12-11",
+   "note": "the first run of this level with this tree: it includes numba's first compilation of the level's code"
+  },
+  "fulton_stage6_time": {
+   "text": "23 min 15 s",
+   "what": "atgraph run --expect stage6, shadow pricing on: the command from its start to its end",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "hardware": "Intel Core i9-13900KS, 32 logical CPUs, 108 GiB of memory, Linux (WSL2)",
+   "clock": "system clock",
+   "measured_with": "this package, 0.1.0.dev0",
+   "seconds": 1395,
+   "date": "2026-12-11",
+   "note": "the first run of this level with this tree: it includes numba's first compilation of the level's code"
+  },
+  "fulton_stage5_memory": {
+   "text": "55 GiB",
+   "what": "memory in use at the peak of that run (--expect stage5, 8 workers): the system's available memory when the run started minus its lowest value during the run, sampled every 10 s",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "measured_with": "this package, 0.1.0.dev0",
+   "kilobytes": 57368592,
+   "date": "2026-12-11",
+   "note": "the first run of this level with this tree: it includes numba's first compilation of the level's code"
+  },
+  "fulton_stage6_memory": {
+   "text": "12 GiB",
+   "what": "memory in use at the peak of that run (--expect stage6, 8 workers): the system's available memory when the run started minus its lowest value during the run, sampled every 10 s",
+   "example": "arc-fulton (every eighth household)",
+   "workers": 8,
+   "measured_with": "this package, 0.1.0.dev0",
+   "kilobytes": 12284472,
+   "date": "2026-12-11",
+   "note": "the first run of this level with this tree: it includes numba's first compilation of the level's code"
+  },
+  "fulton_policy_stage5_left": {
+   "text": "7%",
+   "value": 0.07395537436362659,
+   "what": "variance between seeds of the policy's effect at stage5, as a share of the simulation's: the trips that start and that end in each zone, by mode group, each trip once",
+   "example": "arc-fulton (every eighth household)",
+   "cells": 14994,
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-12-12"
+  },
+  "fulton_policy_stage6_left": {
+   "text": "2%",
+   "value": 0.015724233234951753,
+   "what": "variance between seeds of the policy's effect at stage6, as a share of the simulation's: the trips that start and that end in each zone, by mode group, each trip once",
+   "example": "arc-fulton (every eighth household)",
+   "cells": 14994,
+   "policy": "the two walking-time coefficients of trip mode choice times 0.9 (examples/walk_time_policy.py)",
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "measured_with": "this package, 0.1.0.dev0",
+   "date": "2026-12-12"
+  },
+  "server_cores": {
+   "text": "128",
+   "what": "processor cores of the larger machine (two AMD EPYC 7713 processors of 64 cores each)"
+  },
+  "server_stage5_worker_memory": {
+   "text": "2.5 GiB",
+   "gibibytes": 2.483,
+   "what": "memory in use per worker process at the peak of that stage5 run: the whole larger machine's memory in use (298 GiB, the system's count of used memory sampled every 30 s) divided by its 120 worker processes",
+   "example": "arc-full",
+   "workers": 120,
+   "date": "2026-11-30",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "server_stage6_worker_memory": {
+   "text": "1.7 GiB",
+   "gibibytes": 1.708,
+   "what": "memory in use per worker process at the peak of that stage6 run: the whole larger machine's memory in use (205 GiB, the system's count of used memory sampled every 30 s) divided by its 120 worker processes",
+   "example": "arc-full",
+   "workers": 120,
+   "date": "2026-11-30",
+   "measured_with": "this package, 0.1.0.dev0"
+  },
+  "speed_region_activitysim_oom_processes": {
+   "text": "10",
+   "what": "processes of ActivitySim 1.5.1's first attempt at the full region on this machine (shadow pricing on, chunk size 70 GB), which stopped for lack of memory in workplace location choice",
+   "example": "arc-full",
+   "measured_with": "ActivitySim 1.5.1",
+   "date": "2026-07",
+   "source": "the attempt's own round files and log, kept beside the finished run's"
+  },
+  "speed_region_activitysim_oom_chunk": {
+   "text": "40 GB",
+   "what": "chunk size of its second attempt, with 6 processes, which stopped for lack of memory in the same step",
+   "example": "arc-full",
+   "measured_with": "ActivitySim 1.5.1",
+   "date": "2026-07",
+   "source": "the attempt's own round files and log, kept beside the finished run's"
+  },
+  "speed_region_activitysim_chunk": {
+   "text": "20 GB",
+   "what": "chunk size of the run that finished (speed_region_activitysim_time), with 6 processes",
+   "example": "arc-full",
+   "measured_with": "ActivitySim 1.5.1",
+   "date": "2026-07-21"
   }
  }
 }

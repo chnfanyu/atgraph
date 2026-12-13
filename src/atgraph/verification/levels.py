@@ -48,11 +48,12 @@ from . import compare as CO
 
 
 def close(a, b):
-    """Two table sets: (same cells, largest relative difference, values that differ)."""
-    if list(a) != list(b):
+    """Two table sets: (same cells, largest relative difference, values that differ).  The order of the tables in
+    their files does not count: stage5 and stage6 sum their worlds' tables in another order than their passes do."""
+    if sorted(a) != sorted(b):
         return False, None, None
     worst, differing = 0.0, 0
-    for k in b:
+    for k in sorted(b):
         if not (
             np.array_equal(np.asarray(a[k][0], np.int64), np.asarray(b[k][0], np.int64))
             and np.array_equal(np.asarray(a[k][1], np.int64), np.asarray(b[k][1], np.int64))

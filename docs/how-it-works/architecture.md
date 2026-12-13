@@ -148,9 +148,13 @@ writes the matrices in the files the model's `write_trip_matrices` step names.
 | `stage2` | trip purpose and destination | and trip scheduling, trip departure |
 | `stage3` | trip purpose and destination | and the last stop of each tour leg, over the zones sampled for it |
 | `stage4` | trip purpose and destination | and the first stop of each leg with two stops |
+| `stage5` | trip purpose and destination, in every world | as `stage4`, and the mode of every tour and at-work subtour, by worlds |
+| `stage6` | trip purpose and destination, in every world | as `stage3`, and the mode of every tour and subtour and its stop frequency, by worlds |
 
 The expectation is conditional: given everything simulated in front of the boundary, the matrices are the
-expected value of what the simulated steps behind it would have produced. Nothing is approximated. Where the
+expected value of what the simulated steps behind it would have produced. `expect.stage5` and `expect.stage6`
+integrate choices in front of the boundary as well, by running the steps between them and the boundary again in
+worlds ([](worlds.md)). Nothing is approximated. Where the
 expectation code cannot represent a model's structure exactly it refuses the level before the run starts
 (`expect.support`).
 

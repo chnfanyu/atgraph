@@ -1,6 +1,7 @@
-usage: atgraph run [-h] -c DIR -d DIR -o DIR [--expect {off,stage1,stage2,stage3,stage4}]
-                   [--workers N] [--shards N] [--seed N] [--cache-dir DIR] [--cpus LIST]
-                   [--keep-states] [--resume]
+usage: atgraph run [-h] -c DIR -d DIR -o DIR
+                   [--expect {off,stage1,stage2,stage3,stage4,stage5,stage6}] [--workers N]
+                   [--shards N] [--seed N] [--cache-dir DIR] [--cpus LIST] [--keep-states]
+                   [--resume] [--plain]
 
 Run an ActivitySim model. The configuration, data and output arguments are ActivitySim's. With an
 expectation level on, the steps before its boundary are simulated once and the steps behind it are
@@ -12,7 +13,7 @@ options:
                         precedence
   -d DIR, --data DIR    the data directory: input tables and skims
   -o DIR, --output DIR  the output directory (created; must be empty unless --resume)
-  --expect {off,stage1,stage2,stage3,stage4}
+  --expect {off,stage1,stage2,stage3,stage4,stage5,stage6}
                         the expectation level (default: stage3); off simulates every step
   --workers N           worker processes (default: half the logical CPUs); changes speed, never
                         results
@@ -23,3 +24,5 @@ options:
   --keep-states         keep the large working files: each shard's state after each phase, and the
                         level's tables
   --resume              continue an interrupted run in the same output directory
+  --plain               compute with the plain code alone, without its faster twins (compiled
+                        specs, batches, shared results): the same numbers, slower

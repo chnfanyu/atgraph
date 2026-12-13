@@ -30,7 +30,7 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LEVELS = ("off", "stage1", "stage2", "stage3", "stage4")
+LEVELS = ("off", "stage1", "stage2", "stage3", "stage4", "stage5", "stage6")
 
 
 def seeds_of(text):

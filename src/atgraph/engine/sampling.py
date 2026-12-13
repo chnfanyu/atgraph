@@ -43,6 +43,7 @@ import pandas as pd
 
 from . import grid as _grid
 from . import logit as _logit
+from . import memo as _memo
 from .interaction import drop_unused_columns
 
 PAD_UTILITY = -999.0
@@ -89,31 +90,34 @@ def _unique_rows(df):
     return codes, first
 
 
-def _grid_draws(
-    choosers, alternatives, spec, sample_size, channel, locals_d, skims, allow_zero_probs, keep_probabilities
+def _draws(
+    used,
+    ids,
+    alternatives,
+    alt_values,
+    spec,
+    sample_size,
+    channel,
+    locals_d,
+    store,
+    allow_zero_probs,
+    keep_probabilities,
 ):
-    """The grid's sample draws: (kept choosers, probabilities or None, uniforms, draws, draw probabilities), as
-    ActivitySim's long table gives them.  Keys in chunks of ``GRID_ELEMENTS`` cells; each chunk's choosers draw from its
+    """The sample draws of some choosers of a call (``used``: the columns the spec reads of them; ``ids``: the rows
+    their streams belong to), a row per chooser: kept (False: every probability zero, nothing drawn, the other
+    results zero), uniforms, draws, draw probabilities, probabilities (or None).  Choosers whose used columns are
+    equal are evaluated once; the keys go in chunks of ``GRID_ELEMENTS`` cells and each chunk's choosers draw from its
     probabilities at once (each chooser's uniforms come from its own stream, whatever the order)."""
-    if skims is None:
-        raise ValueError("interaction_sample: the grid needs the skim wrappers")
-    store = next(iter(skims.values() if isinstance(skims, dict) else skims)).skim_dict.store
-    alternatives = alternatives.copy()
-    if alternatives.index.name not in alternatives:
-        alternatives[alternatives.index.name] = alternatives.index
-    used = drop_unused_columns(choosers, spec, locals_d)
-    alternatives = drop_unused_columns(alternatives, spec, locals_d, additional_columns=["tdd"])
     codes, first = _unique_rows(used)
     keys = used.iloc[first]
     columns = _grid.Columns(keys, alternatives)
-    n_keys, m, n = columns.n, columns.m, len(choosers)
+    n_keys, m, n = columns.n, columns.m, len(used)
     by_key = np.argsort(codes, kind="stable")
     bounds = np.searchsorted(codes[by_key], np.arange(n_keys + 1))
-    ids, alt_values = choosers.index.to_numpy(), alternatives.index.to_numpy()
     kept = np.ones(n, dtype=bool)
-    rands = np.empty((n, sample_size))
-    draws = np.empty((n, sample_size), dtype=np.int32 if alt_values.dtype.kind == "i" else alt_values.dtype)
-    draw_probs = np.empty((n, sample_size), dtype=np.float32)
+    rands = np.zeros((n, sample_size))
+    draws = np.zeros((n, sample_size), dtype=np.int32 if alt_values.dtype.kind == "i" else alt_values.dtype)
+    draw_probs = np.zeros((n, sample_size), dtype=np.float32)
     probs = np.empty((n, m)) if keep_probabilities else None
     step = max(1, GRID_ELEMENTS // max(m, 1))
     for a in range(0, n_keys, step):
@@ -134,6 +138,62 @@ def _grid_draws(
             rands[rows], draws[rows], draw_probs[rows] = r, c.T, cp.T
             if probs is not None:
                 probs[rows] = p
+    return kept, rands, draws, draw_probs, probs
+
+
+def _grid_draws(
+    choosers, alternatives, spec, sample_size, channel, locals_d, skims, allow_zero_probs, keep_probabilities
+):
+    """The grid's sample draws: (kept choosers, probabilities or None, uniforms, draws, draw probabilities), as
+    ActivitySim's long table gives them (``_draws``).
+
+    A chooser's draws depend on the columns the spec reads of it, on the call's inputs and on its stream, not on the
+    call's other choosers.  Where results are shared (``memo``), a chooser whose draws were made earlier in the shard
+    under the same inputs takes them and moves on in its stream as far; the others are drawn here.  Not when the
+    whole probability array is asked for: it is too large to keep."""
+    if skims is None:
+        raise ValueError("interaction_sample: the grid needs the skim wrappers")
+    store = next(iter(skims.values() if isinstance(skims, dict) else skims)).skim_dict.store
+    alternatives = alternatives.copy()
+    if alternatives.index.name not in alternatives:
+        alternatives[alternatives.index.name] = alternatives.index
+    used = drop_unused_columns(choosers, spec, locals_d)
+    alternatives = drop_unused_columns(alternatives, spec, locals_d, additional_columns=["tdd"])
+    ids, alt_values = choosers.index.to_numpy(), alternatives.index.to_numpy()
+
+    def draws_of(rows):
+        return _draws(
+            used.iloc[rows],
+            ids[rows],
+            alternatives,
+            alt_values,
+            spec,
+            sample_size,
+            channel,
+            locals_d,
+            store,
+            allow_zero_probs,
+            keep_probabilities,
+        )
+
+    everyone = np.arange(len(choosers))
+    memo = _memo.active()
+    if memo is None or keep_probabilities:
+        kept, rands, draws, draw_probs, probs = draws_of(everyone)
+    else:
+        call = memo.call("sample grid", len(choosers))
+        call.group(
+            everyone,
+            (alternatives, int(sample_size), bool(allow_zero_probs)),
+            used,
+            spec=spec,
+            env=locals_d,
+            channel=channel,
+            ids=ids,
+            known=[*alternatives.columns, *(f"{c}_chooser" for c in used.columns)],
+        )
+        kept, rands, draws, draw_probs = call.run(lambda rows: draws_of(rows)[:4])
+        probs = None
     keep = np.flatnonzero(kept)
     return (choosers.iloc[keep], None if probs is None else probs[keep], rands[keep], draws[keep].T, draw_probs[keep].T)
 

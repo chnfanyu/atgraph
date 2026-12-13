@@ -9,10 +9,12 @@
   trip; an end-to-end test compares the file with the command.  The page shows the figure with a switch between
   the two ways; the SVG shows both, for the README.
 * ``docs/_front-levels.md`` and ``docs/_static/front-levels.svg``: the model's steps at every expectation level,
-  simulated or computed as probabilities, and how much of the noise in a policy's effect each level leaves.  The
-  steps are the engine's list, the boundaries ``atgraph.execution``'s, and the measured shares (the stops a level
-  integrates, the noise left) entries of ``docs/numbers.json``.  The two groups in front of the stops and trips are
-  drawn as one block each; the levels ahead (``NEXT``) are drawn under the ones the software has.
+  simulated or computed as exact expectations, and how much of the noise in a policy's effect each level leaves.
+  The steps are the engine's list, the boundaries ``atgraph.execution``'s, and the measured shares (the stops a
+  level integrates, the noise left) entries of ``docs/numbers.json``.  The two groups in front of the stops and
+  trips are drawn as one block each, with the share of the block's steps a level integrates by worlds (``stage5``,
+  ``stage6``).  The levels still under development (``UNDER_DEVELOPMENT``) are drawn under the others, with what
+  a coming level is to integrate hatched; the levels ahead (``NEXT``), when there are any, under those.
 
 The README timing diagram illustrates how schedules are grouped by a trip's departure period or by the pair of
 periods when the preceding trip can affect its parking origin. Its links have no numerical weights.
@@ -200,14 +202,26 @@ TRIP_CELLS = [
 
 # The levels ahead, drawn under the ones the software has.  Not in this version: no option selects them.
 # (name, status, what they add, the share of the day pattern and tours block they would integrate, the trip cells
-# they would integrate beyond stage4's)
-NEXT = [
-    ("stage5", "planned", "every stop of a leg", 0.0, ["stop frequency", "purpose", "destination"]),
-    ("stage6", "research", "the tour: destination, timing, mode", 9 / 16, ["stop frequency", "purpose", "destination"]),
-]
+# they would integrate beyond the levels the software has)
+NEXT = []
 
-# the levels whose destination cell is partly computed: the numbers of stops they integrate (docs/numbers.json)
-STOPS = {"stage3": "arc36_stage3_stops", "stage4": "arc36_stage4_stops"}
+# The steps in front of a level's boundary that a level can integrate (by worlds), by the names
+# ``atgraph.execution.INTEGRATED`` gives them.
+WORLD_STEPS = {
+    "tour_mode_choice_simulate": "tour mode choice",
+    "atwork_subtour_mode_choice": "at-work subtour mode choice",
+    "stop_frequency": "stop frequency",
+}
+
+# the levels whose destination cell is partly computed: the numbers of stops they integrate (docs/numbers.json).
+# Inside each of its worlds stage5 integrates the stops stage4 does, and stage6 those stage3 does: their cells show
+# those levels' shares, counted on the run's own trips.
+STOPS = {
+    "stage3": "arc36_stage3_stops",
+    "stage4": "arc36_stage4_stops",
+    "stage5": "arc36_stage4_stops",
+    "stage6": "arc36_stage3_stops",
+}
 # the noise each level leaves: the Fulton subset's comparison, by the measure the policy page uses on the full
 # region (the trips that start and that end in each zone)
 NOISE = {
@@ -215,7 +229,39 @@ NOISE = {
     "stage2": "fulton_policy_stage2_left",
     "stage3": "fulton_policy_stage3_left",
     "stage4": "fulton_policy_stage4_left",
+    "stage5": "fulton_policy_stage5_left",
+    "stage6": "fulton_policy_stage6_left",
 }
+
+
+# The levels the software has that are still being extended: drawn under the others, below a dashed line.  In
+# their rows what a coming level is to integrate is hatched: the steps of PLANNED_DAY in the day pattern and tours,
+# every step of the stops and trips they simulate, and of the destinations the share that the other levels compute
+# and they do not.  What no level is planned to take on stays grey.
+UNDER_DEVELOPMENT = ("stage6",)
+# the tours' destinations and times, which a coming level is to integrate after the tour modes
+PLANNED_DAY = (
+    "mandatory_tour_scheduling",
+    "joint_tour_destination",
+    "joint_tour_scheduling",
+    "non_mandatory_tour_destination",
+    "non_mandatory_tour_scheduling",
+    "atwork_subtour_destination",
+    "atwork_subtour_scheduling",
+)
+UNDER_DEVELOPMENT_TITLE = "Under development"
+PLANNED = "planned or in research"
+EXACT = "exact expectation"
+
+NOT_MEASURED = "not measured"  # a level whose noise the comparison has not measured yet
+# the names of what is behind the boundaries and of the stops, as ``atgraph.execution.INTEGRATED`` gives them
+_BEHIND = [
+    ("trip_scheduling_choice", "trip scheduling"),
+    ("trip_departure_choice", "trip departure"),
+    ("trip_mode_choice", "trip mode choice"),
+    ("parking_location", "parking location"),
+]
+_STOP_NAMES = ["the last stop of each tour leg", "the first stop of each leg with two stops"]
 
 
 def count(numbers, name):
@@ -253,9 +299,17 @@ def levels_model(numbers):
         boundary = len(names) - 1 if level == "off" else names.index(execution.BOUNDARY[level])
         if boundary < first_trip:
             raise SystemExit(f"make_front_page: {level} computes steps in front of the stops; draw the blocks again")
+        integrated = set(execution.INTEGRATED[level])
+        unknown = integrated - set(WORLD_STEPS.values()) - {name for _, name in _BEHIND} - set(_STOP_NAMES)
+        if unknown:
+            raise SystemExit(f"make_front_page: {level} integrates {sorted(unknown)}; draw them")
+        for step in groups["long"]:
+            if WORLD_STEPS.get(step) in integrated:
+                raise SystemExit(f"make_front_page: {level} integrates a long-term step; draw the block again")
+        day = sum(WORLD_STEPS.get(step) in integrated for step in groups["day"]) / len(groups["day"])
         cells = []
         for label, steps in TRIP_CELLS:
-            simulated = [names.index(step) <= boundary for step in steps]
+            simulated = [names.index(step) <= boundary and WORLD_STEPS.get(step) not in integrated for step in steps]
             if all(simulated) != any(simulated):
                 raise SystemExit(f"make_front_page: {level} splits the cell {label}; draw it again")
             computed = 0.0 if simulated[0] else 1.0
@@ -265,13 +319,32 @@ def levels_model(numbers):
         has_stops = "the last stop of each tour leg" in execution.INTEGRATED[level]
         if has_stops != (level in STOPS):
             raise SystemExit(f"make_front_page: the stops {level} integrates are not those of STOPS")
-        noise = 1.0 if level == "off" else share(numbers, NOISE[level])
-        noise_text = "100%" if level == "off" else numbers[NOISE[level]]["text"]
+        planned_day, planned = 0.0, {}
+        if level in UNDER_DEVELOPMENT:
+            if any(WORLD_STEPS.get(step) in integrated for step in PLANNED_DAY):
+                raise SystemExit(f"make_front_page: {level} integrates a step of PLANNED_DAY; draw the block again")
+            planned_day = sum(step in PLANNED_DAY for step in groups["day"]) / len(groups["day"])
+            others = [r for r in rows if r["level"] not in UNDER_DEVELOPMENT]
+            for label, _steps, computed in cells:
+                if computed <= 0:
+                    planned[label] = 1.0
+                elif computed < 1:  # the share the other levels compute and this one does not
+                    most = max(dict((c[0], c[2]) for c in r["cells"])[label] for r in others)
+                    planned[label] = max(most - computed, 0.0)
+        if level == "off":
+            noise, noise_text = 1.0, "100%"
+        elif level in NOISE and NOISE[level] in numbers and not numbers[NOISE[level]].get("pending"):
+            noise, noise_text = share(numbers, NOISE[level]), numbers[NOISE[level]]["text"]
+        else:
+            noise, noise_text = None, NOT_MEASURED
         rows.append(
             {
                 "level": level,
                 "default": level == execution.DEFAULT_LEVEL,
+                "day": day,
                 "cells": cells,
+                "planned_day": planned_day,
+                "planned": planned,
                 "noise": noise,
                 "noise_text": noise_text,
             }
@@ -279,20 +352,38 @@ def levels_model(numbers):
     return groups, rows
 
 
-def computed_style(computed):
-    """The fill of a cell: simulated, computed as probabilities, or both (the computed share on the right)."""
-    if computed <= 0:
-        return "at-sim", ""
+def computed_style(computed, planned=0.0):
+    """The fill of a cell: simulated, an exact expectation, planned, or several (from the left: simulated, planned,
+    computed)."""
+    simulated = 1 - computed - planned
+    if planned >= 1:
+        return "at-plan", ""
     if computed >= 1:
         return "at-exp", ""
-    split = 100 * (1 - computed)
+    if planned <= 0:
+        if computed <= 0:
+            return "at-sim", ""
+        split = 100 * simulated
+        return "at-sim", (
+            f' style="background:linear-gradient(90deg,var(--at-sim) 0 {split:.1f}%,var(--at-s1) {split:.1f}% 100%)"'
+        )
+    a, b = 100 * simulated, 100 * (simulated + planned)
     return "at-sim", (
-        f' style="background:linear-gradient(90deg,var(--at-sim) 0 {split:.1f}%,var(--at-s1) {split:.1f}% 100%)"'
+        f' style="background:linear-gradient(90deg,var(--at-sim) 0 {a:.1f}%,transparent {a:.1f}% {b:.1f}%,'
+        f'var(--at-s1) {b:.1f}% 100%),repeating-linear-gradient(135deg,var(--at-s1) 0 4px,var(--at-plan) 4px 8px)"'
     )
 
 
 def percent_text(value):
     return f"{100 * value:.0f}%"
+
+
+def execution_integrated(level):
+    """What ``atgraph.execution`` says a level integrates."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from atgraph import execution
+
+    return set(execution.INTEGRATED[level])
 
 
 def levels_fragment(numbers):
@@ -312,48 +403,78 @@ def levels_fragment(numbers):
         "<!-- Written by tools/make_front_page.py from the engine's steps, the levels' boundaries and"
         " docs/numbers.json. Do not edit: run the tool. -->",
         '<div class="at-levels" role="img" aria-label="The model\'s steps at every expectation level: simulated, or '
-        "computed as probabilities, and how much of the noise in a policy's effect each level leaves\">",
+        "computed as exact expectations, and how much of the noise in a policy's effect each level leaves\">",
         '<div class="at-row at-head"><code></code><small></small><div class="at-strip">'
         + "".join(head)
         + '</div><div class="at-noise">noise left in a<br>policy\'s effect</div></div>',
     ]
 
-    def front(level, plan_day=0.0):
+    def front(level, plan_day=0.0, day_computed=0.0, day_planned=0.0):
         day_style = ""
-        if plan_day:
+        what = "simulated"
+        if day_planned:
+            _kind, day_style = computed_style(day_computed, day_planned)
+            steps = " and ".join(
+                WORLD_STEPS[step] for step in groups["day"] if WORLD_STEPS.get(step) in execution_integrated(level)
+            )
+            what = f"{steps}: {EXACT}, by worlds; the tours' destinations and times: {PLANNED}; the rest simulated"
+        elif plan_day:
             split = 100 * (1 - plan_day)
             day_style = (
                 f' style="background:linear-gradient(90deg,var(--at-sim) 0 {split:.1f}%,transparent '
                 f'{split:.1f}%),repeating-linear-gradient(135deg,var(--at-s1) 0 4px,var(--at-plan) 4px 8px)"'
             )
+            what = "planned or in research"
+        elif day_computed:
+            _kind, day_style = computed_style(day_computed)
+            steps = " and ".join(
+                WORLD_STEPS[step] for step in groups["day"] if WORLD_STEPS.get(step) in execution_integrated(level)
+            )
+            what = f"{steps}: {EXACT}, by worlds; the rest simulated"
         tables = '<span class="at-end" title="initializing the tables: no choice"></span>'
         long_ = f'<span class="at-sim at-long" title="long term, {n_long} steps: simulated"></span>'
-        what = "simulated" if not plan_day else "in research: the destination, timing and mode of tours"
         day = f'<span class="at-sim at-day"{day_style} title="day pattern and tours, {n_day} steps: {what}"></span>'
         return [tables, long_, day]
 
-    for row in rows:
-        cells = front(row["level"])
-        for k, (_label, steps, computed) in enumerate(row["cells"]):
-            kind, style = computed_style(computed)
-            if computed <= 0:
+    developing = [row for row in rows if row["level"] in UNDER_DEVELOPMENT]
+    for row in [row for row in rows if row["level"] not in UNDER_DEVELOPMENT] + developing:
+        if developing and row is developing[0]:
+            lines.append(f'<div class="at-next"><p>{UNDER_DEVELOPMENT_TITLE}</p>')
+        cells = front(row["level"], day_computed=row["day"], day_planned=row["planned_day"])
+        for k, (label, steps, computed) in enumerate(row["cells"]):
+            planned = row["planned"].get(label, 0.0)
+            kind, style = computed_style(computed, planned)
+            if planned >= 1:
+                what = PLANNED
+            elif computed <= 0:
                 what = "simulated"
             elif computed >= 1:
-                what = "computed as probabilities"
+                what = EXACT
+            elif planned > 0:
+                what = (
+                    f"{percent_text(computed)} of the stops: {EXACT}; {percent_text(planned)}: {PLANNED}; "
+                    "the rest simulated"
+                )
             else:
-                what = f"{percent_text(computed)} of the stops computed as probabilities, the rest simulated"
+                what = f"{percent_text(computed)} of the stops: {EXACT}; the rest simulated"
             first = " at-first" if k == 0 else ""
             title = " and ".join(step.replace("_", " ") for step in steps)
             cells.append(f'<span class="{kind}{first}"{style} title="{title}: {what}"></span>')
         cells.append('<span class="at-end at-first" title="writing the outputs: no choice"></span>')
         default = "<small>default</small>" if row["default"] else "<small></small>"
-        width = f"{100 * row['noise']:.1f}"
+        bar = (
+            ""
+            if row["noise"] is None
+            else f'<span class="at-track"><i style="width:{100 * row["noise"]:.1f}%"></i></span>'
+        )
         lines.append(
             f'<div class="at-row"><code>{row["level"]}</code>{default}<div class="at-strip">{"".join(cells)}</div>'
-            f'<div class="at-noise"><span class="at-track"><i style="width:{width}%"></i></span>'
-            f"{row['noise_text']}</div></div>"
+            f'<div class="at-noise">{bar}{row["noise_text"]}</div></div>'
         )
-    lines.append('<div class="at-next"><p>What comes next (not in this version)</p>')
+    if developing:
+        lines.append("</div>")
+    if NEXT:
+        lines.append('<div class="at-next"><p>What comes next (not in this version)</p>')
     for name, status, adds, plan_day, plan_cells in NEXT:
         cells = front(name, plan_day)
         for k, (label, steps) in enumerate(TRIP_CELLS):
@@ -362,16 +483,17 @@ def levels_fragment(numbers):
             if label in plan_cells:
                 cells.append(f'<span class="at-plan{first}" title="{title}: {status}"></span>')
             else:
-                cells.append(f'<span class="at-exp{first}" title="{title}: computed as probabilities"></span>')
+                cells.append(f'<span class="at-exp{first}" title="{title}: {EXACT}"></span>')
         cells.append('<span class="at-end at-first"></span>')
         lines.append(
             f'<div class="at-row"><code>{name}</code><small>{status}</small><div class="at-strip">{"".join(cells)}'
             f'</div><div class="at-noise at-adds">{adds}</div></div>'
         )
+    planned = f' <span><i class="at-plan"></i>{PLANNED}</span>' if NEXT or developing else ""
     lines += [
-        "</div>",
-        '<p class="at-key"><span><i class="at-sim"></i>simulated</span> <span><i class="at-exp"></i>computed as '
-        'probabilities</span> <span><i class="at-plan"></i>planned or in research</span> <span><i class="at-end">'
+        *(["</div>"] if NEXT else []),
+        f'<p class="at-key"><span><i class="at-sim"></i>simulated</span> <span><i class="at-exp"></i>{EXACT}'
+        f'</span>{planned} <span><i class="at-end">'
         "</i>no choice: tables and outputs</span></p>",
         "</div>",
     ]
@@ -398,8 +520,8 @@ def levels_svg(numbers):
     xs["outputs"] = (x - gap + sep, end_w)
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} HEIGHT" width="{width}" height="HEIGHT" '
-        'role="img" aria-label="The model\'s steps at every expectation level: simulated, or computed as probabilities,'
-        " and how much of the noise in a policy's effect each level leaves\" "
+        'role="img" aria-label="The model\'s steps at every expectation level: simulated, or computed as exact '
+        "expectations, and how much of the noise in a policy's effect each level leaves\" "
         'font-family="system-ui, -apple-system, Segoe UI, sans-serif">',
         '<defs><pattern id="plan" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         f'<rect width="8" height="8" fill="{plan}"/><rect width="4" height="8" fill="{exp}"/></pattern></defs>',
@@ -444,6 +566,25 @@ def levels_svg(numbers):
             f'a3 3 0 0 1 3 -3z" fill="{sim}"/>'
         )
 
+    def parts(key, y, computed, planned=0.0):
+        """A cell from the left: simulated, planned (hatched), computed; each part only when it has a share."""
+        x, w = xs[key]
+        fills = [(sim, 1 - computed - planned), ("url(#plan)", planned), (exp, computed)]
+        shown = [(fill, size) for fill, size in fills if size > 1e-9]
+        if len(shown) == 1:
+            cell(key, y, shown[0][0])
+            return
+        out.append(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{cell_h}" rx="3" fill="{shown[-1][0]}"/>')
+        edges, total = [], 0.0
+        for fill, size in shown[:-1]:
+            total += size
+            edges.append((fill, w * total))
+        for fill, cut in reversed(edges):  # the widest first, each narrower part over it
+            out.append(
+                f'<path d="M{x + 3:.1f} {y}h{cut - 3:.1f}v{cell_h}h{-(cut - 3):.1f}a3 3 0 0 1 -3 -3v{-(cell_h - 6)}'
+                f'a3 3 0 0 1 3 -3z" fill="{fill}"/>'
+            )
+
     def name(level, y, small):
         text(
             level, 20, y + 15, size=13, fill=ink, weight="600", family="ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -452,26 +593,37 @@ def levels_svg(numbers):
             text(small, 72, y + 15, size=11)
 
     y = 44
-    for row in rows:
+    developing = [row for row in rows if row["level"] in UNDER_DEVELOPMENT]
+    for row in [row for row in rows if row["level"] not in UNDER_DEVELOPMENT] + developing:
+        if developing and row is developing[0]:
+            out.append(
+                f'<line x1="20" x2="{width - 20}" y1="{y + 2}" y2="{y + 2}" stroke="{line}" stroke-dasharray="3 3"/>'
+            )
+            text(UNDER_DEVELOPMENT_TITLE, x0, y + 21)
+            y += 30
         name(row["level"], y, "default" if row["default"] else "")
         cell("tables", y, paper, True)
         cell("long", y, sim)
-        cell("day", y, sim)
+        parts("day", y, row["day"], row["planned_day"])
         for label, _steps, computed in row["cells"]:
-            if 0 < computed < 1:
-                split(label, y, computed, exp)
-            else:
-                cell(label, y, exp if computed >= 1 else sim)
+            parts(label, y, computed, row["planned"].get(label, 0.0))
         cell("outputs", y, paper, True)
-        out.append(f'<rect x="{noise_x}" y="{y + 6}" width="56" height="8" rx="4" fill="{track}"/>')
-        out.append(
-            f'<rect x="{noise_x}" y="{y + 6}" width="{max(56 * row["noise"], 8):.1f}" height="8" rx="4" fill="{ink}"/>'
-        )
-        text(row["noise_text"], noise_x + 64, y + 15, size=12.5, fill=ink)
+        if row["noise"] is None:
+            text(row["noise_text"], noise_x, y + 15, size=11.5)
+        else:
+            out.append(f'<rect x="{noise_x}" y="{y + 6}" width="56" height="8" rx="4" fill="{track}"/>')
+            out.append(
+                f'<rect x="{noise_x}" y="{y + 6}" width="{max(56 * row["noise"], 8):.1f}" height="8" rx="4" '
+                f'fill="{ink}"/>'
+            )
+            text(row["noise_text"], noise_x + 64, y + 15, size=12.5, fill=ink)
         y += row_h
-    out.append(f'<line x1="20" x2="{width - 20}" y1="{y + 2}" y2="{y + 2}" stroke="{line}" stroke-dasharray="3 3"/>')
-    text("What comes next (not in this version)", x0, y + 21)
-    y += 30
+    if NEXT:
+        out.append(
+            f'<line x1="20" x2="{width - 20}" y1="{y + 2}" y2="{y + 2}" stroke="{line}" stroke-dasharray="3 3"/>'
+        )
+        text("What comes next (not in this version)", x0, y + 21)
+        y += 30
     for level, status, adds, plan_day, plan_cells in NEXT:
         name(level, y, status)
         cell("tables", y, paper, True)
@@ -492,12 +644,11 @@ def levels_svg(numbers):
         y += row_h
     y += 10
     x = 20
-    for words, fill, outline in (
-        ("simulated", sim, False),
-        ("computed as probabilities", exp, False),
-        ("planned or in research", "url(#plan)", False),
-        ("no choice: tables and outputs", paper, True),
-    ):
+    key = [("simulated", sim, False), (EXACT, exp, False)]
+    if NEXT or developing:
+        key.append((PLANNED, "url(#plan)", False))
+    key.append(("no choice: tables and outputs", paper, True))
+    for words, fill, outline in key:
         extra = f' stroke="{line}"' if outline else ""
         out.append(f'<rect x="{x + 0.5}" y="{y + 0.5}" width="11" height="11" rx="3" fill="{fill}"{extra}/>')
         text(words, x + 18, y + 10.5, size=12)

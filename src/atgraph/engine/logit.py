@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from . import speed
+
 EXP_UTIL_MIN = 1e-300
 PROB_MIN = 0.0
 PROB_MAX = 1.0
@@ -111,7 +113,20 @@ def nested_logit(raw_utilities, alternatives, nest_spec):
     return P, logsums
 
 
+def _compiled_utils_to_probs():
+    from .compiled import probs
+
+    return probs.utils_to_probs
+
+
+def _compiled_utils_to_probs_logsums():
+    from .compiled import probs
+
+    return probs.utils_to_probs_logsums
+
+
 # Adapted from ActivitySim 1.5.1: activitysim/core/logit.py (BSD-3-Clause).
+@speed.faster("compile", _compiled_utils_to_probs)
 def utils_to_probs(utils, exponentiated=False, allow_zero_probs=False, overflow_protection=True):
     """``activitysim.core.logit.utils_to_probs`` on a DataFrame or 2-D array; returns a new array.
 
@@ -143,6 +158,7 @@ def utils_to_probs(utils, exponentiated=False, allow_zero_probs=False, overflow_
 
 
 # Adapted from ActivitySim 1.5.1: activitysim/core/logit.py (BSD-3-Clause).
+@speed.faster("compile", _compiled_utils_to_probs_logsums)
 def utils_to_probs_logsums(utils, allow_zero_probs=False):
     """``utils_to_probs(..., return_logsums=True)``: (probabilities, logsums), in ActivitySim's order.  Without zero
     probabilities (overflow protection) each row is shifted by its maximum; then the exponentials, those at or below

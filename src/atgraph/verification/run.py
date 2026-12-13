@@ -3,8 +3,10 @@
 Everything is computed here, from the model's inputs, in the working directory:
 
     WORK/simulation/      a run with every step simulated (the outputs; states kept under atgraph/)
-    WORK/replay/          the second computation of the levels' tables, on the simulation's states
+    WORK/replay/          the second computation of the tables of stage1 to stage4, on the simulation's states
     WORK/stage1/ ...      a run with each level on
+    WORK/stage5_passes/   the second computation of stage5 (and stage6): the level again, its worlds one pass
+                          at a time with the level's checks on every shard (``execution.execute``'s ``passes``)
     WORK/activitysim/     ActivitySim's own run of the model, when asked for
     WORK/verify_report.json
 
@@ -16,7 +18,10 @@ and compared:
 * the second computation against itself (``atgraph.expect.replay``): every probability surface against the step that
   drew from it, and each level with point masses against the level before it;
 * each level against the simulation and the second computation (``levels``): the simulated part identical, the
-  expected tables equal to the second computation's, the matrix files equal to the tables;
+  expected tables equal to the second computation's, the matrix files equal to the tables.  For stage5 and stage6
+  the second computation is the level's passes run: its worlds one at a time instead of the fast run's grouping,
+  with the level's own checks on every shard (a tour at its drawn modes keeps the run's trips row for row; the
+  worlds with point weights add up to the run's own stage4 or stage3 tables);
 * the simulation's own draw through the expectation code against the simulation's matrices (``levels``, one-hot);
 * the tables computed at a boundary against a complete run's, with other placeholders (``boundary``), on one shard;
 * the controls: every comparison is given a planted difference, and must report it.
@@ -44,6 +49,11 @@ from .._version import __version__
 FORMAT = "atgraph-verify-report-v1"
 NAME = "verify_report.json"
 LEVELS = execution.LEVELS[1:]
+WORLD_LEVELS = execution.WORLD_LEVELS  # their second computation: the level's passes run, not expect.replay
+REPLAYED = tuple(level for level in LEVELS if level not in WORLD_LEVELS)
+# verified unless others are named: the world levels' second computation runs every world one at a time, with the
+# level's checks on every shard, which takes many times the fast run's time
+DEFAULT_LEVELS = REPLAYED
 
 
 KEPT = "\nWhat was completed is kept: the same command continues the verification."
@@ -119,7 +129,7 @@ def verify(
     configs,
     data,
     work,
-    levels=LEVELS,
+    levels=DEFAULT_LEVELS,
     activitysim=False,
     reference=None,
     boundary=True,
@@ -174,12 +184,14 @@ def verify(
     sim_out, sim_work = work / "simulation", work / "simulation" / execution.WORK
     worker_count = simulation["command"]["workers"]
 
+    replayed = [level for level in levels if level in REPLAYED]
+
     def second():
         record = _saved(work / "replay" / "RUN.json")
-        if record and record.get("verdict") and set(levels) <= set(record.get("levels", [])):
+        if record and record.get("verdict") and set(replayed) <= set(record.get("levels", [])):
             return record
         try:
-            return _replay.run(sim_work, work / "replay", levels=levels, workers=worker_count, log=reporter.detail)
+            return _replay.run(sim_work, work / "replay", levels=replayed, workers=worker_count, log=reporter.detail)
         except _workers.WorkerLost as error:
             raise VerifyError(f"{execution.lost_worker(error, 'The verification')}{KEPT}") from None
 
@@ -190,16 +202,24 @@ def verify(
         runs[level] = _run(configs, data, work / level, level, options, reporter)
         saved = _saved(work / "reports" / f"{level}.json")
         if saved is None:
+            reference = work / "replay"
+            if level in WORLD_LEVELS:
+                reporter.detail(f"{level}: the second computation, the worlds one pass at a time")
+                passes = work / f"{level}_passes"
+                _run(configs, data, passes, level, dict(options, passes=True), reporter)
+                reference = passes / execution.WORK / "expect"
             reporter.detail(f"comparing {level}")
             saved = _levels.check(
                 sim_work,
-                work / "replay",
+                reference,
                 work / level / execution.WORK,
                 complete_output=sim_out,
                 run_output=work / level,
             )
             _save(work / "reports" / f"{level}.json", saved)
         execution.remove_states(work / level / execution.WORK)
+        if level in WORLD_LEVELS:
+            execution.remove_states(work / f"{level}_passes" / execution.WORK)
         level_reports[level] = saved
 
     for level in levels:
@@ -328,12 +348,12 @@ def verify(
             ("identical" if not largest else f"max diff {largest:.1e}") if d["ok"] else "differences",
             d["ok"],
         )
-        if boundary:
+        if boundary and replayed:
             shard = json.loads((sim_work / "PLAN.json").read_text())["shards"][0]["name"]
             reporter.detail(f"the boundary, on {shard}")
             b = _saved(work / "reports" / "boundary.json")
-            if not (b and b.get("levels") == levels and b.get("shard") == shard):
-                b = _boundary.check(sim_work, shard, work / "replay", levels=levels, progress=reporter.detail)
+            if not (b and b.get("levels") == replayed and b.get("shard") == shard):
+                b = _boundary.check(sim_work, shard, work / "replay", levels=replayed, progress=reporter.detail)
                 _save(work / "reports" / "boundary.json", b)
             add(
                 "boundary",
