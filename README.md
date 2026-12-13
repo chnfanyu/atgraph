@@ -15,8 +15,8 @@ $ atgraph verify -c arc36/overlay -c arc36/configs -d arc36/data -w work
 It takes the model's configuration directories, input tables and skims as they are, and writes its
 output tables and trip matrices under their usual names.
 
-> **Status: pre-release.** Version 0.1 runs the 35 steps of [ActivitySim's `prototype_arc`](https://github.com/ActivitySim/activitysim/tree/v1.5.1/activitysim/examples/prototype_arc) model.
-> Commands and file formats may evolve before release.
+> **Status: 0.1.0, the first release.** It runs the 35 steps of [ActivitySim's `prototype_arc`](https://github.com/ActivitySim/activitysim/tree/v1.5.1/activitysim/examples/prototype_arc) model.
+> Below version 1.0, commands and file formats may still change.
 
 ## Speed comparison
 

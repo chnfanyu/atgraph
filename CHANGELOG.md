@@ -8,7 +8,9 @@ every such change is listed under "Changed", and a change of any result is liste
 
 ## [Unreleased]
 
-The first version.
+## [0.1.0] - 2026-12-13
+
+The first release.
 
 ### Added
 

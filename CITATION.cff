@@ -8,6 +8,9 @@ abstract: >-
 authors:
   - family-names: "Yu"
     given-names: "Fan"
+version: "0.1.0"
+date-released: "2026-12-13"
+url: "https://chnfanyu.github.io/atgraph/"
 repository-code: "https://github.com/chnfanyu/atgraph"
 license: BSD-3-Clause
 keywords:
