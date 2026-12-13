@@ -1,0 +1,16 @@
+name: Feature request
+description: Something you would like ATGraph to do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What you would like
+      description: What you want to do, and what stands in the way now.
+    validations:
+      required: true
+  - type: textarea
+    id: model
+    attributes:
+      label: The model
+      description: The ActivitySim model or region it concerns, if any.

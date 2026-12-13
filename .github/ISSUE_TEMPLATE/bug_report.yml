@@ -1,0 +1,36 @@
+name: Bug report
+description: Something ATGraph does wrong, or a run that fails.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. A report that names the model, the command and the environment is the quickest
+        to answer.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command
+      description: The atgraph command or Python call, with its arguments.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: atgraph doctor
+      description: The output of `atgraph doctor -c CONFIGS` for the model you ran. It names the versions and the environment.
+      render: text
+  - type: textarea
+    id: output
+    attributes:
+      label: What the command printed
+      description: The end of its output, or the error.
+      render: text

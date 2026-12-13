@@ -42,6 +42,7 @@ verify = ["activitysim==1.5.1"]
 docs = ["sphinx>=7", "myst-parser>=3", "pydata-sphinx-theme>=0.15"]
 
 [project.urls]
+Documentation = "https://chnfanyu.github.io/atgraph/"
 Source = "https://github.com/chnfanyu/atgraph"
 Issues = "https://github.com/chnfanyu/atgraph/issues"
 Changelog = "https://github.com/chnfanyu/atgraph/blob/main/CHANGELOG.md"

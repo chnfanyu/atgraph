@@ -171,7 +171,8 @@ verified with; `atgraph doctor` tells you whether your environment is one of the
 
 ## Documentation
 
-In `docs/`: [getting started](docs/getting-started/quickstart.md), the
+Online at <https://chnfanyu.github.io/atgraph/>. The same pages are in `docs/`:
+[getting started](docs/getting-started/quickstart.md), the
 [user guide](docs/user-guide/index.md), [how it works](docs/how-it-works/index.md),
 [validation](docs/validation/index.md), [contributing](docs/contributing/index.md) and the
 [reference](docs/reference/index.md). Build the site with `pip install '.[docs]'` and
