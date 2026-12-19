@@ -11,3 +11,7 @@ tests/unit/test_compiled_grid.py:email:_w@np.log(
 tests/unit/test_compiled_grid.py:email:_s@np.log1p(
 tools/hygiene_waivers.txt:email:_w@np.log(
 tools/hygiene_waivers.txt:email:_s@np.log1p(
+# The acknowledgements thank a person by name, with his university, in these places and only these.
+README.md:private:The author thanks Dr.
+docs/index.md:private:The author thanks Dr.
+docs/_cover/index.html:private:The author thanks Dr.

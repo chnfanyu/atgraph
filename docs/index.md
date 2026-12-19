@@ -112,10 +112,11 @@ verified against ActivitySim 1.5.1, its reference implementation. Its engine rei
 model steps and includes functions adapted from its source code (BSD 3-Clause, Copyright (c)
 Zephyr Foundation), listed in the [third-party notices](reference/third-party-notices.md). All examples,
 validation runs and benchmarks use the Atlanta Regional Commission's (ARC) model of the Atlanta region and
-its data, as published in ActivitySim's `prototype_arc` examples.
+its data, as published in ActivitySim's `prototype_arc` examples. ATGraph is an independent project and is
+not affiliated with or endorsed by the ActivitySim consortium, the Zephyr Foundation, or ARC.
 
-ATGraph is an independent project and is not affiliated with or endorsed by the ActivitySim consortium,
-the Zephyr Foundation, or ARC.
+The author thanks Dr. Xuesong Zhou (Arizona State University) for his guidance and for the AGLite
+prototype that started this project.
 
 ```{toctree}
 :hidden:
